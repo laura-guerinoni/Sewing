@@ -16,6 +16,7 @@ PDF={'en':'elna-supermatic-guide-en.pdf','it':'elna-supermatic-guida-it.pdf','de
 mach=f'<svg viewBox="-20 -30 1130 880" role="img" aria-label="{T["alt"]}"><ellipse cx="505" cy="792" rx="470" ry="26" fill="#d9b9b0"/><use href="#F"/><use href="#Fs"/><use href="#Fn"/></svg>'
 R=[f'<li class="elna"><a class="pic" href="{up}elna/{P[LANG]}" tabindex="-1" aria-hidden="true">{mach}</a><div><h2><a href="{up}elna/{P[LANG]}">{T["h"]}</a></h2><p>{T["p"]}</p><p class="go"><a class="btn" href="{up}elna/{P[LANG]}">{T["open"]}</a><a href="{up}elna/{PDF[LANG]}">{T["pdf"]}</a></p></div></li>']
 SYM=pics.HID
+import threed; R.append(threed.card(LANG,up,P))
 if os.path.exists(f'{H}/dress_card.py'):
     import dress_card; R.append(dress_card.card(LANG,up,P))
 langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
@@ -44,6 +45,7 @@ page=f'''<!DOCTYPE html>
 </body>
 </html>
 '''
+threed.page(LANG,OUT,URL,P,ICON)
 os.makedirs(f'{OUT}/{P[LANG]}',exist_ok=True); open(f'{OUT}/{P[LANG]}index.html','w',encoding='utf-8').write(page); print('home',LANG,len(page)//1024,'KB')
 if LANG=='en':
     mv=json.dumps({v:'elna/'+v for v in PDF.values()})

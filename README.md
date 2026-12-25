@@ -14,6 +14,14 @@ An illustrated guide to the vintage Elna Supermatic sewing machine: first set-up
 This is an unofficial guide. It is not made or checked by Elna, and the steps haven't been tried on a real machine yet.
 Each page says where its advice comes from, and the last two pages list the sources.
 
+## Elna Supermatic in 3D
+
+A 3D model of the machine to turn round and try out. Tap a lever, dial or cover, and the page says what you are doing and what changes. Five jobs go step by step: a straight seam, locking a seam, zigzag, winding a bobbin and leather.
+
+- **Open it:** [English](https://laura-guerinoni.github.io/Sewing/3d/) · [Italiano](https://laura-guerinoni.github.io/Sewing/3d/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/3d/de/)
+
+The model was drawn from Elna's 1957 book and from photos, so small details can differ from a real machine.
+
 ## Summer dress pattern
 
 A short summer dress with thin straps, a fitted top and a swinging skirt, in EU sizes 34 to 46.
@@ -29,7 +37,7 @@ The pattern was drawn for this page and calculated by a program. Nobody has sewn
 - **Homepage:** `source/home.py` and `source/home.css`.
 - **Text of the guide:** `source/content.py` (English), `source/it.py` and `source/de.py`.
 - **Drawings:** `source/boards.py` has the numbered pictures, one for each step. `source/pics.py` has the others, with their labels in `source/labels.py`.
-
+- **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
 - **Dress:** `source/dress/draft.py` calculates the pieces, `pattern.py` writes the paper pattern, `dress_text.py` has the text in all three languages and `dress_pics.py` the pictures.
 
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
