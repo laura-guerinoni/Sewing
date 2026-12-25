@@ -1,6 +1,6 @@
 """Builds the online slides and the print pages for one language: GUIDE_LANG=en|it|de python3 site.py <output folder>"""
 import os,re,json,sys,html
-import content as C, model as m, pics
+import content as C, model as m, pics, boards
 from model import U,PARTS,PN,PD,PG,LANG,URL
 H=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); rd=lambda f:open(f'{H}/{f}',encoding='utf-8').read()
 ID={s['id']:i for i,s in enumerate(C.S)}
@@ -19,7 +19,7 @@ UI={'en':dict(back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',
 PDF=lambda l:{'en':'elna-supermatic-guide-en.pdf','it':'elna-supermatic-guida-it.pdf','de':'elna-supermatic-anleitung-de.pdf'}[l]
 up='' if LANG=='en' else '../'
 def ds(s,t): return '' if 'voice' in s else f' data-s="{esc(m.say(t))}"'
-def row(s,k,t,n=None): return f'<div class="row"{ds(s,f"{U["num"]} {k}. {t}")}><p class="k"><span>{k}</span></p><p class="t">{t}</p></div>'
+def row(s,k,t,n=None): return f'<div class="row"{ds(s,f"{U["step" if s["id"] in C.STEP_WORD else "num"]} {k}. {t}")}><p class="k"><span>{k}</span></p><p class="t">{t}</p></div>'
 def body(s):
     L=s['lines']
     if any(isinstance(l,tuple) for l in L): return ''.join(row(s,*l) if isinstance(l,tuple) else f'<p{ds(s,l)}>{l}</p>' for l in L)
@@ -39,6 +39,9 @@ def slide(s):
         c='wide'; many=' many' if len(s['cols'])>4 else ''
         t='<table><thead><tr>'+''.join(f'<th style="width:{x}%">{a}</th>' for a,x in zip(s['cols'],s['w']))+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td data-l="{esc(s["cols"][j])}">{"<b>"+a+"</b>" if j==0 else a}</td>' for j,a in enumerate(r))+'</tr>' for r in s['rows'])+'</tbody></table>'
         b=f'{h}<div class="tab{" small" if s.get("small") else ""}{many}">{t}</div>{tip}{foot}'
+    elif k=='board':
+        c='board'; L=s['lines']; B=boards.B[s['id']]; assert len(B)==len(L),s['id']; n0=s['start']
+        b=f'{h}<ol class="steps n{len(L)}" start="{n0}">'+''.join(f'<li{ds(s,f"{U["step"]} {n0+i}. {t}")}>{p.svg(n0+i)}<p>{t}</p></li>' for i,(p,t) in enumerate(zip(B,L)))+f'</ol>{tip}{foot}'
     elif k=='parts':
         c='two' if len(s['lines'])>8 else ''; b=f'{h}<div class="step">{svg(s,"pic")}<div class="names">'+''.join(row(s,a,t) for a,t in s['lines'])+f'</div></div>{foot}'
     else: b=f'{h}<div class="step">{svg(s,"pic")}<div class="txt">{body(s)}</div></div>{tip}{foot}'

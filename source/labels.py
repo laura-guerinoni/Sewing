@@ -35,11 +35,11 @@ spool~rocchetto~Garnrolle
 1  up through|the hook~1  su nel|gancio~1  hoch durch|den Haken
 lever at|the top~leva|in alto~Hebel|oben
 lifter up~leva su~Heber oben
-2  under the wheel,|in either groove~2  sotto la rotella,|in una scanalatura~2  unter das Rad,|in eine der Rillen
-3  behind|this bar~3  dietro la|barretta~3  hinter den|Bügel
+5  under the wheel,|in either groove~5  sotto la rotella,|in una scanalatura~5  unter das Rad,|in eine der Rillen
+6  behind|this bar~6  dietro la|barretta~6  hinter den|Bügel
 from the left~da sinistra~von links
-4  through the hole~4  dentro il foro~4  durch das Loch
-then down~poi giù~dann nach unten
+7  through the hole~7  dentro il foro~7  durch das Loch
+8  then down~8  poi giù~8  dann nach unten
 5  upper guide~5  guida in alto~5  obere Führung
 6  behind the bar~6  dietro la barra~6  hinter den Bügel
 7  front to back~7  da davanti~7  von vorne
@@ -52,8 +52,8 @@ cloth moves away~la stoffa va indietro~Stoff läuft nach hinten
 length 2 to 3½~lunghezza 2–3½~Länge 2 bis 3½
 width 0~larghezza 0~Breite 0
 needle in|the middle~ago al|centro~Nadel in|der Mitte
-foot pressure:|middle~pressione:|al centro~Fußdruck:|Mitte
-top tension:|start at 5~tensione:|parti da 5~Spannung:|mit 5 beginnen
+2  foot pressure:|middle~2  pressione:|al centro~2  Fußdruck:|Mitte
+1  top tension:|start at 5~1  tensione:|parti da 5~1  Spannung:|mit 5 beginnen
 upper half: forwards~metà alta: avanti~oben: vorwärts
 lower half: backwards~metà bassa: indietro~unten: rückwärts
 needle stays down~l’ago resta giù~Nadel bleibt unten

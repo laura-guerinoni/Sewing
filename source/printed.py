@@ -1,6 +1,6 @@
 """Builds the A4 print page for one language: GUIDE_LANG=en|it|de python3 printed.py <output.html>"""
 import os,sys
-import content as C, model as m, pics
+import content as C, model as m, pics, boards
 from model import U,PARTS,PN,PD,LANG,URL
 H=os.path.dirname(os.path.abspath(__file__)); rd=lambda f:open(f'{H}/{f}',encoding='utf-8').read()
 S=m.slides()
@@ -23,6 +23,8 @@ def slide(s):
     elif k=='table':
         t='<table><tr>'+''.join(f'<th style="width:{x}%">{c}</th>' for c,x in zip(s['cols'],s['w']))+'</tr>'+''.join('<tr>'+''.join(f'<td>{"<b>"+c+"</b>" if j==0 else c}</td>' for j,c in enumerate(r))+'</tr>' for r in s['rows'])+'</table>'
         b=f'{h}{svg(s,"mini")}<div class="tab{" small" if s.get("small") else ""}">{t}</div>{tip(s)}{foot(s)}'
+    elif k=='board':
+        L=s['lines']; n0=s['start']; b=f'{h}<div class="steps n{len(L)}">'+''.join(f'<div>{p.svg(n0+i)}<p>{t}</p></div>' for i,(p,t) in enumerate(zip(boards.B[s['id']],L)))+f'</div>{tip(s)}{foot(s)}'
     elif k=='parts': b=f'{h}<div class="step">{svg(s,"pic")}<div class="names">{"".join(row(a,t.replace(" <i>","<br><i>")) for a,t in s["lines"])}</div></div>{foot(s)}'
     else: b=f'{h}<div class="step">{svg(s,"pic")}<div class="txt">{body(s)}</div></div>{tip(s)}{foot(s)}'
     return f'<section id="{s["id"]}"{" class=cover" if k=="cover" else ""}>{b}</section>\n'

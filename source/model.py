@@ -14,15 +14,15 @@ PD=dict(zip(PARTS,{'en':('From the plug to a first test seam.','Stitches, tensio
 U={'en':dict(src='Source: ',pages='Pages {a} to {b}',red=('Red and blue','Red thread is the top thread. Blue is the bobbin thread. Red arrows show what moves.'),note=('The note at the bottom','It says where the advice comes from: Elna’s own book, a video, or general sewing practice.'),
   online=('With a voice, online','The same guide reads itself aloud, in English, Italian and German: <a href="{u}">laura-guerinoni.github.io/Sewing</a>'),paper=('On paper','Every page prints on one A4 sheet, lying sideways.'),
   listen=('Listen','Press Listen. Your phone or computer reads the page aloud, and marks the line it is reading.'),move=('Move and print','Use the arrows or swipe. The list at the top opens any page. You can also <a href="{pdf}">print the guide as a PDF</a>.'),
-  covp='An unofficial guide, not made by Elna.',covw='An unofficial guide, not made by Elna. Press Listen to hear each page.',num='Number'),
+  covp='An unofficial guide, not made by Elna.',covw='An unofficial guide, not made by Elna. Press Listen to hear each page.',num='Number',step='Step'),
  'it':dict(src='Fonte: ',pages='Pagine {a}–{b}',red=('Rosso e blu','Il filo rosso è quello sopra. Il blu è quello della spolina. Le frecce rosse mostrano che cosa si muove.'),note=('La nota in fondo','Dice da dove viene il consiglio: dal libretto Elna, da un video o dalla pratica del cucito.'),
   online=('Con la voce, online','La stessa guida si legge ad alta voce, in italiano, inglese e tedesco: <a href="{u}it/">laura-guerinoni.github.io/Sewing/it</a>'),paper=('Su carta','Ogni pagina si stampa su un foglio A4 orizzontale.'),
   listen=('Ascolta','Premi Ascolta. Il telefono o il computer legge la pagina e segna la riga che sta leggendo.'),move=('Sfoglia e stampa','Usa le frecce o scorri con il dito. L’elenco in alto apre qualsiasi pagina. Puoi anche <a href="{pdf}">stampare la guida in PDF</a>.'),
-  covp='Guida non ufficiale, non fatta da Elna.',covw='Guida non ufficiale, non fatta da Elna. Premi Ascolta per sentire ogni pagina.',num='Numero'),
+  covp='Guida non ufficiale, non fatta da Elna.',covw='Guida non ufficiale, non fatta da Elna. Premi Ascolta per sentire ogni pagina.',num='Numero',step='Passo'),
  'de':dict(src='Quelle: ',pages='Seiten {a} bis {b}',red=('Rot und Blau','Der rote Faden ist der Oberfaden, der blaue der Unterfaden. Rote Pfeile zeigen, was sich bewegt.'),note=('Die Notiz unten','Sie sagt, woher der Rat kommt: aus der Anleitung von Elna, aus einem Video oder aus der Nähpraxis.'),
   online=('Mit Stimme, online','Dieselbe Anleitung liest sich selbst vor, auf Deutsch, Englisch und Italienisch: <a href="{u}de/">laura-guerinoni.github.io/Sewing/de</a>'),paper=('Auf Papier','Jede Seite passt quer auf ein A4-Blatt.'),
   listen=('Anhören','Drück auf Anhören. Dein Handy oder Computer liest die Seite vor und markiert die Zeile, die er gerade liest.'),move=('Blättern und drucken','Nimm die Pfeile oder wische. Die Liste oben öffnet jede Seite. Du kannst die Anleitung auch <a href="{pdf}">als PDF drucken</a>.'),
-  covp='Keine offizielle Anleitung, nicht von Elna.',covw='Keine offizielle Anleitung, nicht von Elna. Drück auf Anhören, um jede Seite zu hören.',num='Nummer')}[LANG]
+  covp='Keine offizielle Anleitung, nicht von Elna.',covw='Keine offizielle Anleitung, nicht von Elna. Drück auf Anhören, um jede Seite zu hören.',num='Nummer',step='Schritt')}[LANG]
 if LANG=='it': SRCT=[(s.replace('Elna’s 1957 book',{'it':'libretto Elna del 1957'}['it']),d) if s.startswith('Elna’s') else (s,d) for s,d in it.SRC]
 def srct(t):
     if LANG=='en' or not t: return t
@@ -60,9 +60,17 @@ def say(t):
     for a,b in RP: t=t.replace(a,b)
     return re.sub(r'\s+',' ',re.sub(r'[“”„«»]','',t).replace('’',"'")).strip()
 def sents(t): return [x for x in re.split(r'(?<=[.!?:])\s+(?=[A-ZÄÖÜÈ])',t) if x]
+def spoken_lines(s):
+    "the lines of a page as they are read aloud"
+    w=U['step'] if s['id'] in C.STEP_WORD else U['num']; o=[]; n=s.get('start',1)
+    for l in s['lines']:
+        if s['kind']=='board': o.append(f'{w} {n}. {l}'); n+=1
+        elif isinstance(l,tuple): o.append(f'{w} {l[0]}. {l[1]}')
+        else: o.append(l)
+    return o
 def spoken(s):
     if 'voice' in s: return say(s['voice'])
-    L=[s['title']+'.']+[(f'{U["num"]} {l[0]}. {l[1]}' if isinstance(l,tuple) else l) for l in s['lines']]+([s['tip']] if s['tip'] else [])
+    L=[s['title']+'.']+spoken_lines(s)+([s['tip']] if s['tip'] else [])
     return ' '.join(say(x) for x in L)
 if __name__=='__main__':
     for s in slides(): print(s['n'],s['id'],'|',s['src'],'|',spoken(s)[:5000])

@@ -13,7 +13,7 @@ Each page says where its advice comes from, and the last two pages list the sour
 
 ## Change something
 
-The text is in `source/content.py` (English), `source/it.py` and `source/de.py`. The drawings are in `source/pics.py`, and their labels in `source/labels.py`.
+The text is in `source/content.py` (English), `source/it.py` and `source/de.py`. The drawings are in `source/pics.py`, and their labels in `source/labels.py`. The numbered pictures, one for each step, are in `source/boards.py`.
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash

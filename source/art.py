@@ -166,7 +166,7 @@ def coverup(): return pa('M112 110H288L294 44H104Z','url(#gt)','stroke="#6b7076"
 def hook3(bob,plate):
     cx,cy=198,150; g=el(cx,cy,66,34,'#6b7076')+el(cx,cy-3,64,32,'url(#gt)')+''.join(screw(*pol(cx,cy-3,56,a,28),4.5) for a in(150,200,335,20))
     g+=pa(f'M{cx-44} {cy-10}V{cy-2}A44 22 0 0 0 {cx+44} {cy-2}V{cy-10}Z','#8d9298')+el(cx,cy-10,44,22,'#d9dcdf','stroke="#5c6166" stroke-width="1.5"')
-    if bob: g+=el(cx,cy-10,38,18.5,'#eef0f1','stroke="#5c6166"')+''.join(el(*pol(cx,cy-10,24,a,11.5),5,2.8,'#c4212c') for a in range(0,360,51)[:7])+el(cx,cy-10,9,4.5,'#33363a')
+    if bob: g+=el(cx,cy-10,38,18.5,'#eef0f1','stroke="#5c6166"')+''.join(el(*pol(cx,cy-10,24,a,11.5),5,2.8,'#1f5fa8') for a in range(0,360,51)[:7])+el(cx,cy-10,9,4.5,'#33363a')
     else: g+=el(cx,cy-10,38,18.5,'#33363a')+el(cx,cy-8,8,4,'#c3c7cb')
     if not plate: g+=pa(quad(172,226,.12,.5),'#8d9298','stroke="#4c5156"')+''.join(pa(quad(a,b,.14,.48),'#d9dcdf') +li(f'M{ps(ap((a+b)/2,.16))}L{ps(ap((a+b)/2,.46))}','#4c5156',6,'stroke-dasharray="1.6 2" stroke-linecap="butt"') for a,b in((174,184),(214,224)))+''.join(screw(*ap(x,.05),4) for x in(186,212))
     return g
@@ -185,7 +185,7 @@ def hooktop(bob=True,plate=True,red=True):
     c=pol(x,y,94,180); g+=ci(*c,14,'url(#gt)','stroke="#4c5156" stroke-width="1.5"')+li(f'M{f(c[0]-7)} {c[1]-3}L{f(c[0]+7)} {c[1]+3}','#2b2d30',2.6)
     if plate: g+=pa('M72 240H328V320H72Z','url(#gt)','stroke="#6b7076" stroke-width="2"')+''.join(re(a,b,w,h,'#33363a',1)+li(f'M{a+w/2} {b+2}V{b+h-2}','#c3c7cb',w*.6,'stroke-dasharray="2 2.6" stroke-linecap="butt"') for a,b,w,h in((156,252,11,70),(233,252,11,70),(176,252,48,22),(176,292,48,28)))+re(180,280,40,6,'#1d1f21',3)
     return g
-def bobtop(x,y,red=True): return ci(x,y,66,'url(#gt)','stroke="#4c5156" stroke-width="2"')+ci(x,y,61,'none','stroke="#fff" stroke-width="2" opacity=".7"')+''.join(ci(*pol(x,y,42,90+i*360/7),10,'#c4212c' if red else '#33363a','stroke="#5c6166" stroke-width="2"') for i in range(7))+ci(x,y,16,'#33363a','stroke="#5c6166" stroke-width="2"')
+def bobtop(x,y,red=True): return ci(x,y,66,'url(#gt)','stroke="#4c5156" stroke-width="2"')+ci(x,y,61,'none','stroke="#fff" stroke-width="2" opacity=".7"')+''.join(ci(*pol(x,y,42,90+i*360/7),10,'#1f5fa8' if red else '#33363a','stroke="#5c6166" stroke-width="2"') for i in range(7))+ci(x,y,16,'#33363a','stroke="#5c6166" stroke-width="2"')
 
 # ---------- bobbin winder close-up
 def windbase(x=176): 
@@ -195,7 +195,7 @@ def windbase(x=176):
 def stop(): return re(292,184,16,22,'#33363a')+re(276,166,48,20,'url(#gb)',7)+el(300,167,20,5,'#55595e')
 def bobside(x,y,fill=0,sc=1):
     g=el(0,0,46,11,'#8d9298')+el(0,-3,46,11,'url(#gt)','stroke="#5c6166"')+re(-13,-60,26,56,'url(#gs)')
-    if fill: g+=pa(f'M{-13-fill} -58V-6Q0 {-2+fill*.12} {13+fill} -6V-58Z','#c4212c')+''.join(li(f'M{-13-fill} {-52+i*7}Q0 {-48+i*7} {13+fill} {-52+i*7}','#8f1620',1) for i in range(7))
+    if fill: g+=pa(f'M{-13-fill} -58V-6Q0 {-2+fill*.12} {13+fill} -6V-58Z','#1f5fa8')+''.join(li(f'M{-13-fill} {-52+i*7}Q0 {-48+i*7} {13+fill} {-52+i*7}','#123f73',1) for i in range(7))
     g+=el(0,-60,46,12,'#eef0f1','stroke="#5c6166" stroke-width="1.5"')+el(0,-60,10,3.4,'#33363a')+''.join(el(*pol(0,-60,29,a+12,7.4),6,2.6,'#4c5156') for a in range(0,360,51)[:7])
     return f'<g transform="translate({x} {y}) scale({sc})">{g}</g>'
 

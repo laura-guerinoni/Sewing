@@ -43,6 +43,14 @@ th,td{text-align:left;padding:.42em .6em;border-bottom:2px solid #0002;vertical-
 .wide{max-width:calc(56em + 64px)}
 .two{max-width:calc(var(--pw) + 34em + 64px)}.two .names{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:.75em 1.2em}
 @media(max-height:700px){section{padding-block:14px}}
+/* one picture for each step */
+.board{max-width:none;--n:4;--gap:22px;--s:max(170px,min(430px,calc((100vw - 64px - (var(--n) - 1)*var(--gap))/var(--n)),calc(100dvh - 186px - 14*var(--f))))}
+.board:has(.n3){--n:3;--s:max(170px,min(470px,calc((100vw - 64px - (var(--n) - 1)*var(--gap))/var(--n)),calc(100dvh - 186px - 12*var(--f))))}
+.board>*{max-width:calc(var(--n)*max(var(--s),12.5*var(--f)) + (var(--n) - 1)*var(--gap));margin-inline:auto}
+.steps{list-style:none;padding:0;margin-top:.7em;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap)}
+.steps svg{width:100%;max-width:var(--s);height:auto;border-radius:12px}
+.steps p{margin-top:.45em}
+.steps .say{background:none;box-shadow:none}.steps .say svg{outline:4px solid var(--red);outline-offset:2px}.steps .say p{background:#f6cfc3;box-shadow:0 0 0 .28em #f6cfc3;border-radius:.1em}
 /* cover */
 section.cover{max-width:none;margin:0;padding:0;flex:1 0 auto;display:grid;grid-template-columns:minmax(18em,38%) minmax(0,1fr);background:var(--rose)}
 .js section.cover:not(.on){display:none}
@@ -78,6 +86,8 @@ section.cover{max-width:none;margin:0;padding:0;flex:1 0 auto;display:grid;grid-
  h2{font-size:26px}
  .step{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}
  .con{grid-template-columns:minmax(0,1fr)}
+ section.board{max-width:640px}.board>*{max-width:none}
+ .steps{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}.steps li{display:grid;grid-template-columns:48% minmax(0,1fr);gap:14px;align-items:center}.steps svg{max-width:none}.steps p{margin:0}
  section.cover{max-width:none;display:flex;flex-direction:column}
  .cover .side{padding:26px 20px;gap:22px}.cover h1{font-size:44px}.cover .lead{font-size:20px;margin-top:12px}
  .cover svg.cov{height:auto;flex:1;max-height:none;min-height:240px}
