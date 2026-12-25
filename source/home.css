@@ -1,0 +1,32 @@
+:root{color-scheme:light;--red:#7c1220;--cream:#fff4ea;--rose:#efdcd5;--ink:#2a1518;--page:#fffdfb}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--page);color:var(--ink);font:400 17px/1.5 Figtree,Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+header{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 28px;align-items:center;background:var(--red);color:var(--cream);padding:18px max(4vw,20px)}
+h1{font-size:clamp(34px,4.4vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+header p{font-size:18px;line-height:1.35;text-wrap:balance;max-width:34em}
+nav{display:flex;background:#5f0c17;border-radius:22px;padding:4px}
+nav a{display:block;min-width:44px;text-align:center;padding:8px 14px;border-radius:18px;color:var(--cream);text-decoration:none;font-weight:600;line-height:20px}
+nav a[aria-current]{background:var(--cream);color:var(--red)}
+.s{display:none}
+main{flex:1;display:grid}
+ul{list-style:none;padding:0;display:grid;grid-auto-rows:1fr}
+li{display:grid;background:var(--rose);overflow:clip}
+li>div{align-self:center;padding:28px max(4vw,20px);max-width:44em}
+.pic{display:block;align-self:end}
+.pic svg{display:block;width:100%;height:auto}
+h2{font-size:clamp(28px,2.9vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
+h2 a{color:var(--red);text-decoration:none}h2 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+li p{margin-top:.8em;text-wrap:pretty}
+.go{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.go a{color:var(--red);font-weight:600;padding:12px 0;line-height:20px}
+.go .btn{background:var(--red);color:var(--cream);border-radius:22px;padding:12px 22px;text-decoration:none}.go .btn:hover{background:#5f0c17}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}header :focus-visible{outline-color:#fff}
+/* one resource: picture beside the text; two: side by side, each with its picture on top */
+.n1 li{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
+.n1 .pic{align-self:center;padding:24px 0 24px max(4vw,20px)}
+@media(min-width:821px){.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .n2 li{grid-template-rows:minmax(0,1fr) auto}.n2 .pic{align-self:end;justify-self:center;width:100%;padding:28px max(4vw,20px) 0}.n2 .pic svg{height:clamp(240px,calc(100dvh - 430px),560px)}.n2 li>div{align-self:start}}
+@media(max-width:820px){header{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px}header p{grid-column:1/-1;grid-row:2;font-size:17px}
+ ul{grid-auto-rows:auto}.n1 li{grid-template-columns:minmax(0,1fr)}.pic,.n1 .pic{padding:20px 16px 0;justify-self:center;width:100%;max-width:520px}li>div{padding:18px 16px 30px}}
+@media(max-width:560px){.l{display:none}.s{display:inline}nav a{padding:8px 10px}}

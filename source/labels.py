@@ -35,13 +35,13 @@ spool~rocchetto~Garnrolle
 1  up through|the hook~1  su nel|gancio~1  hoch durch|den Haken
 lever at|the top~leva|in alto~Hebel|oben
 lifter up~leva su~Heber oben
-5  under the wheel,|in either groove~5  sotto la rotella,|in una scanalatura~5  unter das Rad,|in eine der Rillen
-6  behind|this bar~6  dietro la|barretta~6  hinter den|Bügel
+7  under the wheel,|in either groove~7  sotto la rotella,|in una scanalatura~7  unter das Rad,|in eine der Rillen
+8  behind|this bar~8  dietro la|barretta~8  hinter den|Bügel
 from the left~da sinistra~von links
-7  through the hole~7  dentro il foro~7  durch das Loch
-8  then down~8  poi giù~8  dann nach unten
+9  through the hole~9  dentro il foro~9  durch das Loch
+10  then down~10  poi giù~10  dann nach unten
 5  upper guide~5  guida in alto~5  obere Führung
-6  behind the bar~6  dietro la barra~6  hinter den Bügel
+8  behind the bar~8  dietro la barra~8  hinter den Bügel
 7  front to back~7  da davanti~7  von vorne
 hold this end|loosely~tieni il capo|senza tirare~Ende locker|halten
 pull this|loop up~tira su|l’asola~Schlaufe|hochziehen

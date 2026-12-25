@@ -54,7 +54,7 @@ def options():
             p=s['partn']; o+=f'<optgroup label="{esc(p)}">' if p else ''
         o+=f'<option value="{s["id"]}">{s["n"]}. {re.sub("<[^>]+>"," ",s["title"])}</option>'
     return o+('</optgroup>' if p else '')
-P={'en':'','it':'it/','de':'de/'}; N={'en':'English','it':'Italiano','de':'Deutsch'}
+P={'en':'','it':'it/','de':'de/'}; HOME={'en':('../','All sewing resources'),'it':('../../it/','Tutte le risorse di cucito'),'de':('../../de/','Alle Näh-Seiten')}[LANG]; N={'en':'English','it':'Italiano','de':'Deutsch'}
 langs=''.join(f'<a href="{(up+P[l]) or "./"}" data-h="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
@@ -77,7 +77,7 @@ page=f'''<!DOCTYPE html>
 <body>
 {pics.HID}
 <div class="app">
-<header class="top"><select id="go" aria-label="{UI["go"]}">{options()}</select><a class="pdf" href="{up}{PDF(LANG)}">{UI["pdf"]}</a><nav class="lang" aria-label="{UI["lang"]}">{langs}</nav></header>
+<header class="top"><a class="home" href="{HOME[0]}" aria-label="{HOME[1]}" title="{HOME[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.2v-5.4h3.6v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><select id="go" aria-label="{UI["go"]}">{options()}</select><a class="pdf" href="{up}{PDF(LANG)}">{UI["pdf"]}</a><nav class="lang" aria-label="{UI["lang"]}">{langs}</nav></header>
 <main>
 {"".join(slide(s) for s in S)}</main>
 <p id="cap" role="status"></p>
