@@ -1,6 +1,9 @@
 """Builds the A4 print page for one language: GUIDE_LANG=en|it|de python3 printed.py <output.html>"""
 import os,sys
-import content as C, model as m, pics, boards
+import model as m, pics
+C=m.C
+if m.GUIDE=='dress': import dress_pics as boards
+else: import boards
 from model import U,PARTS,PN,PD,LANG,URL
 H=os.path.dirname(os.path.abspath(__file__)); rd=lambda f:open(f'{H}/{f}',encoding='utf-8').read()
 S=m.slides()
@@ -10,7 +13,7 @@ def body(s):
     if any(isinstance(l,tuple) for l in L): return ''.join(row(*l) if isinstance(l,tuple) else f'<p>{l}</p>' for l in L)
     g='ul' if s.get('ul') else 'ol'; return f'<{g}>'+''.join(f'<li>{l}</li>' for l in L)+f'</{g}>'
 def svg(s,cls): return pics.D[s['pic']].out().replace('<svg ',f'<svg class="{cls}" preserveAspectRatio="xMidYMid slice" ',1)
-def foot(s): return f'<div class="foot"><p class="part">{s["partn"] or "Elna Supermatic"}</p><p>{(U["src"]+s["src"]) if s["src"] else ""}</p><p class="pg">{s["n"]}</p></div>'
+def foot(s): return f'<div class="foot"><p class="part">{s["partn"] or (C.FOOT[LANG] if m.GUIDE=="dress" else "Elna Supermatic")}</p><p>{(U["src"]+s["src"]) if s["src"] else ""}</p><p class="pg">{s["n"]}</p></div>'
 def tip(s): return f'<div class="tip"><p>{s["tip"]}</p></div>' if s['tip'] else ''
 def rng(p): n=[s for s in S if s['part']==p]; return n[0],n[-1]
 def slide(s):
@@ -30,4 +33,5 @@ def slide(s):
     return f'<section id="{s["id"]}"{" class=cover" if k=="cover" else ""}>{b}</section>\n'
 FONT='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
 T={'en':'Elna Supermatic guide','it':'Guida alla Elna Supermatic','de':'Anleitung Elna Supermatic'}[LANG]
-open(sys.argv[1],'w',encoding='utf-8').write(f'<!DOCTYPE html><html lang="{LANG}"><meta charset="utf-8"><title>{T}</title>{FONT}<style>{rd("page.css")}{rd("slide.css")}{pics.CSS} .cover svg.cov{{position:absolute;left:600px;top:0;width:927px;height:1080px}}svg.pic,svg.mini{{overflow:hidden}}</style><body>{pics.HID}{"".join(map(slide,S))}')
+if m.GUIDE=='dress': T=C.TITLE[LANG]
+open(sys.argv[1],'w',encoding='utf-8').write(f'<!DOCTYPE html><html lang="{LANG}"><meta charset="utf-8"><title>{T}</title>{FONT}<style>{rd("page.css")}{rd("slide.css")}{pics.CSS} .cover svg.cov{{position:absolute;left:600px;top:0;width:927px;height:1080px}}svg.pic,svg.mini{{overflow:hidden}}{'.tip a{color:#7c1220}.cover h1{font-size:72px}' if m.GUIDE=='dress' else ''}</style><body>{pics.HID}{"".join(map(slide,S))}')

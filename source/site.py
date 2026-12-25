@@ -1,6 +1,9 @@
 """Builds the online slides and the print pages for one language: GUIDE_LANG=en|it|de python3 site.py <output folder>"""
 import os,re,json,sys,html
-import content as C, model as m, pics, boards
+import model as m, pics
+C=m.C
+if m.GUIDE=='dress': import dress_pics as boards
+else: import boards
 from model import U,PARTS,PN,PD,PG,LANG,URL
 H=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); rd=lambda f:open(f'{H}/{f}',encoding='utf-8').read()
 ID={s['id']:i for i,s in enumerate(C.S)}
@@ -10,6 +13,7 @@ TITLE={'en':'Elna Supermatic guide','it':'Guida alla Elna Supermatic','de':'Anle
 DESC={'en':'An illustrated guide to the vintage Elna Supermatic sewing machine that reads itself aloud: set-up, threading, leather, care and the rubber pulley.',
  'it':'Guida illustrata, con lettura ad alta voce, alla macchina da cucire Elna Supermatic: preparazione, infilatura, pelle, cura e puleggia in gomma.',
  'de':'Bebilderte Anleitung mit Vorlesefunktion für die alte Nähmaschine Elna Supermatic: Einrichten, Einfädeln, Leder, Pflege und Reibrad.'}[LANG]
+if m.GUIDE=='dress': TITLE,DESC=C.TITLE,C.DESC[LANG]
 UI={'en':dict(back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',pdf='Print <span class="l">(PDF)</span>',go='Go to page',std='Standard voice',lang='Language',
   none='This device has no English voice. You can add one in its settings, under text to speech.',fail='This browser can’t read the page aloud. Try Chrome, Safari or Edge.'),
  'it':dict(back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',pdf='Stampa <span class="l">(PDF)</span>',go='Vai alla pagina',std='Voce standard',lang='Lingua',
@@ -17,6 +21,7 @@ UI={'en':dict(back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',
  'de':dict(back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',pdf='Drucken <span class="l">(PDF)</span>',go='Zur Seite',std='Standardstimme',lang='Sprache',
   none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.',fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[LANG]
 PDF=lambda l:{'en':'elna-supermatic-guide-en.pdf','it':'elna-supermatic-guida-it.pdf','de':'elna-supermatic-anleitung-de.pdf'}[l]
+if m.GUIDE=='dress': PDF=lambda l:C.PDF[l]
 up='' if LANG=='en' else '../'
 def ds(s,t): return '' if 'voice' in s else f' data-s="{esc(m.say(t))}"'
 def row(s,k,t,n=None): return f'<div class="row"{ds(s,f"{U["step" if s["id"] in C.STEP_WORD else "num"]} {k}. {t}")}><p class="k"><span>{k}</span></p><p class="t">{t}</p></div>'
@@ -31,10 +36,10 @@ def slide(s):
     foot=f'<p class="foot">{"<b>"+s["partn"]+"</b>" if s["partn"] else ""}{(U["src"]+s["src"]) if s["src"] else ""}</p>' if s['partn'] or s['src'] else ''
     v=f" data-v='{esc(json.dumps(m.sents(m.say(s['voice'])),ensure_ascii=False))}'" if 'voice' in s else ''; c=''
     if k=='cover':
-        c='cover'; b=f'<div class="side"><div><h1{ds(s,s["title"]+".")}>{s["title"]}</h1><p class="lead"{ds(s,s["lines"][0])}>{s["lines"][0]}</p></div><p class="how">{U["covw"]}</p></div>{svg(s,"cov","slice")}'
+        c='cover'; b=f'<div class="side"><div><h1{ds(s,s["title"]+".")}>{s["title"]}</h1><p class="lead"{ds(s,s["lines"][0])}>{s["lines"][0]}</p></div><p class="how">{U["covw"]}</p></div>{svg(s,"cov","meet" if m.GUIDE=="dress" else "slice")}'
     elif k=='contents':
         c='wide'; P=''.join(f'<div><h3>{PN[p]}</h3><p>{PD[p]} <a href="#{rng(p)[0]["id"]}">{U["pages"].format(a=rng(p)[0]["n"],b=rng(p)[1]["n"])}</a></p></div>' for p in PARTS)
-        Q=''.join(f'<div><h3>{a}</h3><p>{t.format(pdf=up+PDF(LANG))}</p></div>' for a,t in (U['listen'],U['move'],U['red'],U['note'])); b=f'{h}<div class="con"><div class="col parts">{P}</div><div class="col">{Q}</div></div>'
+        Q=''.join(f'<div><h3>{a}</h3><p>{link(t).format(pdf=up+PDF(LANG))}</p></div>' for a,t in (U['listen'],U['move'],U['red'],U['note'])); b=f'{h}<div class="con"><div class="col parts">{P}</div><div class="col">{Q}</div></div>'
     elif k=='table':
         c='wide'; many=' many' if len(s['cols'])>4 else ''
         t='<table><thead><tr>'+''.join(f'<th style="width:{x}%">{a}</th>' for a,x in zip(s['cols'],s['w']))+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td data-l="{esc(s["cols"][j])}">{"<b>"+a+"</b>" if j==0 else a}</td>' for j,a in enumerate(r))+'</tr>' for r in s['rows'])+'</tbody></table>'
@@ -72,7 +77,7 @@ page=f'''<!DOCTYPE html>
 <script>document.documentElement.classList.add('js')</script>
 <style>
 {pics.CSS}
-{rd("web.css")}</style>
+{rd("web.css")}{"section.cover h1{font-size:clamp(38px,4.1vw,72px)}" if m.GUIDE=="dress" and LANG=="de" else ""}</style>
 </head>
 <body>
 {pics.HID}

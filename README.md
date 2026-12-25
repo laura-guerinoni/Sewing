@@ -14,16 +14,34 @@ An illustrated guide to the vintage Elna Supermatic sewing machine: first set-up
 This is an unofficial guide. It is not made or checked by Elna, and the steps haven't been tried on a real machine yet.
 Each page says where its advice comes from, and the last two pages list the sources.
 
+## Summer dress pattern
+
+A short summer dress with thin straps, a fitted top and a swinging skirt, in EU sizes 34 to 46.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/dress/) · [Italiano](https://laura-guerinoni.github.io/Sewing/dress/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/dress/de/). There are 39 pages, with a numbered picture for each step.
+- **Paper pattern, full size on A4 sheets:** in [dress/pattern](dress/pattern), one PDF for each size and language. Print the first page and check the 5 cm square before you print the rest.
+- **The steps as an A4 PDF:** [English](dress/summer-dress-steps-en.pdf) · [Italiano](dress/vestito-estivo-passi-it.pdf) · [Deutsch](dress/sommerkleid-schritte-de.pdf)
+
+The pattern was drawn for this page and calculated by a program. Nobody has sewn it yet, so make a test dress from cheap fabric first.
+
 ## Change something
 
 - **Homepage:** `source/home.py` and `source/home.css`.
 - **Text of the guide:** `source/content.py` (English), `source/it.py` and `source/de.py`.
 - **Drawings:** `source/boards.py` has the numbered pictures, one for each step. `source/pics.py` has the others, with their labels in `source/labels.py`.
 
+- **Dress:** `source/dress/draft.py` calculates the pieces, `pattern.py` writes the paper pattern, `dress_text.py` has the text in all three languages and `dress_pics.py` the pictures.
+
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE_LANG=en python3 home.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py ..
+```
+
+For a paper pattern in your own measurements (bust, waist and hip in cm), run this in `source/dress` and save the page as a PDF:
+
+```bash
+GUIDE_LANG=en python3 pattern.py 90,74,99 print.html
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html`, open `print.html` in Chrome and save it as a PDF.
