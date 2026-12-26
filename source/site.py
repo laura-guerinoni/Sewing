@@ -76,7 +76,7 @@ page=f'''<!DOCTYPE html>
 <link rel="icon" href="{ICON}">{FONT}
 <script>document.documentElement.classList.add('js')</script>
 <style>
-{pics.CSS}
+{pics.CSS}{getattr(C,"CSS","")}
 {rd("web.css")}{"section.cover h1{font-size:clamp(38px,4.1vw,72px)}" if m.GUIDE=="dress" and LANG=="de" else ""}</style>
 </head>
 <body>

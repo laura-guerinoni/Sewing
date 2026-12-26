@@ -22,15 +22,14 @@ A 3D model of the machine to turn round and try out. Tap a lever, dial or cover,
 
 The model was drawn from Elna's 1957 book and from photos, so small details can differ from a real machine.
 
-## Summer dress pattern
+## Colette dress: a study
 
-A short summer dress with thin straps, a fitted top and a swinging skirt, in EU sizes 34 to 46.
+An unofficial study of the Colette dress by Dressmaking Amóre: a top with a cup and thin straps, and a skirt with 10 godets. Her pattern is sold only inside [her course](https://dressmakingwithtiana.vipmembervault.com/products/courses/view/1187033). This study does not replace it.
 
-- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/dress/) · [Italiano](https://laura-guerinoni.github.io/Sewing/dress/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/dress/de/). There are 39 pages, with a numbered picture for each step.
-- **Paper pattern, full size on A4 sheets:** in [dress/pattern](dress/pattern), one PDF for each size and language. Print the first page and check the 5 cm square before you print the rest.
-- **The steps as an A4 PDF:** [English](dress/summer-dress-steps-en.pdf) · [Italiano](dress/vestito-estivo-passi-it.pdf) · [Deutsch](dress/sommerkleid-schritte-de.pdf)
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/dress/) · [Italiano](https://laura-guerinoni.github.io/Sewing/dress/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/dress/de/). There are 35 pages: every pattern piece with its sizes, and a numbered picture for each sewing step. The Listen button reads each page aloud.
+- **A4 PDFs to print:** [English](dress/colette-dress-study-en.pdf) · [Italiano](dress/vestito-colette-studio-it.pdf) · [Deutsch](dress/kleid-colette-studie-de.pdf)
 
-The pattern was drawn for this page and calculated by a program. Nobody has sewn it yet, so make a test dress from cheap fabric first.
+The sizes were measured from the maker's short videos, for her sample in size US 4 (EU 36). Each fact has a tag: **Sure** (seen clearly), **Fairly sure** (measured and checked against the piece it is sewn to) or **Best guess** (not shown, worked out from how similar dresses are sewn). The drawings were made for this page. Nobody has sewn the dress from this study yet, so make the test top first.
 
 ## My body in 3D
 
@@ -56,7 +55,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
 - **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
-- **Dress:** `source/dress/draft.py` calculates the pieces, `pattern.py` writes the paper pattern, `dress_text.py` has the text in all three languages and `dress_pics.py` the pictures.
+- **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
 
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
@@ -64,10 +63,4 @@ To build the pages again, run this for `en`, `it` and `de` from the `source` fol
 GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py ..
 ```
 
-For a paper pattern in your own measurements (bust, waist and hip in cm), run this in `source/dress` and save the page as a PDF:
-
-```bash
-GUIDE_LANG=en python3 pattern.py 90,74,99 print.html
-```
-
-To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html`, open `print.html` in Chrome and save it as a PDF.
+To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.

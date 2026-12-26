@@ -16,7 +16,8 @@ D={'en':dict(t='Bodice pattern',go='Open the pattern',p='A fitted top drafted fr
 def cards(L,up,P):
     o=[]
     for k,t,img in (('body',B[L],'<img src="{up}body/form.webp" width="620" height="1165" alt="{alt}">'),('bodice',D[L],'<img src="{up}bodice/pieces.svg" width="565" height="505" alt="{alt}">')):
-        u=f'{up}{k}/{P[L]}'; o.append(f'<li class="{k}"><a class="pic" href="{u}" tabindex="-1" aria-hidden="true">{img.format(up=up,alt=t["alt"])}</a><div><h2><a href="{u}">{t["t"]}</a></h2><p>{t["p"]}</p><p class="go"><a class="btn" href="{u}">{t["go"]}</a></p></div></li>')
+        kind={'body':{'en':'3D model · from your measurements','it':'Modello 3D · dalle tue misure','de':'3D-Modell · aus deinen Maßen'},'bodice':{'en':'Pattern · from your measurements','it':'Cartamodello · dalle tue misure','de':'Schnitt · aus deinen Maßen'}}[k][L]
+        u=f'{up}{k}/{P[L]}'; o.append(f'<li class="card"><a class="pic {k}" href="{u}" tabindex="-1" aria-hidden="true">{img.format(up=up,alt=t["alt"])}</a><div><p class="kind">{kind}</p><h3><a href="{u}">{t["t"]}</a></h3><p>{t["p"]}</p><p class="go"><a class="btn" href="{u}">{t["go"]}</a></p></div></li>')
     return o
 def head(L,t,d,here,P,ICON,css,img='preview.png'):
     return f'''<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

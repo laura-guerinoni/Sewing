@@ -8,7 +8,8 @@ T={'en':dict(t='My Elna in 3D',lead='Drag to look around. Tap a part to use it.'
      p='Dreh die Maschine, tippe auf Hebel und Räder und lies, was du gerade machst und was sich ändert. Dann näh eine Naht, wickle eine Spule auf oder probier Leder, Schritt für Schritt.')}
 def card(L,up,P):
     t=T[L]; u=f'{up}3d/{P[L]}'
-    return f'<li class="tri"><a class="pic" href="{u}" tabindex="-1" aria-hidden="true"><img src="{up}3d/machine.webp" width="860" height="820" alt="{t["alt"]}"></a><div><h2><a href="{u}">{t["t"]}</a></h2><p>{t["p"]}</p><p class="go"><a class="btn" href="{u}">{t["go"]}</a></p></div></li>'
+    k={'en':'3D model · 5 jobs, step by step','it':'Modello 3D · 5 lavori passo per passo','de':'3D-Modell · 5 Aufgaben Schritt für Schritt'}[L]
+    return f'<li class="card"><a class="pic tri" href="{u}" tabindex="-1" aria-hidden="true"><img src="{up}3d/machine.webp" width="860" height="820" alt="{t["alt"]}"></a><div><p class="kind">{k}</p><h3><a href="{u}">{t["t"]}</a></h3><p>{t["p"]}</p><p class="go"><a class="btn" href="{u}">{t["go"]}</a></p></div></li>'
 def page(L,OUT,URL,P,ICON):
     t=T[L]; base='./' if L=='en' else '../'; here=f'{URL}3d/'
     langs=''.join(f'<button data-l="{l}">{l.upper()}</button>' for l in P)
