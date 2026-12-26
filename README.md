@@ -37,7 +37,7 @@ A dressmaker's form that takes your shape. Each number stays fixed until you pre
 
 - **Open it:** [English](https://laura-guerinoni.github.io/Sewing/body/) · [Italiano](https://laura-guerinoni.github.io/Sewing/body/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/body/de/)
 
-The page opens in a standard EU 38. What you type stays in your own browser: nothing is sent anywhere. The tape lengths are exact, but posture and arms are not included.
+The page opens in a standard EU 38. What you type stays in your own browser: nothing is sent anywhere. Legs and arms appear once you add one of their numbers. The tape lengths are exact, but the posture is simplified. Save as a file keeps your numbers; Open a file adds the numbers in a file to the ones already there.
 
 ## Bodice pattern
 
@@ -53,7 +53,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Text of the guide:** `source/content.py` (English), `source/it.py` and `source/de.py`.
 - **Drawings:** `source/boards.py` has the numbered pictures, one for each step. `source/pics.py` has the others, with their labels in `source/labels.py`.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
-- **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `view.js` draws it and `words.js` has the text in all three languages.
+- **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `limbs.js` adds the legs and arms, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
 - **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
 

@@ -1,10 +1,10 @@
 // From measurements to a body: horizontal slices, each solved until the tape measure round it reads the right number.
 // x = to the side, y = up (waist = 0), z = to the front. Centimetres.
 const { PI, sin, cos, abs, min, max, hypot, sign, sqrt, exp } = Math, TAU = PI * 2, SLOPE = 20 * PI / 180;
-const step = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const step = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // smooth curve through points without overshooting (monotone cubic)
-function curve(P) {
+export function curve(P) {
   const n = P.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]);
   m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
   return x => { if (x <= P[0][0]) return P[0][1]; if (x >= P[n - 1][0]) return P[n - 1][1]; let i = 0; while (x > P[i + 1][0]) i++;
@@ -21,10 +21,12 @@ export const along = p => { let s = 0; for (let i = 1; i < p.length; i++) s += h
 const solve = (f, goal, a, b, n = 34) => { for (let i = 0; i < n; i++) { const c = (a + b) / 2; f(c) < goal ? a = c : b = c; } return (a + b) / 2; };
 
 export function body(m, known = m) {
-  const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1 }, H = {}; let K, fn;
+  const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1, d: m.thigh / PI, q: .36 }, H = {}; let K, fn;
+  // where the legs meet: from the seated crotch depth if there is one, otherwise from the ankle up by the inside leg
+  const crotch = () => min(H.hip - 1.5, max(H.hip - 16, known.depth !== undefined ? H.hip - (m.depth - m.waistHip) : H.hip - (m.waistAnkle - m.waistHip - 1.011 * m.inseam)));
   const heights = () => {
     H.nape = m.napeWaist * S.k; H.bust = H.nape * (1 - m.napeBust * S.b / m.napeWaist); H.arm = H.nape * (1 - m.armscye * S.a / m.napeWaist);
-    H.neck = H.nape + 1.6; H.tip = H.neck - m.shoulder * sin(SLOPE); H.under = max(3.5, H.bust - 7); H.mid = H.arm + (H.tip - H.arm) * .42; H.hip = -m.waistHip * S.h; H.high = H.hip * .45; H.end = H.hip - 6; H.top = H.neck + 5.5;
+    H.neck = H.nape + 1.6; H.tip = H.neck - m.shoulder * sin(SLOPE); H.under = max(3.5, H.bust - 7); H.mid = H.arm + (H.tip - H.arm) * .42; H.hip = -m.waistHip * S.h; H.high = H.hip * .45; H.end = crotch(); H.top = H.neck + 5.5;
   };
   heights(); S.yA = H.bust;
   // [half width, depth to the front, depth to the back, how square the slice is, where its side sits]
@@ -64,25 +66,37 @@ export function body(m, known = m) {
   const spine = (a, b) => Array.from({ length: 41 }, (_, i) => at(-PI / 2, a + (b - a) * i / 40));
   const apex = () => { let b = [0, 0, -99]; let k = 0; for (let i = 0; i <= 90; i++) { const p = at(i / 90 * PI / 2, S.yA); if (p[2] > b[2]) { b = p; k = i; } } for (let i = k - 1; i <= k + 1; i += .05) { const p = at(i / 90 * PI / 2, S.yA); if (p[2] > b[2]) b = p; } return b; };
   const scale = (k, q) => { for (const j of ['w', 'wf', 'f', 'b']) K[k][j] *= q; };
+  // the crotch: down the middle of the front, under to the point between the legs, and up the middle of the back
+  const centre = d => Array.from({ length: 41 }, (_, i) => at(d * PI / 2, H.end * (1 - i / 40))), rise = () => {
+    const f = centre(1).reverse(), b = centre(-1).reverse(), zf = f[f.length - 1][2], zb = b[b.length - 1][2], X = [0, H.end - 1, zf - S.q * (zf - zb)], fp = along(f), bp = along(b);
+    return { f: [...f, X], b: [X, ...[...b].reverse()], X, zf, zb, fp, bp, all: along([...f, X]) + along([X, ...b.reverse()]) };
+  };
+  // shoulder to shoulder across the top of the back, from one shoulder point up near the neck and down to the other
+  const across = () => Array.from({ length: 61 }, (_, i) => { const u = i / 30 - 1; return at(-PI + PI * i / 60, H.tip + (H.nape - .6 - H.tip) * (1 - u * u)); });
 
   for (let r = 0; r < 12; r++) {
     build();
     for (const [k, y, g] of [['hip', H.hip, m.hip], ['waist', 0, m.waist], ['under', H.under, m.under]]) scale(k, g / girth(y));
-    K.high = { ...oval(m.waist + (m.hip - m.waist) * .54, .74, .5, 2.2, -.3) }; for (const j of ['w', 'wf', 'f', 'b']) K.end[j] = K.hip[j] * .975;
+    K.high = { ...oval(m.waist + (m.hip - m.waist) * .54, .74, .5, 2.2, -.3) }; { const h = K.hip; K.end = { w: h.w * .985, wf: h.wf * .985, f: S.d / 2, b: S.d / 2, n: 2.6, c: h.c + (h.f - h.b) / 2 }; }
     { const g = girth(H.arm); K.arm.f *= 1 + (m.high / g - 1) * 1.3; K.arm.b *= 1 + (m.high / g - 1) * 1.3; K.arm.w = K.arm.wf *= 1 + (m.high / g - 1) * .7; }
     { const q = (m.under + m.high) / TAU / 2, u = K.under.w, a = K.arm.w; K.bust.w = K.bust.wf = min((u + a) / 2 * 1.01, q * 1.2); K.bust.f = (K.under.f + K.arm.f) / 2; K.bust.b = (K.under.b + K.arm.b) / 2 + .3; }
     K.mid.w *= m.back / along(arc(H.mid, -1)); K.mid.wf *= m.front / along(arc(H.mid, 1)); { const q = m.neck / around(ring(H.neck + 2.2).map(p => [p[0], p[2]])); scale('col', q); scale('top', q); scale('neck', q); K.tip.w = K.tip.wf = K.neck.w + m.shoulder * cos(SLOPE); }
     build(); S.p = solve(p => { S.p = p; return girth(H.bust, S.yA); }, m.bust, 0, 16, 26); S.x0 += (m.points / 2 - apex()[0]) * .7;
     if (known.shBust === undefined) S.yA = H.bust; else { const goal = m.shBust, y0 = S.yA, f = y => { S.yA = y; return -along(chest()); }; const a = H.bust - 3.5, b = min(H.bust + 3.5, H.arm - 1); S.yA = y0 + (solve(f, -goal, a, b, 18) - y0) * .6; }
+    build(); { const r = rise(), both = known.frontRise !== undefined && known.backRise !== undefined, goal = both ? m.frontRise + m.backRise : known.rise !== undefined ? m.rise : 0, D = S.d;
+      if (goal) S.d = min(m.thigh / PI * 1.6, max(m.thigh / PI * .5, D + (goal - r.all) * .9));
+      S.q = both ? min(.7, max(.12, (sqrt(max(1, (m.frontRise - r.fp) ** 2) - 1)) / D)) : .36; }
+    if (known.shoulder === undefined && known.across !== undefined) m.shoulder = min(17, max(9, m.shoulder + (m.across - along(across())) / 2.1));
     S.k *= m.napeWaist / along(spine(H.nape, 0)); S.b *= m.napeBust / along(spine(H.nape, H.bust)); S.a *= m.armscye / along(spine(H.nape, H.arm)); S.h *= m.waistHip / along(Array.from({ length: 25 }, (_, i) => at(0, H.hip * i / 24))); heights();
   }
   build();
   const mirror = p => p.map(([x, y, z]) => [-x, y, z]), loop = (yb, yf) => { const r = ring(yb, yf), h = hull(flat(r)), s = flat(r), keep = h.map(q => s.findIndex(o => o[0] === q[0] && o[1] === q[1])).sort((a, b) => a - b); return [...keep.map(i => r[i]), r[keep[0]]]; };
   const A = apex(), sh = [[K.neck.w, H.neck, K.neck.c], [K.tip.w, H.tip, K.tip.c]], base = Array.from({ length: 73 }, (_, i) => at(i / 72 * TAU, H.neck + 2.2));
-  const paths = { bust: [loop(H.bust, S.yA)], waist: [loop(0)], neck: [base], shoulder: [Array.from({ length: 13 }, (_, i) => at(0, H.neck + (H.tip - H.neck) * i / 12))], back: [arc(H.mid, -1)], front: [arc(H.mid, 1)], napeWaist: [spine(H.nape, 0)], napeBust: [spine(H.nape, H.bust)], armscye: [spine(H.nape, H.arm)], shBust: [chest()], points: [[A, [0, A[1], A[2]], mirror([A])[0]]], under: [loop(H.under)], high: [loop(H.arm)], hip: [loop(H.hip)], waistHip: [Array.from({ length: 25 }, (_, i) => at(0, H.hip * i / 24))] };
+  const paths = { bust: [loop(H.bust, S.yA)], waist: [loop(0)], neck: [base], shoulder: [Array.from({ length: 13 }, (_, i) => at(0, H.neck + (H.tip - H.neck) * i / 12))], back: [arc(H.mid, -1)], front: [arc(H.mid, 1)], napeWaist: [spine(H.nape, 0)], napeBust: [spine(H.nape, H.bust)], armscye: [spine(H.nape, H.arm)], shBust: [chest()], points: [[A, [0, A[1], A[2]], mirror([A])[0]]], under: [loop(H.under)], high: [loop(H.arm)], hip: [loop(H.hip)], waistHip: [Array.from({ length: 25 }, (_, i) => at(0, H.hip * i / 24))], across: [across()] };
+  const R = rise(); paths.frontRise = [R.f]; paths.backRise = [R.b]; paths.rise = [[...R.f, ...R.b.slice(1)]];
   const got = Object.fromEntries(Object.entries(paths).map(([k, p]) => [k, along(p[0])]));
   // the lines a dressmaker's form is sewn from
   const run = (a, b, f, n = 60) => Array.from({ length: n + 1 }, (_, i) => f(a + (b - a) * i / n)), wx = K.waist.w * .5, side = x => curve([[H.end, wx * 1.35], [0, wx], [S.yA, A[0]], [(H.neck + H.tip) / 2, (K.neck.w + K.tip.w) / 2]])(x), backAt = (x, y) => at(-solve(t => -at(-t, y)[0], -x, .02, PI - .02, 26), y), pf = run(H.end, (H.neck + H.tip) / 2, y => frontAt(side(y), y)), pb = run(H.end, (H.neck + H.tip) / 2, y => backAt(side(y) * (y > 0 ? 1 - .12 * step(0, H.bust, y) * (1 - step(H.arm, H.tip, y)) : 1), y));
   const seams = [run(H.end, H.neck + 2.2, y => at(PI / 2, y)), run(H.end, H.neck + 2.2, y => at(-PI / 2, y)), run(H.end, H.arm, y => at(0, y)), run(H.end, H.arm, y => at(PI, y)), run(H.tip, H.neck, y => at(0, y), 12), run(H.tip, H.neck, y => at(PI, y), 12), pf, mirror(pf), pb, mirror(pb)];
-  return { at, H, K, S, paths, got, seams, plate: { top: [K.tip.w, H.tip, K.tip.c], low: [at(0, H.arm)[0], H.arm, K.arm.c], half: PLATE + .9 } };
+  return { at, H, K, S, paths, got, seams, crotch: { y: H.end, z: R.X[2], zf: R.zf, zb: R.zb }, plate: { top: [K.tip.w, H.tip, K.tip.c], low: [at(0, H.arm)[0], H.arm, K.arm.c], half: PLATE + .9 } };
 }
