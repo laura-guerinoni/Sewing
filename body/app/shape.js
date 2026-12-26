@@ -44,7 +44,10 @@ export function body(m, known = m) {
   const at = (t, y) => {
     const c = cos(t), s = sin(t), e = 2 / fn.n(y), front = step(-.35, .35, s), W = fn.w(y) + (fn.wf(y) - fn.w(y)) * front; let x = W * sign(c) * abs(c) ** e, z = fn.c(y) + (s > 0 ? fn.f(y) : fn.b(y)) * sign(s) * abs(s) ** e;
     if (s > 0) { // the bust
-      const dy = y - S.yA, sy = dy > 0 ? max(6, (H.tip - S.yA) * .5) : max(4.6, (S.yA - H.under) * .82), sx = abs(x) < S.x0 ? 7.2 : 6.6, u = ((abs(x) - S.x0) / sx) ** 2 + (dy / sy) ** 2, g = S.p * exp(-1.2 * u ** 1.2) * step(0, .55, s); z += g; x += .16 * g * sign(x) * step(0, 4, abs(x));
+      const dy = y - S.yA, sy = dy > 0 ? max(6, (H.tip - S.yA) * .5) : max(4.6, (S.yA - H.under) * .82), ax = abs(x), v = (dy / sy) ** 2, out = ax > S.x0 ? ((ax - S.x0) / 6.6) ** 2 : 0, full = exp(-1.2 * (out + v) ** 1.2) * step(0, .55, s); let g = S.p * full;
+      // between the two points the front stays full and only dips to a soft line, a little deeper lower down
+      if (ax < S.x0) { const n = fn.n(y), q = min(1, S.x0 / fn.wf(y)), rib = fn.c(y) + fn.f(y) * (1 - q ** n) ** (1 / n), t = min(1, sqrt(ax * ax + 1.2) / S.x0); g -= (z - rib) * step(0, .7, full) * (1 - t * t) + g * (.3 + .2 * step(0, 1.2, -dy / sy)) * (1 - t) ** 1.6; }
+      z += g; x += .16 * g * sign(x) * step(0, S.x0, ax);
     }
     return [x, y, z];
   };
@@ -59,7 +62,7 @@ export function body(m, known = m) {
   const chest = () => { const n = 40, a = [(K.neck.w + K.tip.w) / 2, (H.neck + H.tip) / 2], b = [m.points / 2, S.yA], P = []; for (let i = 0; i <= n; i++) { const q = i / n; P.push(i ? frontAt(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q) : [a[0], a[1], fn.c(a[1])]); }
     const L = hypot(b[0] - a[0], b[1] - a[1]), u = P.map((p, i) => [i / n * L, p[2], p]), up = []; for (const q of u) { while (up.length > 1 && (up[up.length - 1][0] - up[up.length - 2][0]) * (q[1] - up[up.length - 2][1]) - (up[up.length - 1][1] - up[up.length - 2][1]) * (q[0] - up[up.length - 2][0]) >= 0) up.pop(); up.push(q); } return up.map(q => q[2]); };
   const spine = (a, b) => Array.from({ length: 41 }, (_, i) => at(-PI / 2, a + (b - a) * i / 40));
-  const apex = () => { let b = [0, 0, -99]; for (let i = 0; i <= 90; i++) { const p = at(i / 90 * PI / 2, S.yA); if (p[2] > b[2]) b = p; } return b; };
+  const apex = () => { let b = [0, 0, -99]; let k = 0; for (let i = 0; i <= 90; i++) { const p = at(i / 90 * PI / 2, S.yA); if (p[2] > b[2]) { b = p; k = i; } } for (let i = k - 1; i <= k + 1; i += .05) { const p = at(i / 90 * PI / 2, S.yA); if (p[2] > b[2]) b = p; } return b; };
   const scale = (k, q) => { for (const j of ['w', 'wf', 'f', 'b']) K[k][j] *= q; };
 
   for (let r = 0; r < 12; r++) {
