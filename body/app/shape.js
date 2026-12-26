@@ -24,8 +24,10 @@ export function body(m, known = m) {
   // how steeply the shoulder falls from the neck: 20 degrees unless a front or back view gave it
   const SLOPE = (known.shape?.slope ?? 20) * PI / 180;
   const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1, d: m.thigh / PI, q: .36, drop: 0 }, H = {}; let K, fn, zb0 = 0;
-  // a side view (a video or a photo) can give the outline of the back from the waist down: how far it stands out behind the waist
-  const back = known.shape?.back && curve([...known.shape.back].sort((a, b) => a[0] - b[0])), seat = y => { if (!back) return 0; const q = max(H.end, min(0, y)); return max(-.6 * fn.b(q), back(q) - (zb0 - fn.c(q) + fn.b(q))); };
+  // a side view (a video or a photo) can give the outline of the back, above and below the waist: how far it stands out behind the waist
+  const B0 = known.shape?.back && [...known.shape.back].sort((a, b) => a[0] - b[0]), back = B0 && curve(B0), bTop = B0 ? max(0, B0[B0.length - 1][0]) : 0;
+  // above the highest point given, the back goes back to its own shape over a few centimetres
+  const seat = y => { if (!back) return 0; const q = max(H.end, min(bTop, y)), d = max(-.6 * fn.b(q), back(q) - (zb0 - fn.c(q) + fn.b(q))); return bTop > 0 && y > bTop - 4 ? d * (1 - step(bTop - 4, bTop + 2, y)) : d; };
   // where the legs meet: from the seated crotch depth if there is one, otherwise from the ankle up by the inside leg
   const crotch = () => min(H.hip - 1.5, max(H.hip - 16, known.depth !== undefined ? H.hip - (m.depth - m.waistHip) : H.hip - (m.waistAnkle - m.waistHip - 1.011 * m.inseam)));
   const heights = () => {

@@ -37,8 +37,8 @@ export const save = (all, base) => { const v = Object.fromEntries(Object.entries
 export function clean(o) { const v = {}; for (const k of KEYS) { const x = typeof o[k] === 'number' ? o[k] : parseFloat(String(o[k] ?? '').replace(',', '.')), [a, b] = RANGE[k]; if (x >= a && x <= b) v[k] = Math.round(x * 10) / 10; }
   // how deep the body is compared with how wide at waist, high hip and hips, and in cm the depth at the crotch and the length and widths of the foot (from a video, for example)
   const s = o.shape, q = {}; if (s && typeof s === 'object') for (const [k, [a, b]] of Object.entries(SHAPE)) { const x = +s[k]; if (x >= a && x <= b) q[k] = Math.round(x * 1000) / 1000; } 
-  // the outline of the back seen from the side, from the waist down: pairs of [cm below the waist (negative), cm it stands out behind the waist]
-  const bk = Array.isArray(s?.back) ? s.back.filter(x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && x[0] <= 0 && x[0] >= -60 && Math.abs(x[1]) <= 20).slice(0, 40).map(([y, g]) => [Math.round(y * 10) / 10, Math.round(g * 100) / 100]) : [];
+  // the outline of the back seen from the side: pairs of [cm from the waist (up is positive, down negative), cm it stands out behind the waist]
+  const bk = Array.isArray(s?.back) ? s.back.filter(x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && x[0] <= 45 && x[0] >= -60 && Math.abs(x[1]) <= 20).slice(0, 40).map(([y, g]) => [Math.round(y * 10) / 10, Math.round(g * 100) / 100]) : [];
   if (bk.length >= 3) q.back = bk;
   if (Object.keys(q).length) v.shape = q;
   // other analyses someone keeps with their numbers, as plain text
