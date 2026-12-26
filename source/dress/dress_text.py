@@ -29,6 +29,11 @@ CSS=('section.photos{max-width:none}.real{display:flex;justify-content:center;ga
  '.real .emb{height:var(--h);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #0000001a}.real iframe{display:block;width:100%;height:100%;border:0}.real figcaption{font-size:.86em;line-height:1.3}'
  '@media(max-width:820px){.real{flex-direction:column;align-items:center;--h:min(600px,150vw)}.real figure,.real.n2 figure{width:min(100%,360px)}}'
  '.realp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:34px}.realp>div{background:#f8e6e1;border-radius:18px;padding:30px 32px;font-size:30px;line-height:1.3}.realp a{color:#7c1220}.realp .u{margin-top:16px;font-size:22px;color:#7c1220;overflow-wrap:anywhere}')
+CSS+=('.cover .pair{display:flex;justify-content:center;align-items:flex-start;align-self:center;gap:32px;padding:24px 32px;--w:max(150px,min(calc((100dvh - 364px)/1.245),calc(31vw - 52px)))}'
+ '.cover .pair figure{margin:0;width:var(--w);display:flex;flex-direction:column;gap:10px}'
+ '.cover .pair svg.cov,.cover .pair .emb{flex:none;width:100%;height:calc(var(--w)*1.245 + 100px);max-height:none;min-height:0}'
+ '.cover .pair iframe{display:block;width:100%;height:100%;border:0}.cover .pair figcaption{font-size:clamp(14px,.72em,19px);line-height:1.3}.cover .pair figcaption a{color:#7c1220}'
+ '@media(max-width:820px){.cover .pair{gap:12px;padding:16px 16px 22px;--w:calc((100vw - 44px)/2)}}')
 CSS+='.cf{display:inline-block;border-radius:.75em;padding:0 .5em;margin:.05em .1em .05em 0;color:#fff;font-weight:700;font-size:.84em;line-height:1.45;white-space:nowrap;vertical-align:.04em}.cf .c{font-size:0}.c1{background:#2f6b3c}.c2{background:#8f6200}.c3{background:#b3202a}'
 a_=lambda u,t:f'<a href="{u}">{t}</a>'
 SEE=('Seen in: ','Si vede in: ','Zu sehen in: ')
@@ -41,11 +46,15 @@ CO=(('Colours','Lilac is the nice side of the fabric, pale lilac the wrong side,
 NT=(('How sure','Every fact has a tag: [1] seen clearly, [2] measured and checked, [3] a best guess.'),('Quanto è sicuro','Ogni dato ha un’etichetta: [1] visto chiaramente, [2] misurato e controllato, [3] la stima migliore.'),('Wie sicher','Jede Angabe hat ein Etikett: [1] klar gesehen, [2] gemessen und geprüft, [3] die beste Schätzung.'))
 CV=('An unofficial study, not the maker’s pattern. Press Listen to hear each page.','Uno studio non ufficiale, non il cartamodello della modellista. Premi Ascolta per sentire ogni pagina.','Eine inoffizielle Studie, nicht der Schnitt der Designerin. Drück auf Anhören, um jede Seite zu hören.')
 CP=('An unofficial study, not the maker’s pattern.','Uno studio non ufficiale, non il cartamodello della modellista.','Eine inoffizielle Studie, nicht der Schnitt der Designerin.')
+COVCROP='12 -44 396 516'  # the cover drawing cropped close, so it is as big as the photo beside it
+PINU='https://www.pinterest.com/pin/725009240050962534/'
+CD=('A drawing made for this study','Un disegno fatto per questo studio','Eine Zeichnung für diese Studie')
+CR=(f'The real dress, seen from the back: {a_(PINU,"the maker’s photo on Pinterest")}',f'Il vestito vero, visto da dietro: {a_(PINU,"la foto della modellista su Pinterest")}',f'Das echte Kleid von hinten: {a_(PINU,"das Foto der Designerin auf Pinterest")}')
 def uu(i):
     u=URL+('' if i==0 else LS[i]+'/'); s='laura-guerinoni.github.io/Sewing/dress'+('' if i==0 else '/'+LS[i])
     on=(('With a voice, online','The same pages read themselves aloud: <a href="{}">{}</a>'),('Con la voce, online','Le stesse pagine si leggono ad alta voce: <a href="{}">{}</a>'),('Mit Stimme, online','Dieselben Seiten lesen sich selbst vor: <a href="{}">{}</a>'))[i]
     mv=(('Move and print','Use the arrows or swipe. The list at the top opens any page. You can also <a href="{pdf}">print these pages</a>.'),('Sfoglia e stampa','Usa le frecce o scorri con il dito. L’elenco in alto apre qualsiasi pagina. Puoi anche <a href="{pdf}">stampare queste pagine</a>.'),('Blättern und drucken','Nimm die Pfeile oder wische. Die Liste oben öffnet jede Seite. Du kannst <a href="{pdf}">diese Seiten auch drucken</a>.'))[i]
-    return dict(red=CO[i],note=(NT[i][0],pl(NT[i][1],i)),covw=CV[i],covp=CP[i],move=mv,online=(on[0],on[1].format(u,s)),src='')
+    return dict(red=CO[i],note=(NT[i][0],pl(NT[i][1],i)),covw=CV[i],covp=CP[i],covd=CD[i],covr=CR[i],move=mv,online=(on[0],on[1].format(u,s)),src='')
 U={l:uu(i) for i,l in enumerate(LS)}
 S=[]; X={'it':{},'de':{}}; TAB={'it':{},'de':{}}; SRC={'it':[],'de':[]}
 def s(id,part,title,lines,tip=('','',''),kind='board',pic='mini',src=('','',''),**k):

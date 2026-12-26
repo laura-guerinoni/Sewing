@@ -31,12 +31,19 @@ def body(s):
     g='ul' if s.get('ul') else 'ol'; return f'<{g}>'+''.join(f'<li{ds(s,l)}>{l}</li>' for l in L)+f'</{g}>'
 def svg(s,cls,fit='meet'): return pics.D[s['pic']].out().replace('<svg ',f'<svg class="{cls}" preserveAspectRatio="xMidYMid {fit}" ',1)
 def rng(p): n=[s for s in S if s['part']==p]; return n[0],n[-1]
+def cover_pic(s):
+    "the cover picture; the dress study shows its drawing next to a photo of the real dress, embedded from where it was published"
+    p=svg(s,"cov","meet" if m.GUIDE=="dress" else "slice")
+    if 'covr' not in U: return p
+    p=re.sub(r'viewBox="[^"]*"',f'viewBox="{C.COVCROP}"',p,count=1).replace('xMidYMid meet','xMidYMin meet',1)
+    e=C.EMB['pin'][0]; cap=lambda t:f'<figcaption{ds(s,t+".")}>{t}</figcaption>'
+    return f'<div class="pair"><figure>{p}{cap(U["covd"])}</figure><figure><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",U["covr"]))}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{cap(U["covr"])}</figure></div>'
 def slide(s):
     k=s['kind']; h=f'<h2{ds(s,s["title"]+".")}>{s["title"]}</h2>'; tip=f'<p class="tip"{ds(s,s["tip"])}>{s["tip"]}</p>' if s['tip'] else ''
     foot=f'<p class="foot">{"<b>"+s["partn"]+"</b>" if s["partn"] else ""}{(U["src"]+s["src"]) if s["src"] else ""}</p>' if s['partn'] or s['src'] else ''
     v=f" data-v='{esc(json.dumps(m.sents(m.say(s['voice'])),ensure_ascii=False))}'" if 'voice' in s else ''; c=''
     if k=='cover':
-        c='cover'; b=f'<div class="side"><div><h1{ds(s,s["title"]+".")}>{s["title"]}</h1><p class="lead"{ds(s,s["lines"][0])}>{s["lines"][0]}</p></div><p class="how">{U["covw"]}</p></div>{svg(s,"cov","meet" if m.GUIDE=="dress" else "slice")}'
+        c='cover'; b=f'<div class="side"><div><h1{ds(s,s["title"]+".")}>{s["title"]}</h1><p class="lead"{ds(s,s["lines"][0])}>{s["lines"][0]}</p></div><p class="how">{U["covw"]}</p></div>{cover_pic(s)}'
     elif k=='contents':
         c='wide'; P=''.join(f'<div><h3>{PN[p]}</h3><p>{PD[p]} <a href="#{rng(p)[0]["id"]}">{U["pages"].format(a=rng(p)[0]["n"],b=rng(p)[1]["n"])}</a></p></div>' for p in PARTS)
         Q=''.join(f'<div><h3>{a}</h3><p>{link(t).format(pdf=up+PDF(LANG))}</p></div>' for a,t in (U['listen'],U['move'],U['red'],U['note'])); b=f'{h}<div class="con"><div class="col parts">{P}</div><div class="col">{Q}</div></div>'
