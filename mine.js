@@ -200,5 +200,19 @@ window.MINE = {
    "David Kibbe, Metamorphosis": "Soft Classic. Zweite Wahl: Theatrical Romantic. Ausgeschlossen: Dramatic, Natural, Gamine und Classic. Gesicht und Schultern entscheiden.",
    "Was dir steht, in allen vier": "Taille immer zeigen; weiche, fließende Stoffe; runde Nähte und Ausschnitte; kurze, taillierte Jacken. Besser nicht: kastige Schnitte, lange gerade Jacken, steife Stoffe."
   }
- }
+ },
+ "talks": [
+  {
+   "path": "look/",
+   "en": "Hourglass: what suits you",
+   "it": "Clessidra: cosa ti sta bene",
+   "de": "Sanduhr: was dir steht"
+  },
+  {
+   "path": "books/",
+   "en": "What the four books say",
+   "it": "Cosa dicono i quattro libri",
+   "de": "Was die vier Bücher sagen"
+  }
+ ]
 };

@@ -41,6 +41,8 @@ The page opens with my own measurements, kept in `mine.js` at the top of the sit
 
 Under the measurements, Your silhouette names your body shape from bust, waist and hips, with the FFIT method from clothing research. A file can also carry a `shape` part, proportions measured from a video (how deep the body is against how wide at waist, high hip and hips, the depth at the crotch, the length and widths of the foot, the outline of the back seen from the side, from the shoulder blades to the thigh, and how steeply the shoulders fall from the neck), and a `types` part with notes from other analyses. Both stay in the file and in your browser, like the numbers.
 
+A `talks` part adds links to two presentations under Your silhouette: Hourglass: what suits you (`body/look/`), the clothes that suit my shape, with freely licensed photos, and What the four books say (`body/books/`), the names four style books and FFIT give my shape. Both summarise the books in our own words, with page numbers; the books' own photos are not copied.
+
 ## Bodice pattern
 
 A fitted top drafted from the same measurements. Download it full size on A4 paper, or draw it yourself with a numbered picture for each step. A second part shows how to cut and sew a test top.
@@ -57,12 +59,13 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
 - **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `limbs.js` adds the legs and arms, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
+- **Presentations from the 3D body:** `source/talks_text.py` has the text in all three languages, `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.
 - **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
 
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.

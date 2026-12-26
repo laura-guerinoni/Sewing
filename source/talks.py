@@ -1,0 +1,127 @@
+"""The two presentations linked from the 3D body: what suits an hourglass figure, and what four style books say about mine.
+Builds body/look/ and body/books/ in one language: GUIDE_LANG=en|it|de python3 talks.py <site folder>
+The words are in talks_text.py. The photos are in body/look/img/, each with its author and licence in talks_text.PH."""
+import os,sys,re,html,json
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import talks_text as X
+H=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); L=os.environ.get('GUIDE_LANG','en')
+rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
+esc=lambda t:html.escape(t,quote=True)
+P={'en':'','it':'it/','de':'de/'}; N={'en':'English','it':'Italiano','de':'Deutsch'}; up='' if L=='en' else '../'
+URL='https://laura-guerinoni.github.io/Sewing/body/'
+UI={'en':dict(back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',
+  none='This device has no English voice. You can add one in its settings, under text to speech.',fail='This browser can’t read the page aloud. Try Chrome, Safari or Edge.'),
+ 'it':dict(back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',
+  none='Questo dispositivo non ha una voce italiana. Puoi aggiungerla nelle impostazioni, nella sezione sulla sintesi vocale.',fail='Questo browser non può leggere la pagina ad alta voce. Prova Chrome, Safari o Edge.'),
+ 'de':dict(back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',
+  none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.',fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[L]
+HOME=('../' if L=='en' else f'../../{P[L]}',UI['home'])
+SAY={'en':[(' cm',' centimetres'),('p. ','page ')],'it':[(' cm',' centimetri'),('p. ','pagina ')],'de':[(' cm',' Zentimeter'),('S. ','Seite ')]}[L]
+def say(t):
+    t=re.sub(r'<br>',' ',t); t=re.sub(r'<[^>]+>','',t); t=html.unescape(t)
+    for a,b in SAY: t=t.replace(a,b)
+    return re.sub(r'\s+',' ',t.replace('’',"'")).strip()
+ds=lambda t:f' data-s="{esc(say(t))}"'
+def tr(x): return x[L] if isinstance(x,dict) else x
+def fig(k,img):
+    "one photo with what it shows and who took it"
+    p=X.PH[k]; w,h=p['size']
+    pos=f' style="object-position:{p["pos"]}"' if p.get('pos') else ''
+    return (f'<figure><img src="{img}{p["file"]}" width="{w}" height="{h}" alt="{esc(tr(p["alt"]))}" loading="lazy"{pos}>'
+            f'<figcaption><b>{tr(p["what"])}</b><span>{UI["photo"]} <a href="{p["src"]}">{esc(p["by"])}</a>, <a href="{p["lic_url"]}">{p["lic"]}</a></span></figcaption></figure>')
+def slide(s,img):
+    t=tr(s['t']); k=s.get('kind','pics'); sid=s['id']
+    lines=t.get('lines',[]); ul='<ul>'+''.join(f'<li{ds(x)}>{x}</li>' for x in lines)+'</ul>' if lines else ''
+    tip=f'<div class="tip"{ds(t["tip"])}><p>{t["tip"]}</p></div>' if t.get('tip') else ''
+    foot=f'<p class="foot"><b>{t["src"][0]}</b>{t["src"][1]}</p>' if t.get('src') else ''
+    h=f'<h2{ds(t["h"])}>{t["h"]}</h2>'
+    if k=='cover':
+        # the cover shows three photos, or the names each book gives
+        pics=''.join(fig(p,img) for p in s['pics']) if s.get('pics') else ''.join(f'<div class="nm"{ds(f"{b}: {n}.")}><span>{b}</span><b>{n}</b></div>' for b,n in s['names'])
+        return (f'<section id="{sid}" class="cover"><div class="side"><div><h1{ds(t["h"])}>{t["h"]}</h1><p class="lead"{ds(t["lead"])}>{t["lead"]}</p></div>'
+                f'<p class="how"{ds(t["how"])}>{t["how"]}</p></div><div class="{"covpics" if s.get("pics") else "covnames"}">{pics}</div></section>\n')
+    if k=='pics':
+        pics=''.join(fig(p,img) for p in s['pics'])
+        return f'<section id="{sid}">{h}<div class="step"><div class="ph n{len(s["pics"])}">{pics}</div><div class="txt">{ul}</div></div>{tip}{foot}</section>\n'
+    if k=='table':
+        cols,rows=t['cols'],t['rows']
+        tb='<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr'+ds(' '.join(f'{cols[i]}: {c}.' if i else f'{c}.' for i,c in enumerate(r)))+'>'+''.join(f'<td data-l="{esc(cols[i])}">{c}</td>' for i,c in enumerate(r))+'</tr>' for r in rows)+'</tbody></table>'
+        lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
+        return f'<section id="{sid}" class="wide">{h}{lead}<div class="tab">{tb}</div>{tip}{foot}</section>\n'
+    if k=='bars':
+        # the three girths as bars, to see the shape at a glance
+        B=s['bars']; mx=max(v for _,v in B)
+        bars=''.join(f'<div class="bar"{ds(f"{tr(n)}: {fmt(v)} cm")}><span class="n">{tr(n)}</span><span class="b" style="--w:{v/mx*100:.1f}%"><span>{fmt(v)} cm</span></span></div>' for n,v in B)
+        return f'<section id="{sid}" class="wide">{h}<div class="step bars"><div class="sil">{bars}</div><div class="txt">{ul}</div></div>{tip}{foot}</section>\n'
+    if k=='credits':
+        rows=''.join(f'<li>{tr(X.PH[p]["what"])}: <a href="{X.PH[p]["src"]}">{esc(X.PH[p]["title"])}</a>, {esc(X.PH[p]["by"])}, <a href="{X.PH[p]["lic_url"]}">{X.PH[p]["lic"]}</a>{tr(X.CHANGED)}</li>' for p in s['pics'])
+        return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}<ul class="cred">{rows}</ul></div>{tip}{foot}</section>\n'
+    return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}</div>{tip}{foot}</section>\n'
+fmt=lambda v:(f'{v:g}' if L=='en' else f'{v:g}'.replace('.',','))
+FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
+ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
+arrow=lambda d:f'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+CSS='''.top .lang{margin-left:auto}
+.ph{display:grid;grid-template-columns:repeat(var(--k,3),minmax(0,1fr));gap:.7em;align-items:start}.ph.n2{--k:2}.ph.n1{--k:1}.ph.n4{--k:4}
+.ph img,.covpics img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--rose)}
+.ph.n2 img{aspect-ratio:3/4}.ph.n1 img{aspect-ratio:4/5;max-height:calc(100dvh - 260px - 6*var(--f));width:auto;margin-inline:auto}
+figure{margin:0}figcaption{margin-top:.4em;font-size:max(13px,.62em);line-height:1.25;color:var(--soft)}figcaption b{display:block;color:var(--ink);font-size:max(15px,1.3em);line-height:1.2;margin-bottom:.15em}
+figcaption span a{color:inherit}
+.covpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,22px);padding:clamp(18px,3vw,52px);align-content:center}
+.covpics figcaption b{font-size:max(14px,.95em)}
+.lead2{margin-top:.5em}
+section>.txt{margin-top:.7em}
+.covnames{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.6vh,18px);padding:clamp(18px,4vw,64px)}
+.nm{background:#fffdfb;border-radius:14px;padding:.55em .9em;display:flex;flex-direction:column;gap:.1em;box-shadow:0 2px 0 #0000000d}
+.nm span{color:var(--soft);font-size:.8em;font-weight:600}.nm b{color:var(--red);font-size:1.45em;line-height:1.1}
+.cred li{color:var(--soft)}.cred a{color:var(--soft)}
+.sil{display:flex;flex-direction:column;gap:.9em;justify-content:center;padding:.6em 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:.8em}.bar .n{font-weight:700;text-align:right}
+.bar .b{display:flex;justify-content:center;width:var(--w);margin-inline:auto;background:var(--red);color:#fff4ea;border-radius:2em;padding:.45em 0;font-weight:700}
+.bar:nth-child(2) .b{background:#b3202a}
+.bars{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.cred{font-size:.78em;padding-left:1.1em}.cred li{margin-bottom:.3em}
+@media(max-width:820px){.covpics{padding:16px;gap:10px}.ph{gap:10px}.bars{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6.5em minmax(0,1fr)}}'''
+def build(deck):
+    D=X.DECKS[deck]; S=D['slides']; img=('' if L=='en' else '../')+('img/' if deck=='look' else '../look/img/')
+    # links between the two presentations and back to the 3D body, from where this page sits
+    up2='' if L=='en' else '../'; LINK={'{look}':f'{up2}../look/{P[L]}','{books}':f'{up2}../books/{P[L]}','{home}':f'{up2}../{P[L]}'}
+    def links(h):
+        for a,b in LINK.items(): h=h.replace(a,b)
+        return h
+    title=tr(D['title']); desc=tr(D['desc']); here=f'{URL}{deck}/'
+    opts=''.join(f'<option value="{s["id"]}">{i+1}. {re.sub("<[^>]+>"," ",tr(s["t"])["h"])}</option>' for i,s in enumerate(S))
+    langs=''.join(f'<a href="{(up+P[l]) or "./"}" data-h="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l==L else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+    TXT=json.dumps({k:UI[k] for k in('listen','pause','none','fail','std')}|{'title':title},ensure_ascii=False)
+    first=X.PH[S[0]['pics'][0]]['file'] if S[0].get('pics') else None
+    page=f'''<!DOCTYPE html>
+<html lang="{L}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{esc(desc)}"><meta name="theme-color" content="#7c1220">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">{f'<meta property="og:image" content="{URL}look/img/{first}">' if first else ''}<meta property="og:url" content="{here}{P[L]}"><meta property="og:type" content="website">
+{"".join(f'<link rel="alternate" hreflang="{l}" href="{here}{P[l]}">' for l in P)}
+<link rel="icon" href="{ICON}">{FONT}
+<script>document.documentElement.classList.add('js')</script>
+<style>
+{rd("web.css")}
+{CSS}</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><a class="home" href="{HOME[0]}" aria-label="{HOME[1]}" title="{HOME[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.2v-5.4h3.6v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><select id="go" aria-label="{UI["go"]}">{opts}</select><nav class="lang" aria-label="{UI["lang"]}">{langs}</nav></header>
+<main>
+{links("".join(slide(s,img) for s in S))}</main>
+<p id="cap" role="status"></p>
+<div class="ctl"><span id="num"></span><div class="mid"><button id="back" class="nav" aria-label="{UI["back"]}">{arrow("M12.5 3.5 6 10l6.5 6.5")}<span class="bt">{UI["back"]}</span></button><button id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1.5v17L18 10z" fill="currentColor"/></svg><span>{UI["listen"]}</span></button><button id="next" class="nav" aria-label="{UI["next"]}"><span class="bt">{UI["next"]}</span>{arrow("M7.5 3.5 14 10l-6.5 6.5")}</button></div>
+<details class="opt"><summary>{UI["opt"]}</summary><div><label for="voice">{UI["voice"]}</label><select id="voice"></select><label class="chk"><input type="checkbox" id="auto">{UI["auto"]}</label></div></details></div>
+</div>
+<script>window.TXT={TXT}</script>
+<script>
+{rd("web.js")}</script>
+</body>
+</html>
+'''
+    d=os.path.join(OUT,'body',deck,P[L]); os.makedirs(d,exist_ok=True); open(os.path.join(d,'index.html'),'w',encoding='utf-8').write(page); print(deck,L,len(page)//1024,'KB')
+for deck in X.DECKS: build(deck)
