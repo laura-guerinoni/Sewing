@@ -34,7 +34,13 @@ const KEY = 'sewing-measurements';
 export const load = () => { try { return clean(JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return {}; } };
 // keeps only what differs from the numbers built into the page, if it has any
 export const save = (all, base) => { const v = Object.fromEntries(Object.entries(all).filter(([k, x]) => base?.[k] !== x)); try { Object.keys(v).length ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch { } };
-export function clean(o) { const v = {}; for (const k of KEYS) { const x = typeof o[k] === 'number' ? o[k] : parseFloat(String(o[k] ?? '').replace(',', '.')), [a, b] = RANGE[k]; if (x >= a && x <= b) v[k] = Math.round(x * 10) / 10; } return v; }
+export function clean(o) { const v = {}; for (const k of KEYS) { const x = typeof o[k] === 'number' ? o[k] : parseFloat(String(o[k] ?? '').replace(',', '.')), [a, b] = RANGE[k]; if (x >= a && x <= b) v[k] = Math.round(x * 10) / 10; }
+  // how deep the body is compared with how wide at waist, high hip and hips, and in cm the depth at the crotch and the length and widths of the foot (from a video, for example)
+  const s = o.shape, q = {}; if (s && typeof s === 'object') for (const [k, [a, b]] of Object.entries(SHAPE)) { const x = +s[k]; if (x >= a && x <= b) q[k] = Math.round(x * 1000) / 1000; } if (Object.keys(q).length) v.shape = q;
+  // other analyses someone keeps with their numbers, as plain text
+  const n = o.types, r = {}; if (n && typeof n === 'object') for (const [k, x] of Object.entries(n).slice(0, 6)) if (typeof x === 'string' && x.trim()) r[String(k).slice(0, 40)] = x.trim().slice(0, 200); if (Object.keys(r).length) v.types = r;
+  return v; }
+export const SHAPE = { waist: [.5, 1], high: [.5, 1], hip: [.5, 1], seat: [14, 40], foot: [18, 32], footW: [6, 13], heelW: [4.5, 10] };
 // hands a file to the person. A page inside Claude sets window.SAVE, because it can't start a download itself
 export async function give(name, blob) { if (window.SAVE) return window.SAVE(name, blob); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); }
 export const tongue = { get: () => { try { return localStorage.getItem('sewing-language'); } catch { return null; } }, set: L => { try { localStorage.setItem('sewing-language', L); } catch { } } };

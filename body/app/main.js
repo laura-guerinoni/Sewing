@@ -30,12 +30,24 @@ function card(fresh, focus) {
   lab(); if (num) { num.focus(); num.select(); } else if (focus) $('change').focus();
 }
 const lab = () => { $('read').textContent = aloud ? t.readOn : t.read; $('read').hidden = !window.speechSynthesis; };
+// FFIT (Female Figure Identification Technique): compares bust, waist and hips, in inches
+const shapeOf = (b, w, h) => { const I = 2.54, bh = (b - h) / I, hb = (h - b) / I, bw = (b - w) / I, hw = (h - w) / I;
+  return bh <= 1 && hb < 3.6 && (bw >= 9 || hw >= 10) ? 'hour' : hb >= 3.6 && hb < 10 && hw >= 9 ? 'bottom' : bh > 1 && bh < 10 && bw >= 9 ? 'top' : hb >= 3.6 && hw < 9 ? 'tri' : bh >= 3.6 && bw < 9 ? 'inv' : hb < 3.6 && bh < 3.6 && bw < 9 && hw < 10 ? 'rect' : 'mid'; };
+function figure() {
+  const miss = ['bust', 'waist', 'hip'].filter(k => own[k] === undefined), kids = [];
+  if (miss.length) kids.push(el('p', { textContent: `${t.figNeed} ${miss.map(k => W[L][k][0]).join(', ')}` }));
+  else { const [name, what, tip] = t.figs[shapeOf(own.bust, own.waist, own.hip)], d = [own.hip - own.bust, own.bust - own.waist, own.hip - own.waist];
+    kids.push(el('p', { className: 'big' }, el('b', { textContent: name })), el('p', { textContent: what }), ...(tip ? [el('p', { textContent: tip })] : []), el('p', { className: 'soft', textContent: t.figGap.map((s, i) => `${s} ${fmt(d[i], L)} ${t.cm}`).join(' · ') })); }
+  if (own.shape) kids.push(el('p', { className: 'soft', textContent: t.figVideo }));
+  if (own.types) kids.push(el('h3', { textContent: t.figMore }), ...Object.entries(own.types).map(([k, s]) => el('p', {}, el('b', { textContent: k + ': ' }), s)));
+  $('fig').replaceChildren(...kids);
+}
 function list() {
   const btn = k => { const e = el('button', { type: 'button', onclick: () => pick(k, true) }, el('span', { textContent: W[L][k][0] }), el('b', { textContent: fmt(m[k], L) })); e.className = own[k] === undefined ? 'no' : 'yes'; e.setAttribute('aria-pressed', k === sel); e.title = own[k] === undefined ? t.guess : t.mine; return e; }, f = document.activeElement?.dataset?.k;
-  const n = KEYS.filter(k => own[k] !== undefined).length, put = (id, ks) => { const f = [...$(id).children].indexOf(document.activeElement); $(id).replaceChildren(...ks.map(btn)); if (f >= 0) $(id).children[f].focus(); }; put('tops', TOP); put('nexts', MORE); put('legs', LEGS); put('arms', ARMS); $('count').textContent = n ? t.count(n, KEYS.length) : t.start; if (mine) $('clear').hidden = KEYS.every(k => own[k] === mine[k]);
+  const n = KEYS.filter(k => own[k] !== undefined).length, put = (id, ks) => { const f = [...$(id).children].indexOf(document.activeElement); $(id).replaceChildren(...ks.map(btn)); if (f >= 0) $(id).children[f].focus(); }; put('tops', TOP); put('nexts', MORE); put('legs', LEGS); put('arms', ARMS); figure(); $('count').textContent = n ? t.count(n, KEYS.length) : t.start; if (mine) $('clear').hidden = KEYS.every(k => own[k] === mine[k]);
 }
 function words() {
-  t = { ...U[L], ...(mine && U[L].own) }; H.lang = L; document.title = t.title; for (const [i, k] of Object.entries({ title: 'title', lead: 'lead', 'h-top': 'top', 'h-next': 'next', 'p-next': 'nextP', 'h-file': 'file', 'h-legs': 'legs', 'p-legs': 'legsP', 'h-arms': 'arms', 'p-arms': 'armsP', save: 'save', open: 'open', clear: 'clear', pat: 'pat', 'p-pat': 'patP', note: 'note', tape: 'tape' })) if ($(i)) $(i).textContent = t[k];
+  t = { ...U[L], ...(mine && U[L].own) }; H.lang = L; document.title = t.title; for (const [i, k] of Object.entries({ title: 'title', lead: 'lead', 'h-top': 'top', 'h-next': 'next', 'p-next': 'nextP', 'h-file': 'file', 'h-legs': 'legs', 'p-legs': 'legsP', 'h-arms': 'arms', 'p-arms': 'armsP', 'h-fig': 'fig', 'p-fig': 'figP', save: 'save', open: 'open', clear: 'clear', pat: 'pat', 'p-pat': 'patP', note: 'note', tape: 'tape' })) if ($(i)) $(i).textContent = t[k];
   $('priv').textContent = mine ? t.privMine : t.priv; $('home')?.setAttribute('aria-label', t.home); $('langs').setAttribute('aria-label', t.lang);
   $('views').replaceChildren(...Object.entries(t.views).map(([k, s]) => el('button', { type: 'button', textContent: s, onclick: () => v3?.look(k) }))); for (const x of $('langs').children) x.setAttribute('aria-pressed', x.dataset.l === L); if (PAT && $('pat')) $('pat').href = PAT + (BASE ? ADDR[L] : ''); list(); card(true); label();
 }

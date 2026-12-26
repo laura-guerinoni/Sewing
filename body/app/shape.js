@@ -21,7 +21,7 @@ export const along = p => { let s = 0; for (let i = 1; i < p.length; i++) s += h
 const solve = (f, goal, a, b, n = 34) => { for (let i = 0; i < n; i++) { const c = (a + b) / 2; f(c) < goal ? a = c : b = c; } return (a + b) / 2; };
 
 export function body(m, known = m) {
-  const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1, d: m.thigh / PI, q: .36 }, H = {}; let K, fn;
+  const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1, d: m.thigh / PI, q: .36, drop: 0 }, H = {}; let K, fn;
   // where the legs meet: from the seated crotch depth if there is one, otherwise from the ankle up by the inside leg
   const crotch = () => min(H.hip - 1.5, max(H.hip - 16, known.depth !== undefined ? H.hip - (m.depth - m.waistHip) : H.hip - (m.waistAnkle - m.waistHip - 1.011 * m.inseam)));
   const heights = () => {
@@ -30,10 +30,10 @@ export function body(m, known = m) {
   };
   heights(); S.yA = H.bust;
   // [half width, depth to the front, depth to the back, how square the slice is, where its side sits]
-  const oval = (g, ratio, share, n, c) => { const r = g / TAU, w = r * 1.16; return { w, wf: w, f: w * ratio * 2 * share, b: w * ratio * 2 * (1 - share), n, c }; };
+  const deep = k => known.shape?.[k] ?? .74, oval = (g, ratio, share, n, c) => { const r = g / TAU, w = r * 1.16; return { w, wf: w, f: w * ratio * 2 * share, b: w * ratio * 2 * (1 - share), n, c }; };
   const nk = m.neck / TAU, tipX = nk * 1.1 + m.shoulder * cos(SLOPE);
   K = {
-    end: oval(m.hip * .97, .74, .47, 2.2, -.8), hip: oval(m.hip, .74, .46, 2.25, -.8), high: oval(m.waist + (m.hip - m.waist) * .54, .74, .5, 2.2, -.3), waist: oval(m.waist, .74, .52, 2.1, .2), under: oval(m.under, .74, .5, 2.2, 0),
+    end: oval(m.hip * .97, deep('hip'), .47, 2.8, -.8), hip: oval(m.hip, deep('hip'), .46, 2.25, -.8), high: oval(m.waist + (m.hip - m.waist) * .54, deep('high'), .5, 2.2, -.3), waist: oval(m.waist, deep('waist'), .52, 2.1, .2), under: oval(m.under, .74, .5, 2.2, 0),
     bust: oval((m.under + m.high) / 2, .74, .48, 2.25, -.2), arm: oval(m.high, .7, .46, 2.5, -.6), mid: { w: m.back / 2, wf: m.front / 2, f: 8.6, b: 9.4, n: 2.9, c: -1 },
     tip: { w: tipX, wf: tipX, f: 6.4, b: 7, n: 2.1, c: -1.6 }, neck: { w: nk * 1.1, wf: nk * 1.1, f: nk * 1.12, b: nk * 1.05, n: 2, c: -1 }, col: { w: nk, wf: nk, f: nk, b: nk, n: 2, c: .1 }, top: { w: nk * .97, wf: nk * .97, f: nk * .97, b: nk * .97, n: 2, c: .9 }
   };
@@ -68,7 +68,7 @@ export function body(m, known = m) {
   const scale = (k, q) => { for (const j of ['w', 'wf', 'f', 'b']) K[k][j] *= q; };
   // the crotch: down the middle of the front, under to the point between the legs, and up the middle of the back
   const centre = d => Array.from({ length: 41 }, (_, i) => at(d * PI / 2, H.end * (1 - i / 40))), rise = () => {
-    const f = centre(1).reverse(), b = centre(-1).reverse(), zf = f[f.length - 1][2], zb = b[b.length - 1][2], X = [0, H.end - 1, zf - S.q * (zf - zb)], fp = along(f), bp = along(b);
+    const f = centre(1).reverse(), b = centre(-1).reverse(), zf = f[f.length - 1][2], zb = b[b.length - 1][2], X = [0, H.end - 1 - S.drop, zf - S.q * (zf - zb)], fp = along(f), bp = along(b);
     return { f: [...f, X], b: [X, ...[...b].reverse()], X, zf, zb, fp, bp, all: along([...f, X]) + along([X, ...b.reverse()]) };
   };
   // shoulder to shoulder across the top of the back, from one shoulder point up near the neck and down to the other
@@ -77,7 +77,7 @@ export function body(m, known = m) {
   for (let r = 0; r < 12; r++) {
     build();
     for (const [k, y, g] of [['hip', H.hip, m.hip], ['waist', 0, m.waist], ['under', H.under, m.under]]) scale(k, g / girth(y));
-    K.high = { ...oval(m.waist + (m.hip - m.waist) * .54, .74, .5, 2.2, -.3) }; { const h = K.hip; K.end = { w: h.w * .985, wf: h.wf * .985, f: S.d / 2, b: S.d / 2, n: 2.6, c: h.c + (h.f - h.b) / 2 }; }
+    K.high = { ...oval(m.waist + (m.hip - m.waist) * .54, deep('high'), .5, 2.2, -.3) }; { const h = K.hip; K.end = { w: h.w * .985, wf: h.wf * .985, f: S.d / 2, b: S.d / 2, n: 2.6, c: h.c + (h.f - h.b) / 2 }; }
     { const g = girth(H.arm); K.arm.f *= 1 + (m.high / g - 1) * 1.3; K.arm.b *= 1 + (m.high / g - 1) * 1.3; K.arm.w = K.arm.wf *= 1 + (m.high / g - 1) * .7; }
     { const q = (m.under + m.high) / TAU / 2, u = K.under.w, a = K.arm.w; K.bust.w = K.bust.wf = min((u + a) / 2 * 1.01, q * 1.2); K.bust.f = (K.under.f + K.arm.f) / 2; K.bust.b = (K.under.b + K.arm.b) / 2 + .3; }
     K.mid.w *= m.back / along(arc(H.mid, -1)); K.mid.wf *= m.front / along(arc(H.mid, 1)); { const q = m.neck / around(ring(H.neck + 2.2).map(p => [p[0], p[2]])); scale('col', q); scale('top', q); scale('neck', q); K.tip.w = K.tip.wf = K.neck.w + m.shoulder * cos(SLOPE); }
@@ -85,6 +85,8 @@ export function body(m, known = m) {
     if (known.shBust === undefined) S.yA = H.bust; else { const goal = m.shBust, y0 = S.yA, f = y => { S.yA = y; return -along(chest()); }; const a = H.bust - 3.5, b = min(H.bust + 3.5, H.arm - 1); S.yA = y0 + (solve(f, -goal, a, b, 18) - y0) * .6; }
     build(); { const r = rise(), both = known.frontRise !== undefined && known.backRise !== undefined, goal = both ? m.frontRise + m.backRise : known.rise !== undefined ? m.rise : 0, D = S.d;
       if (goal) S.d = min(m.thigh / PI * 1.6, max(m.thigh / PI * .5, D + (goal - r.all) * .9));
+      // a video can say how deep the body is at the crotch. Then the tape goes a little further up between the legs to keep its length
+      const seat = known.shape?.seat; if (seat) { S.d = min(S.d, seat + 1.5); if (goal) S.drop = solve(d => { S.drop = d; return rise().all; }, goal, 0, 2.5, 20); }
       S.q = both ? min(.7, max(.12, (sqrt(max(1, (m.frontRise - r.fp) ** 2) - 1)) / D)) : .36; }
     if (known.shoulder === undefined && known.across !== undefined) m.shoulder = min(17, max(9, m.shoulder + (m.across - along(across())) / 2.1));
     S.k *= m.napeWaist / along(spine(H.nape, 0)); S.b *= m.napeBust / along(spine(H.nape, H.bust)); S.a *= m.armscye / along(spine(H.nape, H.arm)); S.h *= m.waistHip / along(Array.from({ length: 25 }, (_, i) => at(0, H.hip * i / 24))); heights();
