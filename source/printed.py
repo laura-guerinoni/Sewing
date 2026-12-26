@@ -28,6 +28,7 @@ def slide(s):
         b=f'{h}{svg(s,"mini")}<div class="tab{" small" if s.get("small") else ""}">{t}</div>{tip(s)}{foot(s)}'
     elif k=='board':
         L=s['lines']; n0=s['start']; b=f'{h}<div class="steps n{len(L)}">'+''.join(f'<div>{p.svg(n0+i)}<p>{t}</p></div>' for i,(p,t) in enumerate(zip(boards.B[s['id']],L)))+f'</div>{tip(s)}{foot(s)}'
+    elif k=='photos': b=f'{h}<div class="realp">'+''.join(f'<div><p>{l}</p><p class="u">{u.split("//")[1]}</p></div>' for (_,e,u),l in zip(s['items'],s['lines']))+f'</div>{tip(s)}{foot(s)}'
     elif k=='parts': b=f'{h}<div class="step">{svg(s,"pic")}<div class="names">{"".join(row(a,t.replace(" <i>","<br><i>")) for a,t in s["lines"])}</div></div>{foot(s)}'
     else: b=f'{h}<div class="step">{svg(s,"pic")}<div class="txt">{body(s)}</div></div>{tip(s)}{foot(s)}'
     return f'<section id="{s["id"]}"{" class=cover" if k=="cover" else ""}>{b}</section>\n'

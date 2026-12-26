@@ -47,6 +47,9 @@ def slide(s):
     elif k=='board':
         c='board'; L=s['lines']; B=boards.B[s['id']]; assert len(B)==len(L),s['id']; n0=s['start']
         b=f'{h}<ol class="steps n{len(L)}" start="{n0}">'+''.join(f'<li{ds(s,f"{U["step"]} {n0+i}. {t}")}>{p.svg(n0+i)}<p>{t}</p></li>' for i,(p,t) in enumerate(zip(B,L)))+f'</ol>{tip}{foot}'
+    elif k=='photos':
+        c='photos'; F=lambda e,l:f'<figure><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",l))}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption{ds(s,l)}>{l}</figcaption></figure>'
+        b=f'{h}<div class="real n{len(s["items"])}">'+''.join(F(e,l) for (_,e,u),l in zip(s['items'],s['lines']))+f'</div>{tip}{foot}'
     elif k=='parts':
         c='two' if len(s['lines'])>8 else ''; b=f'{h}<div class="step">{svg(s,"pic")}<div class="names">'+''.join(row(s,a,t) for a,t in s['lines'])+f'</div></div>{foot}'
     else: b=f'{h}<div class="step">{svg(s,"pic")}<div class="txt">{body(s)}</div></div>{tip}{foot}'
