@@ -44,6 +44,8 @@ BODY='''<section id="stage"><canvas id="view" tabindex="-1"></canvas><p id="labe
   <p id="note" class="soft"></p>
 </main>'''
 PAT='<section class="set"><p id="p-pat"></p><a id="pat" class="btn" href="{u}"></a></section>\n  '
+# my own numbers, if mine.js is there: both pages open with them
+mine=lambda OUT,base: f'<script src="{base}../mine.js"></script>\n' if os.path.exists(os.path.join(OUT,'mine.js')) else ''
 def body_page(L,OUT,URL,P,ICON):
     b=B[L]; base='./' if L=='en' else '../'
     h=f'''<!DOCTYPE html>
@@ -55,7 +57,7 @@ def body_page(L,OUT,URL,P,ICON):
 {top(L,base,P,b,b["t"],b["lead"])}
 {BODY.format(wait=b["wait"],pat=PAT.format(u=f"{base}../bodice/{P[L]}"))}
 {THREE}
-<script type="module" src="{base}app/main.js"></script>
+{mine(OUT,base)}<script type="module" src="{base}app/main.js"></script>
 </body>
 </html>
 '''
@@ -89,7 +91,7 @@ def bodice_page(L,OUT,URL,P,ICON):
 <main>
 {BODICE.format(body=f"{base}../body/{P[L]}",tut=TUT)}
 </main>
-<script type="module" src="{base}app/main.js"></script>
+{mine(OUT,base)}<script type="module" src="{base}app/main.js"></script>
 </body>
 </html>
 '''

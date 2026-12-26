@@ -38,8 +38,11 @@ export function clean(o) { const v = {}; for (const k of KEYS) { const x = typeo
   // how deep the body is compared with how wide at waist, high hip and hips, and in cm the depth at the crotch and the length and widths of the foot (from a video, for example)
   const s = o.shape, q = {}; if (s && typeof s === 'object') for (const [k, [a, b]] of Object.entries(SHAPE)) { const x = +s[k]; if (x >= a && x <= b) q[k] = Math.round(x * 1000) / 1000; } if (Object.keys(q).length) v.shape = q;
   // other analyses someone keeps with their numbers, as plain text
-  const n = o.types, r = {}; if (n && typeof n === 'object') for (const [k, x] of Object.entries(n).slice(0, 6)) if (typeof x === 'string' && x.trim()) r[String(k).slice(0, 40)] = x.trim().slice(0, 200); if (Object.keys(r).length) v.types = r;
+  // either one set of notes, or one for each language: { en: {...}, it: {...}, de: {...} }
+  const pick = n => { const r = {}; if (n && typeof n === 'object') for (const [k, x] of Object.entries(n).slice(0, 6)) if (typeof x === 'string' && x.trim()) r[String(k).slice(0, 40)] = x.trim().slice(0, 200); return Object.keys(r).length ? r : null; };
+  const n = o.types; if (n && typeof n === 'object') { const byL = Object.keys(n).length && Object.keys(n).every(k => LANGS.includes(k)), r = byL ? Object.fromEntries(Object.entries(n).map(([k, x]) => [k, pick(x)]).filter(([, x]) => x)) : pick(n); if (r && Object.keys(r).length) v.types = r; }
   return v; }
+const LANGS = ['en', 'it', 'de'];
 export const SHAPE = { waist: [.5, 1], high: [.5, 1], hip: [.5, 1], seat: [14, 40], foot: [18, 32], footW: [6, 13], heelW: [4.5, 10] };
 // hands a file to the person. A page inside Claude sets window.SAVE, because it can't start a download itself
 export async function give(name, blob) { if (window.SAVE) return window.SAVE(name, blob); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); }

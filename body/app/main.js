@@ -39,7 +39,8 @@ function figure() {
   else { const [name, what, tip] = t.figs[shapeOf(own.bust, own.waist, own.hip)], d = [own.hip - own.bust, own.bust - own.waist, own.hip - own.waist];
     kids.push(el('p', { className: 'big' }, el('b', { textContent: name })), el('p', { textContent: what }), ...(tip ? [el('p', { textContent: tip })] : []), el('p', { className: 'soft', textContent: t.figGap.map((s, i) => `${s} ${fmt(d[i], L)} ${t.cm}`).join(' · ') })); }
   if (own.shape) kids.push(el('p', { className: 'soft', textContent: t.figVideo }));
-  if (own.types) kids.push(el('h3', { textContent: t.figMore }), ...Object.entries(own.types).map(([k, s]) => el('p', {}, el('b', { textContent: k + ': ' }), s)));
+  const T = own.types, notes = T && (['en', 'it', 'de'].some(k => T[k] && typeof T[k] === 'object') ? T[L] ?? T.en ?? Object.values(T)[0] : T);
+  if (notes) kids.push(el('h3', { textContent: t.figMore }), ...Object.entries(notes).map(([k, s]) => el('p', {}, el('b', { textContent: k + ': ' }), s)));
   $('fig').replaceChildren(...kids);
 }
 function list() {
