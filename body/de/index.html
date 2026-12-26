@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de" data-base="../" data-pattern="../../bodice/">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mein Körper in 3D</title>
+<meta name="description" content="Tippe deine Maße ein und sieh zu, wie eine Schneiderpuppe deine Form annimmt. Bei jedem Maß steht, wie du es nimmst. Deine Zahlen bleiben in deinem Browser."><meta name="theme-color" content="#7c1220">
+<meta property="og:title" content="Mein Körper in 3D"><meta property="og:description" content="Tippe deine Maße ein und sieh zu, wie eine Schneiderpuppe deine Form annimmt. Bei jedem Maß steht, wie du es nimmst. Deine Zahlen bleiben in deinem Browser."><meta property="og:image" content="https://laura-guerinoni.github.io/Sewing/body/preview.png"><meta property="og:url" content="https://laura-guerinoni.github.io/Sewing/body/de/"><meta property="og:type" content="website">
+<link rel="alternate" hreflang="en" href="https://laura-guerinoni.github.io/Sewing/body/"><link rel="alternate" hreflang="it" href="https://laura-guerinoni.github.io/Sewing/body/it/"><link rel="alternate" hreflang="de" href="https://laura-guerinoni.github.io/Sewing/body/de/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../app/style.css">
+</head>
+<body>
+<header><a id="home" href="../../de/" aria-label="Alle Näh-Seiten" title="Alle Näh-Seiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.2v-5.4h3.6v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><h1 id="title">Mein Körper in 3D</h1><p id="lead">Tippe ein Maß ein, und der Körper ändert sich.</p></header>
+<div id="langs" role="group" aria-label="Sprache"><button type="button" data-l="en">EN</button><button type="button" data-l="it">IT</button><button type="button" data-l="de">DE</button></div>
+<section id="stage"><canvas id="view" tabindex="-1"></canvas><p id="label" aria-hidden="true" hidden></p><p id="wait">Ich baue den Körper auf…</p><nav id="views"></nav></section>
+<main id="panel">
+  <section id="card"></section>
+  <section class="set"><p id="count"></p><p id="tape" class="soft"></p><h3 id="h-top"></h3><div class="list" id="tops"></div></section>
+  <section class="set"><h3 id="h-next"></h3><p id="p-next" class="soft"></p><div class="list" id="nexts"></div></section>
+  <section class="set"><p id="p-pat"></p><a id="pat" class="btn" href="../../bodice/de/"></a></section>
+  <section class="set"><h3 id="h-file"></h3><p id="priv" class="soft"></p><div class="seg"><button id="save" type="button"></button><button id="open" type="button"></button><button id="clear" type="button"></button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="msg" role="status"></p></section>
+  <p id="note" class="soft"></p>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module" src="../app/main.js"></script>
+</body>
+</html>

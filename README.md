@@ -32,12 +32,30 @@ A short summer dress with thin straps, a fitted top and a swinging skirt, in EU 
 
 The pattern was drawn for this page and calculated by a program. Nobody has sewn it yet, so make a test dress from cheap fabric first.
 
+## My body in 3D
+
+A dressmaker's form that takes your shape. Type a measurement and the form changes. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
+
+- **Open it:** [English](https://laura-guerinoni.github.io/Sewing/body/) · [Italiano](https://laura-guerinoni.github.io/Sewing/body/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/body/de/)
+
+The page opens in a standard EU 38. What you type stays in your own browser: nothing is sent anywhere. The tape lengths are exact, but posture and arms are not included.
+
+## Bodice pattern
+
+A fitted top drafted from the same measurements. Download it full size on A4 paper, or draw it yourself with a numbered picture for each step. A second part shows how to cut and sew a test top.
+
+- **Open it:** [English](https://laura-guerinoni.github.io/Sewing/bodice/) · [Italiano](https://laura-guerinoni.github.io/Sewing/bodice/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/bodice/de/)
+
+The drafting method comes from [How to draft a bodice block](https://inthefolds.com/blog/2016/2/22/how-to-draft-a-bodice-block) by Emily Hundt of In the Folds. The words, pictures and program are our own, and In the Folds has not checked them. Nobody has sewn this pattern yet, so sew the test first.
+
 ## Change something
 
 - **Homepage:** `source/home.py` and `source/home.css`.
 - **Text of the guide:** `source/content.py` (English), `source/it.py` and `source/de.py`.
 - **Drawings:** `source/boards.py` has the numbered pictures, one for each step. `source/pics.py` has the others, with their labels in `source/labels.py`.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
+- **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `view.js` draws it and `words.js` has the text in all three languages.
+- **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
 - **Dress:** `source/dress/draft.py` calculates the pieces, `pattern.py` writes the paper pattern, `dress_text.py` has the text in all three languages and `dress_pics.py` the pictures.
 
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:

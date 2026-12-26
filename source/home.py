@@ -19,6 +19,7 @@ SYM=pics.HID
 import threed; R.append(threed.card(LANG,up,P))
 if os.path.exists(f'{H}/dress_card.py'):
     import dress_card; R.append(dress_card.card(LANG,up,P))
+import measured; R+=measured.cards(LANG,up,P)
 langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Damion&display=swap">'
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
@@ -46,6 +47,7 @@ page=f'''<!DOCTYPE html>
 </html>
 '''
 threed.page(LANG,OUT,URL,P,ICON)
+measured.body_page(LANG,OUT,URL,P,ICON); measured.bodice_page(LANG,OUT,URL,P,ICON)
 os.makedirs(f'{OUT}/{P[LANG]}',exist_ok=True); open(f'{OUT}/{P[LANG]}index.html','w',encoding='utf-8').write(page); print('home',LANG,len(page)//1024,'KB')
 if LANG=='en':
     mv=json.dumps({v:'elna/'+v for v in PDF.values()})
