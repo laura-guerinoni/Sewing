@@ -1,7 +1,7 @@
 // The page: a list of measurements beside the body. Change one and the body follows.
 import { TOP, MORE, LEGS, ARMS, KEYS, RANGE, fill, load, save, clean, fmt, give, tongue } from './measure.js'; import { W, U, speak } from './words.js'; import { body } from './shape.js'; import { limbs } from './limbs.js';
 const $ = i => document.getElementById(i), H = document.documentElement, BASE = H.dataset.base && new URL(H.dataset.base, location.href).pathname, ADDR = { en: '', it: 'it/', de: 'de/' }, PAT = H.dataset.pattern;
-const mine = window.MINE && clean(window.MINE); let own = { ...mine, ...load() }, L = (!BASE && tongue.get()) || H.lang, sel = 'bust', picked = false /* no line is chosen until someone taps one */, v3 = null, b, m, t, sure = false, aloud = false;
+const mine = window.MINE && clean(window.MINE); let own = { ...mine, ...load(), ...(mine?.types && { types: mine.types }), ...(mine?.talks && { talks: mine.talks }) } /* the notes built into the page are always the newest */, L = (!BASE && tongue.get()) || H.lang, sel = 'bust', picked = false /* no line is chosen until someone taps one */, v3 = null, b, m, t, sure = false, aloud = false;
 const same = () => fmt(m[sel], L);
 function calc() {
   m = fill(own); b = body(m, own); const l = limbs(m, own, b); b.limbs = l; b.norms = l.norms; Object.assign(b.paths, l.paths); Object.assign(b.got, l.got);
@@ -20,6 +20,7 @@ function pick(k, look) { const was = JSON.stringify(flags()); sel = k; picked = 
 let editing = false; const button = (text, onclick, o = {}) => el('button', { type: 'button', textContent: text, onclick, ...o });
 function card(fresh, focus) {
   if (!fresh && editing) return; if (fresh) editing = fresh === 'edit'; if (aloud) { aloud = false; speak('', L); }
+  $('card').hidden = !picked; // the details of a measurement show once one is tapped
   const [name, how] = W[L][sel], yours = own[sel] !== undefined, built = mine?.[sel], moved = built !== undefined && own[sel] !== built, bad = yours && Math.abs(b.got[sel] - m[sel]) > .8, [lo, hi] = RANGE[sel], done = x => { editing = false; set(sel, x); card(true, true); };
   const num = editing && el('input', { id: 'num', type: 'text', inputMode: 'decimal', autocomplete: 'off', value: yours ? same() : '' }), keep = () => { const x = parseFloat(num.value.replace(',', '.')); if (x >= lo && x <= hi) done(x); else { $('say').textContent = t.range(lo, hi); num.focus(); } };
   if (num) { num.setAttribute('aria-label', `${name}, ${t.cm}`); num.setAttribute('aria-describedby', 'say'); num.onkeydown = e => { if (e.key === 'Enter') keep(); if (e.key === 'Escape') card(true, true); }; }
@@ -41,6 +42,8 @@ function figure() {
   if (own.shape) kids.push(el('p', { className: 'soft', textContent: t.figVideo }));
   const T = own.types, notes = T && (['en', 'it', 'de'].some(k => T[k] && typeof T[k] === 'object') ? T[L] ?? T.en ?? Object.values(T)[0] : T);
   if (notes) kids.push(el('h3', { textContent: t.figMore }), ...Object.entries(notes).map(([k, s]) => el('p', {}, el('b', { textContent: k + ': ' }), s)));
+  const home = H.dataset.base && new URL(H.dataset.base, location.href);
+  if (own.talks && home) kids.push(el('h3', { textContent: t.figTalks }), ...own.talks.map(x => el('p', {}, el('a', { href: new URL(x.path + ADDR[L], home).href, textContent: x[L] ?? x.en ?? Object.values(x)[1] }))));
   $('fig').replaceChildren(...kids);
 }
 function list() {
