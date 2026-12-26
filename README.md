@@ -34,7 +34,7 @@ The pattern was drawn for this page and calculated by a program. Nobody has sewn
 
 ## My body in 3D
 
-A dressmaker's form that takes your shape. Type a measurement and the form changes. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
+A dressmaker's form that takes your shape. Each number stays fixed until you press Change and Save. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
 
 - **Open it:** [English](https://laura-guerinoni.github.io/Sewing/body/) · [Italiano](https://laura-guerinoni.github.io/Sewing/body/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/body/de/)
 

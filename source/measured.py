@@ -4,11 +4,11 @@ import os
 HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.2v-5.4h3.6v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Figtree:wght@400;500;700&display=swap">'
 THREE='<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>'
-B={'en':dict(t='My body in 3D',lead='Type a measurement and the body changes.',wait='Building the body…',home='All sewing resources',lang='Language',go='Open the 3D body',alt='A cream dressmaker’s form with dark red tape lines',
+B={'en':dict(t='My body in 3D',lead='Add your measurements and the body takes your shape.',wait='Building the body…',home='All sewing resources',lang='Language',go='Open the 3D body',alt='A cream dressmaker’s form with dark red tape lines',
      p='Type your measurements and watch a dressmaker’s form take your shape. Each one says how to measure it. Your numbers stay in your own browser.'),
-   'it':dict(t='Il mio corpo in 3D',lead='Scrivi una misura e il corpo cambia.',wait='Sto costruendo il corpo…',home='Tutte le risorse di cucito',lang='Lingua',go='Apri il corpo in 3D',alt='Un manichino da sarta color crema con linee rosso scuro',
+   'it':dict(t='Il mio corpo in 3D',lead='Aggiungi le tue misure e il corpo prende la tua forma.',wait='Sto costruendo il corpo…',home='Tutte le risorse di cucito',lang='Lingua',go='Apri il corpo in 3D',alt='Un manichino da sarta color crema con linee rosso scuro',
      p='Scrivi le tue misure e guarda un manichino da sarta prendere la tua forma. Ogni misura spiega come si prende. I tuoi numeri restano nel tuo browser.'),
-   'de':dict(t='Mein Körper in 3D',lead='Tippe ein Maß ein, und der Körper ändert sich.',wait='Ich baue den Körper auf…',home='Alle Näh-Seiten',lang='Sprache',go='3D-Körper öffnen',alt='Eine cremefarbene Schneiderpuppe mit dunkelroten Linien',
+   'de':dict(t='Mein Körper in 3D',lead='Trag deine Maße ein, und der Körper nimmt deine Form an.',wait='Ich baue den Körper auf…',home='Alle Näh-Seiten',lang='Sprache',go='3D-Körper öffnen',alt='Eine cremefarbene Schneiderpuppe mit dunkelroten Linien',
      p='Tippe deine Maße ein und sieh zu, wie eine Schneiderpuppe deine Form annimmt. Bei jedem Maß steht, wie du es nimmst. Deine Zahlen bleiben in deinem Browser.')}
 D={'en':dict(t='Bodice pattern',go='Open the pattern',p='A fitted top drafted from your own measurements. Download it full size on A4 paper, or draw it yourself with a numbered picture for each step.',alt='The front and back pieces of a bodice pattern'),
    'it':dict(t='Cartamodello del corpetto',go='Apri il cartamodello',p='Un corpetto aderente disegnato sulle tue misure. Scaricalo a grandezza naturale su fogli A4, oppure disegnalo da te con un’immagine numerata per ogni passo.',alt='I pezzi davanti e dietro del cartamodello di un corpetto'),
@@ -60,7 +60,7 @@ TUT='https://inthefolds.com/blog/2016/2/22/how-to-draft-a-bodice-block'
 BODICE='''<section id="work"><div>
 <div><h2 id="h-pieces"></h2><div id="pieces"></div></div>
 <div id="side">
-  <div class="set"><h3 id="h-nums"></h3><p id="p-nums" class="soft"></p><p id="state" class="soft"></p><div id="nums"></div><p id="err" role="status"></p><p><a class="tobody" data-k="how" href="{body}"></a></p></div>
+  <div class="set"><h3 id="h-nums"></h3><p id="p-nums" class="soft"></p><p id="state" class="soft"></p><div id="nums"></div><p id="err" role="status"></p><div class="seg" id="acts"></div><p><a class="tobody" data-k="how" href="{body}"></a></p></div>
   <div class="set"><h3 id="h-opt"></h3>
     <label class="opt"><span><span id="l-close"></span><small id="p-close"></small></span><input id="o-close" type="checkbox"></label>
     <label class="opt"><span id="l-arm"></span><select id="o-arm"></select></label>

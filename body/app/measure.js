@@ -2,7 +2,6 @@
 // What someone types stays in their own browser: nothing is sent anywhere.
 export const TOP = ['bust', 'waist', 'neck', 'shoulder', 'back', 'napeWaist', 'napeBust', 'armscye', 'shBust', 'points'], MORE = ['under', 'high', 'front', 'hip', 'waistHip'], KEYS = [...TOP, ...MORE];
 export const RANGE = { bust: [70, 150], waist: [50, 140], neck: [28, 50], shoulder: [9, 17], back: [26, 48], napeWaist: [34, 50], napeBust: [18, 36], armscye: [15, 28], shBust: [20, 42], points: [13, 28], under: [58, 135], high: [68, 140], front: [25, 46], hip: [75, 160], waistHip: [14, 28] };
-export const STEP = .5;
 
 // A standard EU 38 until someone types their own. A missing number is estimated from the ones that are there.
 export function fill(v) {

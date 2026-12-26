@@ -1,5 +1,5 @@
 // The pattern page: numbers in, pattern out.
-import { RANGE, STEP, fill, load, save, clean, fmt, give, tongue } from '../../body/app/measure.js'; import { W, speak } from '../../body/app/words.js'; import { T } from './text.js'; import { draft } from './draft.js'; import { drawing, SEW, stepSVG, pieceSVG } from './steps.js'; import { pattern } from './pdf.js';
+import { RANGE, fill, load, save, clean, fmt, give, tongue } from '../../body/app/measure.js'; import { W, speak } from '../../body/app/words.js'; import { T } from './text.js'; import { draft } from './draft.js'; import { drawing, SEW, stepSVG, pieceSVG } from './steps.js'; import { pattern } from './pdf.js';
 const USE = ['bust', 'waist', 'neck', 'shoulder', 'back', 'napeWaist', 'napeBust', 'armscye', 'points'], $ = i => document.getElementById(i), H = document.documentElement, BASE = H.dataset.base && new URL(H.dataset.base, location.href).pathname, ADDR = { en: '', it: 'it/', de: 'de/' };
 const mine = window.MINE && clean(window.MINE), kept = () => { try { return JSON.parse(localStorage.getItem('sewing-bodice')) || {}; } catch { return {}; } }; let own = { ...mine, ...load() }, opt = { arm: 0, neck: 0, close: false, ...window.FIT, ...kept() }, L = (!BASE && tongue.get()) || H.lang, tab = 0, at = [0, 0], all = false, aloud = false, t, m, d, S, V;
 const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; }, F = x => fmt(x, L);
@@ -17,11 +17,18 @@ function steps() {
 }
 const now = () => { const [h, p] = seq()[at[tab]][0]; return `${h}. ${say(p)}`.replace(/ \(\d\)/g, ''); }, hear = () => { $('read').textContent = aloud ? t.stop : t.read; $('read').hidden = !window.speechSynthesis; };
 function go(n) { at[tab] += n; steps(); if (aloud) read(); } function read() { const u = speak(now(), L); if (!u) aloud = false; hear(); }
-function inputs() {
-  $('nums').replaceChildren(...USE.map(k => { const i = el('input', { id: 'm-' + k, type: 'text', inputMode: 'decimal', autocomplete: 'off', value: F(m[k]) }), [a, b] = RANGE[k], put = () => { const x = parseFloat(i.value.replace(',', '.')); if (i.value.trim() === '') { delete own[k]; $('err').textContent = ''; } else if (!(x >= a && x <= b)) { $('err').textContent = t.range(W[L][k][0], a, b); return; } else { own[k] = Math.round(x * 10) / 10; $('err').textContent = ''; } save(own, mine); draw(); mark(); };
-    i.oninput = () => { const x = parseFloat(i.value.replace(',', '.')); if (x >= a && x <= b) put(); }; i.onchange = () => { put(); i.value = F(m[k]); }; i.onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); i.value = F(Math.min(b, Math.max(a, m[k] + (e.key === 'ArrowUp' ? STEP : -STEP)))); put(); } }; return el('label', { title: W[L][k][1] }, el('span', { textContent: W[L][k][0] }), i); })); mark();
+// the numbers are plain text until you press the button, and nothing changes before Save
+let editing = false; const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
+function inputs(edit = false, focus) {
+  editing = edit; $('err').textContent = ''; const typed = USE.some(k => own[k] !== undefined);
+  $('nums').replaceChildren(...USE.map(k => { const has = own[k] !== undefined, name = el('span', { textContent: W[L][k][0] }); if (!edit) return el('p', { title: has ? '' : t.guess }, name, el('b', { id: 'm-' + k, className: has ? 'yes' : 'no', textContent: F(m[k]) }));
+    const i = el('input', { id: 'm-' + k, type: 'text', inputMode: 'decimal', autocomplete: 'off', value: has ? F(m[k]) : '', placeholder: F(m[k]) }); i.onkeydown = e => { if (e.key === 'Enter') keepNums(); if (e.key === 'Escape') inputs(false, true); }; return el('label', { title: W[L][k][1] }, name, i); }));
+  $('acts').replaceChildren(...(edit ? [button(t.keep, keepNums, 'main'), button(t.cancel, () => inputs(false, true))] : [button(typed ? t.change : t.add, () => inputs(true), typed ? 'quiet' : '')])); if (edit) $('m-bust').focus(); else if (focus) $('acts').firstChild.focus();
 }
-const mark = () => USE.forEach(k => { const i = $('m-' + k); i.className = own[k] === undefined ? 'no' : 'yes'; if (i !== document.activeElement) i.value = F(m[k]); });
+function keepNums() {
+  const v = {}; for (const k of USE) { const i = $('m-' + k), s = i.value.trim(), x = parseFloat(s.replace(',', '.')), [a, b] = RANGE[k]; if (!s) continue; if (!(x >= a && x <= b)) { $('err').textContent = t.range(W[L][k][0], a, b); i.focus(); return; } v[k] = Math.round(x * 10) / 10; }
+  for (const k of USE) delete own[k]; own = { ...mine, ...own, ...v }; save(own, mine); draw(); inputs(false, true);
+}
 const pickers = () => { for (const k of ['arm', 'neck']) { const s = $('o-' + k); s.replaceChildren(...[0, .5, 1, 1.5, 2, 2.5, 3].map(x => el('option', { value: x, textContent: `${F(x)} ${t.cm}` }))); s.value = opt[k]; s.onchange = () => { opt[k] = +s.value; keep(); }; } const c = $('o-close'); c.checked = opt.close; c.onchange = () => { opt.close = c.checked; keep(); }; }, keep = () => { try { localStorage.setItem('sewing-bodice', JSON.stringify(opt)); } catch { } draw(); };
 function words() {
   t = T[L]; H.lang = L; document.title = t.title; for (const [i, k] of Object.entries({ title: 'title', lead: 'lead', 'h-pieces': 'h1', 'h-nums': 'nums', 'p-nums': 'numsP', 'h-opt': 'opt', 'l-close': 'close', 'p-close': 'closeP', 'l-arm': 'arm', 'l-neck': 'neck', dl: 'dl', 'h-got': 'got', prev: 'back', next: 'next', credit: 'credit', credit2: 'credit2', untested: 'untested' })) $(i).textContent = t[k];
@@ -32,5 +39,5 @@ $('steps').tabIndex = -1; addEventListener('keydown', e => { if (all || /INPUT|S
 export const make = () => pattern(d, t.pdf, USE.map(k => [W[L][k][0], F(m[k])])); window.MAKE = make;
 $('dl').onclick = async () => { try { await give({ en: 'bodice-pattern', it: 'cartamodello-corpetto', de: 'oberteil-schnitt' }[L] + '.pdf', new Blob([make().bytes], { type: 'application/pdf' })); } catch (e) { if (e?.code !== 'declined') $('dlp').textContent = t.fail; } };
 for (const x of $('langs').children) x.onclick = () => { if (BASE) { if (x.dataset.l !== L) location.href = BASE + ADDR[x.dataset.l]; } else { L = x.dataset.l; tongue.set(L); words(); } };
-addEventListener('storage', e => { if (e.key === 'sewing-language' && !BASE && e.newValue) { L = e.newValue; words(); } if (e.key !== 'sewing-measurements') return; own = { ...mine, ...load() }; draw(); mark(); });
+addEventListener('storage', e => { if (e.key === 'sewing-language' && !BASE && e.newValue) { L = e.newValue; words(); } if (e.key !== 'sewing-measurements') return; own = { ...mine, ...load() }; draw(); if (!editing) inputs(); });
 words();
