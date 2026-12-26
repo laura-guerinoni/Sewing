@@ -90,7 +90,18 @@ function legs(m, known, B) {
       // at the back the two cheeks touch, down to the fold under the seat
       if (dz < 0) { const k = step(yJ - 11, yJ - 5, y) * min(1, -dz / 3); R = lerp(R, E, k); return [dx / r * R * (1 - k * max(0, 1 - dx / 2.5)), y, zm + dz / r * R]; } }
     return [dx / r * R, y, zm + dz / r * R]; };
-  return { rings, paths, floor: yF, outer, bend, box: { top: 10, low: yF - 2, w: 2 * (xT + T.a) + 16 } };
+  // a side view of the back (known.shape.back) also shapes the tops of the legs, down to where the thigh is measured
+  const back = known.shape?.back && curve([...known.shape.back].sort((a, b) => a[0] - b[0]));
+  let shaped = bend;
+  if (back) {
+    const zb0 = at(-PI / 2, 0)[2], low = yJ - 15, P = [];
+    for (const r of rings) { if (r.C[1] > yJ + 1 || r.C[1] < low - 1) continue; let b = null; for (let i = 0; i < 72; i++) { const p = bend(pt(r, i / 72 * TAU)); if (!b || p[2] < b[2]) b = p; } P.push([b[1], b[2]]); }
+    P.sort((p, q) => p[0] - q[0]); const zl = y => { let i = 0; while (i < P.length - 2 && P[i + 1][0] < y) i++; const [a, b] = [P[i], P[i + 1]]; return a[1] + (b[1] - a[1]) * min(1, max(0, (y - a[0]) / (b[0] - a[0]))); };
+    shaped = p => { const q = bend(p), y = q[1]; if (y > yJ || y < yJ - 9.5 || q[2] >= zm || P.length < 2) return q; const z0 = zl(y), far = zm - z0; if (far <= 0) return q;
+      // the back half of each leg is scaled from the middle, so the seat keeps its round section
+      const k = 1 + ((zm - (zb0 - back(y))) / far - 1) * step(yJ - 9.5, yJ - 6.5, y) * (1 - step(yJ - 3, yJ, y)) /* none at the crotch, where the legs meet the body */; return [q[0], y, zm - (zm - q[2]) * k]; };
+  }
+  return { rings, paths, floor: yF, outer, bend: shaped, box: { top: 10, low: yF - 2, w: 2 * (xT + T.a) + 16 } };
 }
 function arms(m, known, B, outer) {
   const { at, H, K } = B, tip = [K.tip.w, H.tip, K.tip.c], SLANT = tan(48 * DEG);

@@ -39,7 +39,7 @@ A dressmaker's form that takes your shape. Each number stays fixed until you pre
 
 The page opens with my own measurements, kept in `mine.js` at the top of the site; the bodice pattern uses them too. Without that file it opens in a standard EU 38. What you type stays in your own browser: nothing is sent anywhere. Legs and arms appear once you add one of their numbers. The tape lengths are exact, but the posture is simplified. Save as a file keeps your numbers; Open a file adds the numbers in a file to the ones already there.
 
-Under the measurements, Your silhouette names your body shape from bust, waist and hips, with the FFIT method from clothing research. A file can also carry a `shape` part, proportions measured from a video (how deep the body is against how wide at waist, high hip and hips, the depth at the crotch, and the length and widths of the foot), and a `types` part with notes from other analyses. Both stay in the file and in your browser, like the numbers.
+Under the measurements, Your silhouette names your body shape from bust, waist and hips, with the FFIT method from clothing research. A file can also carry a `shape` part, proportions measured from a video (how deep the body is against how wide at waist, high hip and hips, the depth at the crotch, the length and widths of the foot, and the outline of the back seen from the side, from the waist down), and a `types` part with notes from other analyses. Both stay in the file and in your browser, like the numbers.
 
 ## Bodice pattern
 

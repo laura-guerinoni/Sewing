@@ -21,7 +21,9 @@ export const along = p => { let s = 0; for (let i = 1; i < p.length; i++) s += h
 const solve = (f, goal, a, b, n = 34) => { for (let i = 0; i < n; i++) { const c = (a + b) / 2; f(c) < goal ? a = c : b = c; } return (a + b) / 2; };
 
 export function body(m, known = m) {
-  const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1, d: m.thigh / PI, q: .36, drop: 0 }, H = {}; let K, fn;
+  const S = { p: 4, x0: m.points / 2, k: 1, yA: 0, b: 1, a: 1, h: 1, d: m.thigh / PI, q: .36, drop: 0 }, H = {}; let K, fn, zb0 = 0;
+  // a side view (a video or a photo) can give the outline of the back from the waist down: how far it stands out behind the waist
+  const back = known.shape?.back && curve([...known.shape.back].sort((a, b) => a[0] - b[0])), seat = y => { if (!back) return 0; const q = max(H.end, min(0, y)); return max(-.6 * fn.b(q), back(q) - (zb0 - fn.c(q) + fn.b(q))); };
   // where the legs meet: from the seated crotch depth if there is one, otherwise from the ankle up by the inside leg
   const crotch = () => min(H.hip - 1.5, max(H.hip - 16, known.depth !== undefined ? H.hip - (m.depth - m.waistHip) : H.hip - (m.waistAnkle - m.waistHip - 1.011 * m.inseam)));
   const heights = () => {
@@ -41,10 +43,10 @@ export function body(m, known = m) {
   const build = () => {
     const y = ys(), o = Object.keys(K).sort((a, b) => y[a] - y[b]), mk = q => curve(o.map(k => [y[k], K[k][q]])); fn = { w: mk('w'), wf: mk('wf'), f: mk('f'), b: mk('b'), n: mk('n'), c: mk('c') };
     // the shoulder itself is a straight line from the neck to the shoulder point
-    const w = fn.w, wf = fn.wf, line = q => q <= H.tip || q >= H.neck ? null : K.tip.w + (K.neck.w - K.tip.w) * (q - H.tip) / (H.neck - H.tip); fn.w = q => line(q) ?? w(q); fn.wf = q => line(q) ?? wf(q);
+    const w = fn.w, wf = fn.wf, line = q => q <= H.tip || q >= H.neck ? null : K.tip.w + (K.neck.w - K.tip.w) * (q - H.tip) / (H.neck - H.tip); fn.w = q => line(q) ?? w(q); fn.wf = q => line(q) ?? wf(q); zb0 = fn.c(0) - fn.b(0);
   };
   const at = (t, y) => {
-    const c = cos(t), s = sin(t), e = 2 / fn.n(y), front = step(-.35, .35, s), W = fn.w(y) + (fn.wf(y) - fn.w(y)) * front; let x = W * sign(c) * abs(c) ** e, z = fn.c(y) + (s > 0 ? fn.f(y) : fn.b(y)) * sign(s) * abs(s) ** e;
+    const c = cos(t), s = sin(t), e = 2 / fn.n(y), front = step(-.35, .35, s), W = fn.w(y) + (fn.wf(y) - fn.w(y)) * front; let x = W * sign(c) * abs(c) ** e, z = fn.c(y) + (s > 0 ? fn.f(y) : fn.b(y) + seat(y)) * sign(s) * abs(s) ** e;
     if (s > 0) { // the bust
       const dy = y - S.yA, sy = dy > 0 ? max(6, (H.tip - S.yA) * .5) : max(4.6, (S.yA - H.under) * .82), ax = abs(x), v = (dy / sy) ** 2, out = ax > S.x0 ? ((ax - S.x0) / 6.6) ** 2 : 0, full = exp(-1.2 * (out + v) ** 1.2) * step(0, .55, s); let g = S.p * full;
       // between the two points the front stays full and only dips to a soft line, a little deeper lower down
