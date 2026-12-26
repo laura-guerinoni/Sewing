@@ -37,20 +37,29 @@ window.MINE = {
   "seat": 23.6
  },
  "types": {
-  "en": {
-   "Classic shapes": "Soft hourglass: bust 89 and hips 95 are close, and the waist (69) is clearly smaller. Waist divided by hips: 0.73.",
-   "Kibbe (a guess)": "Between Soft Classic and Soft Natural: average height (about 168 cm), a defined waist, shoulders and hips in balance. Face and bone structure would decide.",
-   "From the video": "Hips wider than they are deep, a flat tummy, and a seat that curves softly under the crotch. The 3D body uses these proportions."
-  },
   "it": {
-   "Forme classiche": "Clessidra morbida (soft hourglass): seno 89 e fianchi 95 vicini, vita 69 ben segnata. Vita diviso fianchi: 0,73.",
-   "Kibbe (ipotesi)": "Tra Soft Classic e Soft Natural: altezza media (circa 168 cm), vita segnata, spalle e fianchi in equilibrio. Per decidere servono viso e ossatura.",
-   "Dal video": "Fianchi più larghi che profondi, pancia piatta, il sedere scende morbido sotto il cavallo. Il modello 3D usa queste proporzioni."
+   "Forme classiche (FFIT)": "Clessidra: seno 89 e fianchi 95 vicini, vita 69 ben segnata. Vita diviso fianchi: 0,73.",
+   "Trinny & Susannah": "Clessidra. Seconda ipotesi: Vaso, se il busto è lungo. Decidono la taglia del reggiseno e la lunghezza del busto.",
+   "Pooser, Always in Style": "Linea curva, forse morbida. Scala media. Gamba lunga dal ginocchio in giù; spalle larghe quanto i fianchi, non di più.",
+   "Mathis & Connor": "Linea modellata (morbida e curva), vita stretta: figura a otto o clessidra, secondo la forma delle spalle. Proporzioni equilibrate, scala media.",
+   "Kibbe, Metamorphosis": "Soft Classic. Seconda ipotesi: Theatrical Romantic. Escluse Dramatic, Natural, Gamine e Classic. Per decidere servono viso e spalle.",
+   "Cosa ti sta bene": "Vita sempre segnata, tessuti morbidi che cadono, cuciture e scolli curvi, giacche corte sagomate. Meglio evitare tagli squadrati, giacche lunghe e dritte, tessuti rigidi."
+  },
+  "en": {
+   "Classic shapes (FFIT)": "Hourglass: bust 89 and hips 95 are close, and the waist (69) is clearly smaller. Waist divided by hips: 0.73.",
+   "Trinny & Susannah": "Hourglass. Runner-up: Vase, if the torso is long. Bra size and torso length decide it.",
+   "Pooser, Always in Style": "Curved line, maybe soft-curved. Average scale. Long from the knee down; shoulders as wide as the hips, not wider.",
+   "Mathis & Connor": "Moulded line (soft and curved), narrow waist: figure-eight or hourglass, depending on the shoulders. Balanced lengths, medium scale.",
+   "Kibbe, Metamorphosis": "Soft Classic. Runner-up: Theatrical Romantic. Ruled out: Dramatic, Natural, Gamine and Classic. Face and shoulders will decide.",
+   "What suits you": "Always show the waist; soft fabrics that drape; curved seams and necklines; short shaped jackets. Avoid boxy cuts, long straight jackets and stiff fabrics."
   },
   "de": {
-   "Klassische Formen": "Weiche Sanduhr: Brust 89 und Hüfte 95 liegen nah beieinander, die Taille (69) ist deutlich schmaler. Taille geteilt durch Hüfte: 0,73.",
-   "Kibbe (Vermutung)": "Zwischen Soft Classic und Soft Natural: mittlere Größe (etwa 168 cm), betonte Taille, Schultern und Hüfte im Gleichgewicht. Gesicht und Knochenbau würden entscheiden.",
-   "Aus dem Video": "Hüfte breiter als tief, flacher Bauch, und der Po rundet sich weich unter dem Schritt ab. Der 3D-Körper nutzt diese Proportionen."
+   "Klassische Formen (FFIT)": "Sanduhr: Brust 89 und Hüfte 95 liegen nah beieinander, die Taille (69) ist deutlich schmaler. Taille geteilt durch Hüfte: 0,73.",
+   "Trinny & Susannah": "Sanduhr. Zweite Wahl: Vase, wenn der Oberkörper lang ist. BH-Größe und Oberkörperlänge entscheiden.",
+   "Pooser, Always in Style": "Kurvige Linie, vielleicht weich-kurvig. Mittlere Größe. Lang vom Knie abwärts; Schultern so breit wie die Hüfte, nicht breiter.",
+   "Mathis & Connor": "Modellierte Linie (weich und rund), schmale Taille: Achter- oder Sanduhrfigur, je nach Schultern. Ausgewogene Längen, mittlere Größe.",
+   "Kibbe, Metamorphosis": "Soft Classic. Zweite Wahl: Theatrical Romantic. Ausgeschlossen: Dramatic, Natural, Gamine und Classic. Gesicht und Schultern entscheiden.",
+   "Was dir steht": "Taille immer zeigen; weiche, fließende Stoffe; runde Nähte und Ausschnitte; kurze, taillierte Jacken. Besser nicht: kastige Schnitte, lange gerade Jacken, steife Stoffe."
   }
  }
 };
