@@ -36,8 +36,8 @@ def cover_pic(s):
     p=svg(s,"cov","meet" if m.GUIDE=="dress" else "slice")
     if 'covr' not in U: return p
     p=re.sub(r'viewBox="[^"]*"',f'viewBox="{C.COVCROP}"',p,count=1).replace('xMidYMid meet','xMidYMin meet',1)
-    e=C.EMB['pin'][0]; cap=lambda t:f'<figcaption{ds(s,t+".")}>{t}</figcaption>'
-    return f'<div class="pair"><figure>{p}{cap(U["covd"])}</figure><figure><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",U["covr"]))}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{cap(U["covr"])}</figure></div>'
+    e=C.EMB[C.COVEMB][0]; cap=lambda t:f'<figcaption{ds(s,t+".")}>{t}</figcaption>'
+    return f'<div class="pair"><figure>{p}{cap(U["covd"])}</figure><figure class="vid"><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",U["covr"]))}" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{cap(U["covr"])}</figure></div>'
 def slide(s):
     k=s['kind']; h=f'<h2{ds(s,s["title"]+".")}>{s["title"]}</h2>'; tip=f'<p class="tip"{ds(s,s["tip"])}>{s["tip"]}</p>' if s['tip'] else ''
     foot=f'<p class="foot">{"<b>"+s["partn"]+"</b>" if s["partn"] else ""}{(U["src"]+s["src"]) if s["src"] else ""}</p>' if s['partn'] or s['src'] else ''
@@ -55,7 +55,7 @@ def slide(s):
         c='board'; L=s['lines']; B=boards.B[s['id']]; assert len(B)==len(L),s['id']; n0=s['start']
         b=f'{h}<ol class="steps n{len(L)}" start="{n0}">'+''.join(f'<li{ds(s,f"{U["step"]} {n0+i}. {t}")}>{p.svg(n0+i)}<p>{t}</p></li>' for i,(p,t) in enumerate(zip(B,L)))+f'</ol>{tip}{foot}'
     elif k=='photos':
-        c='photos'; F=lambda e,l:f'<figure><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",l))}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption{ds(s,l)}>{l}</figcaption></figure>'
+        c='photos'; F=lambda e,l:f'<figure><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",l))}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption{ds(s,l)}>{l}</figcaption></figure>'
         b=f'{h}<div class="real n{len(s["items"])}">'+''.join(F(e,l) for (_,e,u),l in zip(s['items'],s['lines']))+f'</div>{tip}{foot}'
     elif k=='parts':
         c='two' if len(s['lines'])>8 else ''; b=f'{h}<div class="step">{svg(s,"pic")}<div class="names">'+''.join(row(s,a,t) for a,t in s['lines'])+f'</div></div>{foot}'
