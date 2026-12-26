@@ -106,7 +106,7 @@ function legs(m, known, B) {
 function arms(m, known, B, outer) {
   const { at, H, K } = B, tip = [K.tip.w, H.tip, K.tip.c], SLANT = tan(48 * DEG);
   const De = fit(1.08, 1, 1.02, 2, m.bicep * 1.12), Bi = fit(1, .98, 1.02, 2, m.bicep), Fo = fit(.85, 1.1, 1.05, 2.1, m.forearm), Wr = fit(.72, 1.2, 1.15, 2.3, m.wrist);
-  const Pa = fit(.48, 1.25, 1, 2.4, m.fist), Kn = fit(.36, 1, 1, 2.6, m.hand), Fi = fit(.37, 1, 1, 2.4, m.hand * .86), Lh = m.hand * .94 + .2, top = [tip[0] + .4, tip[1] + 1.2, tip[2] + .3], sD = 4.5;
+  const Pa = fit(.48, 1.25, 1, 2.4, m.fist), Kn = fit(.36, 1, 1, 2.6, m.hand), Fi = fit(.37, 1, 1, 2.4, m.hand * .86), Lh = m.hand * .94 + .2, top = [tip[0] - .3, tip[1] + .1, tip[2] + .3], sD = 4.5; // the top of the arm sits on the line of the shoulder, so the shoulder runs into it
   let El = fit(1.05, .9, 1.05, 2.1, (m.bicep + m.forearm) / 2), sB = m.capHeight * .95, sE = m.shElbow * .97, sW = m.armLength * .97, al = 6 * DEG, be = 2 * DEG, ga = 12 * DEG, sp, S, end;
   // widest point of the body at a height, so the arm hangs clear of it
   const body = y => { if (y > H.tip) return 0; if (y < B.crotch.y) return outer(y); let w = 0; for (let i = 0; i <= 12; i++) w = max(w, at(-PI / 2 + i / 12 * PI, y)[0]); return w; };
@@ -125,7 +125,7 @@ function arms(m, known, B, outer) {
   // bent elbow: the tape goes over the point of the elbow and through the crease, so it lies on a slant
   const elbow = () => gather(span(0, TAU, 140).map(th => { let s = sE; for (let j = 0; j < 3; j++) { const r = ring(s), p = pt(r, th); s = sE - dot([p[0] - r.C[0], p[1] - r.C[1], p[2] - r.C[2]], r.B) * SLANT; } return on(ring(s), th); }));
   // how far the inside of the arm is from the body: below zero it goes through
-  const gap = (a, b) => { let g = 99; for (let s = sD; s <= b; s += 1) { if (s < a) continue; const p = pt(ring(s), PI); g = min(g, p[0] - body(p[1]) - .7); } return g; };
+  const gap = (a, b) => { let g = 99; for (let s = sD; s <= b; s += 1) { if (s < a) continue; const p = pt(ring(s), PI); g = min(g, p[0] - body(p[1]) - 0); } return g; };
   for (let i = 0; i < 5; i++) {
     build(); sB -= along(line(0, 0, sB).s) - m.capHeight; sE -= along(line(0, 0, sE).s) - m.shElbow; sW -= along(line(0, 0, sW).s) - m.armLength;
     { let lo = 2 * DEG, hi = 30 * DEG; for (let j = 0; j < 12; j++) { al = (lo + hi) / 2; build(); gap(sB, sE) < 0 ? lo = al : hi = al; } al = hi; }

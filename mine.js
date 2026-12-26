@@ -120,7 +120,8 @@ window.MINE = {
     -39,
     -1.0
    ]
-  ]
+  ],
+  "slope": 24
  },
  "types": {
   "it": {

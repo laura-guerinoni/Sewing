@@ -49,7 +49,7 @@ export function clean(o) { const v = {}; for (const k of KEYS) { const x = typeo
   const g = Array.isArray(o.talks) ? o.talks.filter(x => x && /^[a-z0-9-]+\/$/.test(x.path) && LANGS.some(l => typeof x[l] === 'string')).slice(0, 4).map(x => Object.fromEntries([['path', x.path], ...LANGS.filter(l => typeof x[l] === 'string').map(l => [l, x[l].slice(0, 80)])])) : []; if (g.length) v.talks = g;
   return v; }
 const LANGS = ['en', 'it', 'de'];
-export const SHAPE = { waist: [.5, 1], high: [.5, 1], hip: [.5, 1], seat: [14, 40], foot: [18, 32], footW: [6, 13], heelW: [4.5, 10] };
+export const SHAPE = { waist: [.5, 1], high: [.5, 1], hip: [.5, 1], seat: [14, 40], foot: [18, 32], footW: [6, 13], heelW: [4.5, 10], slope: [10, 35] }; // slope: how steeply the shoulder falls from the neck, in degrees
 // hands a file to the person. A page inside Claude sets window.SAVE, because it can't start a download itself
 export async function give(name, blob) { if (window.SAVE) return window.SAVE(name, blob); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); }
 export const tongue = { get: () => { try { return localStorage.getItem('sewing-language'); } catch { return null; } }, set: L => { try { localStorage.setItem('sewing-language', L); } catch { } } };
