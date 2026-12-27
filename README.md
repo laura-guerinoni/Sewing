@@ -59,6 +59,15 @@ My own pattern in my size for the Chantelle dress: A-line, a square neck, prince
 
 The drawings and words are our own. `source/chantelle/chantelle_site.json` holds the shapes the pages draw, without measurements. The scripts that draft the pattern and find the layouts are not in this repository: when the pattern changes, the PDF and that file are copied in again. Nobody has sewn it yet, so sew the test dress first.
 
+## Gabbie jacket and Jennie skirt
+
+My own patterns in my size for the Gabbie jacket (short and straight, a round neck, princess seams at the front, a two-piece sleeve, thin shoulder pads and a full lining) and the Jennie skirt (short A-line, an invisible zip at the back, facings and a lining). Both are designs by [Dressmaking Amóre](https://dressmakingamore.com/products/gabbiepattern), who sells the patterns in every size with her own instructions. Mine were drafted from her two videos ([the jacket](https://www.youtube.com/watch?v=_cR_8Yp6JNU), [the skirt](https://www.youtube.com/watch?v=qPYRFKWhl5o)); they are not her patterns.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/gabbie/) · [Italiano](https://laura-guerinoni.github.io/Sewing/gabbie/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/gabbie/de/). There are 32 pages: where they come from, the pieces, how they fit, the fabric to buy, how to fold the fabric, the cutting layouts for fabric, lining and interfacing (and both from one fabric), and the sewing steps of each. The Listen button reads each page aloud.
+- **My patterns, A4 PDFs to print:** [Gabbie jacket](gabbie/gabbie-jacket-my-size.pdf) · [Jennie skirt](gabbie/jennie-skirt-my-size.pdf). Full size, black only, 1.5 cm seam allowance. Page 4 of each says how to fold the fabric and which edges go on the fold. The pieces are numbered across both: 1 to 5 the jacket, 6 to 11 the skirt.
+
+The drawings and words are our own. `source/gabbie/gabbie_site.json` holds the shapes the pages draw, without measurements. The scripts that draft the patterns and find the layouts are not in this repository: when the patterns change, the two PDFs and that file are copied in again. Nobody has sewn them yet, so sew the tests first.
+
 ## My body in 3D
 
 A dressmaker's form that takes your shape. Each number stays fixed until you press Change and Save. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
@@ -94,6 +103,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Cutting guide:** `source/cutting.py` has the text in all three languages, the pictures and the homepage card. `source/dress/cut_layouts.json` has the layouts.
 - **Petal and Bloom:** `source/petal.py` has the text in all three languages, the pictures and the homepage card. `source/petal/petal_site.json` has the shapes.
 - **Chantelle:** `source/chantelle.py` has the text in all three languages, the pictures and the homepage card. `source/chantelle/chantelle_site.json` has the shapes.
+- **Gabbie and Jennie:** `source/gabbie.py` has the text in all three languages, the pictures and the homepage card. `source/gabbie/gabbie_site.json` has the shapes.
 
 - **Private files:** my measurements (`mine.js`) and the text of the two presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
   - `node lock.mjs password` chooses or changes the password. It is asked twice and never shown or saved; this computer keeps a key made from it in `~/.config/sewing/lock.key`.
@@ -106,7 +116,7 @@ The builders lock the private pages themselves. Without the key on this computer
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 talks.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.

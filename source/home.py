@@ -28,6 +28,7 @@ if os.path.exists(f'{H}/dress_card.py'):
 import cutting; R.append(cutting.card(LANG,up,P))
 import petal; R.append(petal.card(LANG,up,P))
 import chantelle; R.append(chantelle.card(LANG,up,P))
+import gabbie; R.append(gabbie.card(LANG,up,P))
 import measured; R+=measured.cards(LANG,up,P)
 JUMP=''.join(f'<li class="{g}"><a href="{up}{g}/{P[LANG]}#{i}"><span>{k}</span>{esc(h)}</a></li>' for g,k,i,h in J)
 langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
