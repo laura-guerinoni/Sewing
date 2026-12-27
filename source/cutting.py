@@ -51,10 +51,13 @@ def piece(pc, T, num=True, grain=True):
     for e, l in zip(E, pc['lab']):
         if l == 'f': o.append(line(e, NI2, .9, '2.4 1.2'))
     if grain: o.append(arrow(T(pc['grain'][0]), T(pc['grain'][1]), .35, 1.6, '#8a5a60'))
-    if num:
-        c = T(pc['c']); k = str(pc['k']); z = 7 if pc['k'] >= 7 else 5.5
-        o.append(f'<circle cx="{c[0]:.2f}" cy="{c[1]:.2f}" r="{z * .72:.2f}" fill="{RED}"/>' + txt(c[0], c[1] + .1, k, z * (.82 if len(k) > 1 else 1), '#fff4ea'))
+    if num: o.append(numb(T(pc['c']), pc['k']))
     return ''.join(o)
+
+def numb(c, k):
+    "the piece number in a red circle"
+    z = 7 if k >= 7 else 5.5; k = str(k)
+    return f'<circle cx="{c[0]:.2f}" cy="{c[1]:.2f}" r="{z * .72:.2f}" fill="{RED}"/>' + txt(c[0], c[1] + .1, k, z * (.82 if len(k) > 1 else 1), '#fff4ea')
 def fabric(x0, y0, w, h, sel=None):
     "folded fabric: the wrong side shows, the selvedges above, the fold below"
     o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="{WR}"/>', line([(x0, y0), (x0 + w, y0)], NI2, .6), line([(x0, y0 + h), (x0 + w, y0 + h)], NI2, .9, '2.4 1.2'),
@@ -114,10 +117,11 @@ def grain_svg():
 def onfold_svg():
     "piece 3 with its fold edge on the fold, and the whole piece it gives"
     pc = find(3); T, pw, ph = norm(pc); fw, fh = pw + 12, ph + 12; A = moved(T, 12, 10 + fh - ph)
-    o = fabric(6, 10, fw, fh) + piece(pc, A, num=False)
+    o = fabric(6, 10, fw, fh) + piece(pc, A)
     x0 = fw + 22; mid = 10 + ph                                          # opened: the piece and its mirror across the fold
     B = moved(T, x0, 10); C = lambda q: (B(q)[0], 2 * mid - B(q)[1])
     for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, NI2, .35)
+    o += numb(B(pc['c']), 3)
     o += line([(x0 - 2, mid), (x0 + pw + 2, mid)], NI2, .6, '2.4 1.2') + txt(x0 + pw / 2, mid + ph + 5, W['open'], 4.5, NI2)
     o += arrow((fw + 9, 10 + fh / 2), (fw + 17, 10 + fh / 2), .5, 1.8, RED)
     return svg(f'0 0 {x0 + pw + 6} {max(fh, 2 * ph) + 22}', o, W['open'])
@@ -125,9 +129,9 @@ def onfold_svg():
 def two_svg():
     "piece 4 on the folded fabric, and the pair one cut gives"
     pc = find(4); T, pw, ph = norm(pc); fw, fh = pw + 12, ph + 14; A = moved(T, 12, 10 + (fh - ph) / 2)
-    o = fabric(6, 10, fw, fh) + piece(pc, A, num=False)
+    o = fabric(6, 10, fw, fh) + piece(pc, A)
     x0 = fw + 22; B = moved(T, x0, 10 + (fh - ph) / 2); C = lambda q: (2 * x0 + 2 * pw + 6 - B(q)[0], B(q)[1])
-    for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, NI2, .35)
+    for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, NI2, .35) + numb(F(pc['c']), 4)
     o += arrow((fw + 9, 10 + fh / 2), (fw + 17, 10 + fh / 2), .5, 1.8, RED) + txt(x0 + pw + 3, 10 + fh + 5, W['cut2'], 4.5, NI2)
     return svg(f'0 0 {x0 + 2 * pw + 12} {fh + 20}', o, W['cut2'])
 
@@ -137,8 +141,8 @@ def god_svg():
     gs = sorted(gs, key=lambda pc: min(q[1] for q in flat(pc['cut'])))[:3]; x1 = max(q[1] for pc in gs for q in flat(pc['cut'])) + 4
     T = moved(T0, 6, 10); o = fabric(6, 10, x1, Fw)
     for pc in gs:
-        o += piece(pc, T, num=False); Q = [T(q) for q in flat(pc['cut'])]
-        o += txt((min(q[0] for q in Q) + max(q[0] for q in Q)) / 2, T(pc['c'])[1] - 5, W['x2'], 6, RED)
+        o += piece(pc, T); Q = [T(q) for q in flat(pc['cut'])]
+        o += txt((min(q[0] for q in Q) + max(q[0] for q in Q)) / 2, T(pc['c'])[1] - 7.6, W['x2'], 6, RED)
     return svg(f'0 0 {x1 + 12} {Fw + 20}', o, W['x2'])
 
 def bias_svg():
