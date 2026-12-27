@@ -41,6 +41,15 @@ How to fold the fabric, where each piece of my Colette pattern goes, and how muc
 
 The layouts are the pieces of that pattern laid on fabric folded in two by a program that looks for the shortest fit. The program and the script that drafts the pattern are not in this repository: when the pattern changes, the PDFs and `source/dress/cut_layouts.json` are copied in again.
 
+## Petal top and Bloom skirt
+
+My own pattern in my size for the Petal top (strapless, seven panels, a flared hip and a hem that slants from right to left, lined, with an invisible zip) and the Bloom skirt (eight flared panels on an elastic waist). Both are designs by [Dressmaking Amóre](https://dressmakingamore.com/products/petalbloombundle), who sells the patterns in every size with her own instructions. Mine was drafted from [her video of the top](https://www.youtube.com/watch?v=4TicZxhzn0s), [her short of the skirt](https://www.youtube.com/shorts/Xvr3BsD1Q-w) and her shop page; it is not her pattern.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/petal/) · [Italiano](https://laura-guerinoni.github.io/Sewing/petal/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/petal/de/). There are 16 pages: where it comes from, the pieces, how it fits, the fabric to buy, the cutting layouts (with when to fold the fabric) and the sewing steps. The Listen button reads each page aloud.
+- **My pattern, A4 PDFs to print:** [Petal top](petal/petal-top-my-size.pdf) · [Bloom skirt](petal/bloom-skirt-my-size.pdf). Full size, black only, 1.5 cm seam allowance. Page 4 of each says whether to fold the fabric and which edges go on the fold.
+
+The drawings and words are our own. `source/petal/petal_site.json` holds the shapes the pages draw, without measurements. The scripts that draft the pattern and find the layouts are not in this repository: when the pattern changes, the two PDFs and that file are copied in again. Nobody has sewn it yet, so sew the test top first.
+
 ## My body in 3D
 
 A dressmaker's form that takes your shape. Each number stays fixed until you press Change and Save. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
@@ -74,6 +83,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.
 - **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
 - **Cutting guide:** `source/cutting.py` has the text in all three languages, the pictures and the homepage card. `source/dress/cut_layouts.json` has the layouts.
+- **Petal and Bloom:** `source/petal.py` has the text in all three languages, the pictures and the homepage card. `source/petal/petal_site.json` has the shapes.
 
 - **Private files:** my measurements (`mine.js`) and the text of the two presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
   - `node lock.mjs password` chooses or changes the password. It is asked twice and never shown or saved; this computer keeps a key made from it in `~/.config/sewing/lock.key`.
@@ -86,7 +96,7 @@ The builders lock the private pages themselves. Without the key on this computer
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 talks.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.

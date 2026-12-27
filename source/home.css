@@ -20,7 +20,7 @@ ul{list-style:none;padding:0}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:clip;transition:box-shadow .15s,transform .15s}
 .card:hover{box-shadow:0 10px 26px rgba(124,18,32,.12);transform:translateY(-2px)}
 .pic{display:block;position:relative;aspect-ratio:16/10;background:var(--rose)}
-.pic.tri{background:#f3e3cf}.pic.body{background:#e9cdc6}.pic.bodice{background:#f0dfc6}
+.pic.tri{background:#f3e3cf}.pic.petal{background:#f3e7dc}.pic.body{background:#e9cdc6}.pic.bodice{background:#f0dfc6}
 .pic svg,.pic img{position:absolute;inset:14px 18px;display:block;width:calc(100% - 36px);height:calc(100% - 28px);object-fit:contain}
 .card>div{display:flex;flex-direction:column;flex:1;padding:18px 20px 20px}
 .kind{font-size:14px;font-weight:600;color:#8a5a60;line-height:1.3}
