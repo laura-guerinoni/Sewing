@@ -17,6 +17,7 @@ def fmt(v, d=1, lang=None): t = f'{v:.{d}f}'; return t if (lang or L) == 'en' el
 def metres(cm): return math.ceil(cm * 1.1 / 10 - 1e-9) / 10     # the layout and 10% for washing and straightening the ends, up to the next 10 cm
 LEN = {k: LT[k]['length'] for k in LT if 'length' in LT[k]}
 BUY = {w: {p: metres(LEN[f'{p}{w}']) for p in ('top', 'skirt', 'dress')} for w in (140, 150)}
+PDF = ('colette-dress-my-size.pdf', 'colette-top-my-size.pdf', 'colette-skirt-my-size.pdf')   # whole dress, top, skirt: in dress/cut/, made by the private pattern script
 APART = {w: metres(LEN[f'top{w}'] + LEN[f'skirt{w}']) for w in (140, 150)}   # the top cut from one end, the skirt from the rest
 
 UI = {'en': dict(back='Back', next='Next', listen='Listen', pause='Pause', opt='Voice', voice='Voice', auto='Turn the page by itself', go='Go to page', std='Standard voice', lang='Language', home='All sewing resources',
@@ -188,7 +189,7 @@ X = {
   need=dict(h='How much fabric to buy', lead='For my pattern, with 1.5 cm seam allowance and a 4 cm hem, and 10% more for washing and for straightening the ends. Use the column of the PDF you print.',
             cols=['Fabric width', 'Top only', 'Skirt only', 'Whole dress'],
             tip='The whole dress costs only a little more than the skirt: the top fits in the gaps between the godets. A fabric with a direction (a print that has a top, velvet) needs more.'),
-  which=dict(h='Which PDF are you using?', lead='The pattern comes as one PDF for the whole dress, or as two: the top and the skirt. Each has its own layout and its own extras.',
+  which=dict(h='Which PDF are you using?', lead='The pattern comes as one PDF for the whole dress, or as two: the top and the skirt. Each has its own layout and its own extras. Tap a name to download its PDF.',
              cols=['PDF', 'Pieces', 'Fabric, 140 / 150 cm wide', 'Also cut', 'Layout'],
              names=('Whole dress', 'Top only', 'Skirt only'), pieces=('1 to 13, foam a and b', '1 to 6, foam a and b', '7 to 13'),
              also=('foam, bias strips, interfacing on 6 and 12', 'foam, bias strips, interfacing on 6', 'interfacing on 12'), pages=('pages {a} and {b}', 'page {a}', 'pages {a} and {b}'),
@@ -221,7 +222,7 @@ X = {
   need=dict(h='Quanta stoffa comprare', lead='Per il mio cartamodello, con margini di cucitura di 1,5 cm e orlo di 4 cm, più il 10% per il lavaggio e per pareggiare i bordi. Guarda la colonna del PDF che stampi.',
             cols=['Stoffa alta', 'Solo il top', 'Solo la gonna', 'Vestito intero'],
             tip='Il vestito intero costa poco più della gonna: il top entra negli spazi tra i gheroni. Una stoffa con un verso (una stampa con un sopra e un sotto, il velluto) ne vuole di più.'),
-  which=dict(h='Quale PDF usi?', lead='Il cartamodello c’è in un PDF per il vestito intero, oppure in due: il top e la gonna. Ognuno ha il suo schema e le sue cose in più.',
+  which=dict(h='Quale PDF usi?', lead='Il cartamodello c’è in un PDF per il vestito intero, oppure in due: il top e la gonna. Ognuno ha il suo schema e le sue cose in più. Tocca un nome per scaricare il suo PDF.',
              cols=['PDF', 'Pezzi', 'Stoffa, alta 140 / 150 cm', 'Taglia anche', 'Schema'],
              names=('Vestito intero', 'Solo il top', 'Solo la gonna'), pieces=('da 1 a 13, gommapiuma a e b', 'da 1 a 6, gommapiuma a e b', 'da 7 a 13'),
              also=('gommapiuma, sbieco, teletta sul 6 e sul 12', 'gommapiuma, sbieco, teletta sul 6', 'teletta sul 12'), pages=('pagine {a} e {b}', 'pagina {a}', 'pagine {a} e {b}'),
@@ -254,7 +255,7 @@ X = {
   need=dict(h='Wie viel Stoff du kaufst', lead='Für meinen Schnitt, mit 1,5 cm Nahtzugabe und 4 cm Saum, und 10 % mehr fürs Waschen und zum Geradeschneiden der Enden. Nimm die Spalte des PDFs, das du druckst.',
             cols=['Stoffbreite', 'Nur das Oberteil', 'Nur der Rock', 'Ganzes Kleid'],
             tip='Das ganze Kleid braucht kaum mehr als der Rock: Das Oberteil passt in die Lücken zwischen den Keilen. Stoff mit Richtung (ein Druck mit oben und unten, Samt) braucht mehr.'),
-  which=dict(h='Welches PDF nimmst du?', lead='Den Schnitt gibt es als ein PDF für das ganze Kleid oder als zwei: Oberteil und Rock. Jedes hat seinen eigenen Zuschnitt und eigene Extras.',
+  which=dict(h='Welches PDF nimmst du?', lead='Den Schnitt gibt es als ein PDF für das ganze Kleid oder als zwei: Oberteil und Rock. Jedes hat seinen eigenen Zuschnitt und eigene Extras. Tipp auf einen Namen, um sein PDF zu laden.',
              cols=['PDF', 'Teile', 'Stoff, 140 / 150 cm breit', 'Außerdem', 'Zuschnitt'],
              names=('Ganzes Kleid', 'Nur das Oberteil', 'Nur der Rock'), pieces=('1 bis 13, Schaum a und b', '1 bis 6, Schaum a und b', '7 bis 13'),
              also=('Schaum, Schrägstreifen, Vlies auf 6 und 12', 'Schaum, Schrägstreifen, Vlies auf 6', 'Vlies auf 12'), pages=('Seiten {a} und {b}', 'Seite {a}', 'Seiten {a} und {b}'),
@@ -317,7 +318,7 @@ def slides():
     need = table('need', t['need'], t['need']['cols'], [[f'{c} cm'] + [mm(BUY[c][p]) for p in ('top', 'skirt', 'dress')] for c in (140, 150)])
     pg = [w['pages'][0].format(a=PG['lay140'], b=PG['lay150']), w['pages'][1].format(a=PG['laytop']), w['pages'][2].format(a=PG['skirt140'], b=PG['skirt150'])]
     first = ['lay140', 'laytop', 'skirt140']
-    which = table('which', w, w['cols'], [[w['names'][i], w['pieces'][i], f'{mm(BUY[140][p])} / {mm(BUY[150][p])}', w['also'][i], lk(first[i], pg[i])] for i, p in enumerate(('dress', 'top', 'skirt'))])
+    which = table('which', w, w['cols'], [[f'<a href="{up}{PDF[i]}" download>{w["names"][i]}</a>', w['pieces'][i], f'{mm(BUY[140][p])} / {mm(BUY[150][p])}', w['also'][i], lk(first[i], pg[i])] for i, p in enumerate(('dress', 'top', 'skirt'))])
     later = slide('later', fill(t['later'], d140=mm(BUY[140]['dress']), d150=mm(BUY[150]['dress']), a140=mm(APART[140]), a150=mm(APART[150]), lk=lk('lay140', t['later']['lk'])))
     tops = '<div class="pair">' + ''.join(f'<figure>{layout_svg(f"top{c}", t["laytop"]["h"] + f", {c} cm")}<figcaption>{c} cm</figcaption></figure>' for c in (140, 150)) + '</div>'
     return [cover(t['cover']), need, which, later, slide('more', t['more']), slide('prep', t['prep']), slide('fold', t['fold'], fold_svg()), slide('grain', t['grain'], grain_svg()),
@@ -345,12 +346,12 @@ arrow_btn = lambda d: f'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}
 
 def card(lang, up_, P_):
     "the homepage card, in the homepage's language"
-    T = {'en': ('Cutting guide · reads aloud', 'Colette: cutting the fabric', 'How to fold the fabric, where every piece of my Colette pattern goes and how much to buy: for the whole dress, the top or the skirt. The whole dress takes {a} of fabric 140 cm wide.', 'Open the guide', 'Which PDF'),
-         'it': ('Guida al taglio · si legge ad alta voce', 'Colette: tagliare la stoffa', 'Come piegare la stoffa, dove mettere ogni pezzo del mio cartamodello Colette e quanta stoffa comprare: per il vestito intero, il top o la gonna. Il vestito intero vuole {a} di stoffa alta 140 cm.', 'Apri la guida', 'Quale PDF'),
-         'de': ('Zuschnitt-Anleitung · liest sich vor', 'Colette: den Stoff zuschneiden', 'Wie du den Stoff faltest, wohin jedes Teil meines Colette-Schnitts kommt und wie viel du kaufst: für das ganze Kleid, das Oberteil oder den Rock. Das ganze Kleid braucht {a} von 140 cm breitem Stoff.', 'Anleitung öffnen', 'Welches PDF')}[lang]
+    T = {'en': ('Cutting guide · reads aloud', 'Colette: cutting the fabric', 'How to fold the fabric, where every piece of my Colette pattern goes and how much to buy: for the whole dress, the top or the skirt. The whole dress takes {a} of fabric 140 cm wide.', 'Open the guide', ('Whole dress (PDF)', 'Top (PDF)', 'Skirt (PDF)')),
+         'it': ('Guida al taglio · si legge ad alta voce', 'Colette: tagliare la stoffa', 'Come piegare la stoffa, dove mettere ogni pezzo del mio cartamodello Colette e quanta stoffa comprare: per il vestito intero, il top o la gonna. Il vestito intero vuole {a} di stoffa alta 140 cm.', 'Apri la guida', ('Vestito intero (PDF)', 'Top (PDF)', 'Gonna (PDF)')),
+         'de': ('Zuschnitt-Anleitung · liest sich vor', 'Colette: den Stoff zuschneiden', 'Wie du den Stoff faltest, wohin jedes Teil meines Colette-Schnitts kommt und wie viel du kaufst: für das ganze Kleid, das Oberteil oder den Rock. Das ganze Kleid braucht {a} von 140 cm breitem Stoff.', 'Anleitung öffnen', ('Ganzes Kleid (PDF)', 'Oberteil (PDF)', 'Rock (PDF)'))}[lang]
     u = f'{up_}dress/cut/{P_[lang]}'
     return (f'<li class="card"><a class="pic dress" href="{u}" tabindex="-1" aria-hidden="true">{layout_svg("dress140", T[1], card=True)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
-            f'<p>{T[2].format(a=fmt(BUY[140]["dress"], 1, lang) + " m")}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a><a href="{u}#which">{T[4]}</a></p></div></li>')
+            f'<p>{T[2].format(a=fmt(BUY[140]["dress"], 1, lang) + " m")}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a>' + ''.join(f'<a href="{up_}dress/cut/{f}" download>{t}</a>' for f, t in zip(PDF, T[4])) + '</p></div></li>')
 
 def build():
     t = X; S = slides()

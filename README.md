@@ -37,7 +37,9 @@ How to fold the fabric, where each piece of my Colette pattern goes, and how muc
 
 - **Slides:** [English](https://laura-guerinoni.github.io/Sewing/dress/cut/) · [Italiano](https://laura-guerinoni.github.io/Sewing/dress/cut/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/dress/cut/de/). There are 19 pages: the fabric to buy, which layout goes with which PDF, how to fold the fabric and lay the pieces, and the layouts for fabric 140 and 150 cm wide. The Listen button reads each page aloud.
 
-The layouts are the pieces of my own Colette pattern, with 1.5 cm seam allowance, laid on fabric folded in two by a program that looks for the shortest fit. The pattern itself is not on this site.
+- **My pattern, A4 PDFs to print:** [whole dress](dress/cut/colette-dress-my-size.pdf) · [top only](dress/cut/colette-top-my-size.pdf) · [skirt only](dress/cut/colette-skirt-my-size.pdf). Full size, black only, drafted to my measurements from the study, with 1.5 cm seam allowance and a 4 cm hem.
+
+The layouts are the pieces of that pattern laid on fabric folded in two by a program that looks for the shortest fit. The program and the script that drafts the pattern are not in this repository: when the pattern changes, the PDFs and `source/dress/cut_layouts.json` are copied in again.
 
 ## My body in 3D
 
