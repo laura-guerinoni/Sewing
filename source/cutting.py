@@ -26,9 +26,9 @@ UI = {'en': dict(back='Back', next='Next', listen='Listen', pause='Pause', opt='
                  none='Questo dispositivo non ha una voce italiana. Puoi aggiungerla nelle impostazioni, nella sezione sulla sintesi vocale.', fail='Questo browser non può leggere la pagina ad alta voce. Prova Chrome, Safari o Edge.'),
       'de': dict(back='Zurück', next='Weiter', listen='Anhören', pause='Pause', opt='Stimme', voice='Stimme', auto='Seiten von selbst umblättern', go='Zur Seite', std='Standardstimme', lang='Sprache', home='Alle Näh-Seiten',
                  none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.', fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[L]
-W = {'en': dict(fold='fold', sel='selvedges', right='right side', wrong='wrong side', open='opened out', bias='bias strips', straps='straps', edge='top edge', same='the same', m='m', cut2='one cut, two pieces', x2='×2'),
-     'it': dict(fold='piega', sel='cimose', right='dritto', wrong='rovescio', open='aperto', bias='strisce di sbieco', straps='spalline', edge='bordo', same='uguali', m='m', cut2='un taglio, due pezzi', x2='×2'),
-     'de': dict(fold='Bruch', sel='Webkanten', right='rechte Seite', wrong='linke Seite', open='aufgeklappt', bias='Schrägstreifen', straps='Träger', edge='Kante', same='gleich', m='m', cut2='ein Schnitt, zwei Teile', x2='×2')}[L]
+W = {'en': dict(fold='fold', sel='selvedges', right='right side', wrong='wrong side', open='opened out', bias='bias strips', straps='straps', edge='top edge', same='the same', m='m', cut2='one cut, two pieces', x2='×2', sel2='selvedges, one on top of the other', long='long', buy='buy {x}', half=('{w} cm', 'folded in half')),
+     'it': dict(fold='piega', sel='cimose', right='dritto', wrong='rovescio', open='aperto', bias='strisce di sbieco', straps='spalline', edge='bordo', same='uguali', m='m', cut2='un taglio, due pezzi', x2='×2', sel2='cimose, una sull’altra', long='di lunghezza', buy='compra {x}', half=('{w} cm', 'piegata a metà')),
+     'de': dict(fold='Bruch', sel='Webkanten', right='rechte Seite', wrong='linke Seite', open='aufgeklappt', bias='Schrägstreifen', straps='Träger', edge='Kante', same='gleich', m='m', cut2='ein Schnitt, zwei Teile', x2='×2', sel2='Webkanten, aufeinander', long='lang', buy='kauf {x}', half=('{w} cm,', 'zur Hälfte gefaltet'))}[L]
 
 # ---------- drawing, in cm: the fabric lies along x, the selvedges at the top, the fold at the bottom
 def pth(Q, close=True): return 'M' + 'L'.join(f'{x:.2f} {y:.2f}' for x, y in Q) + ('Z' if close else '')
@@ -55,13 +55,10 @@ def piece(pc, T, num=True, grain=True):
         c = T(pc['c']); k = str(pc['k']); z = 7 if pc['k'] >= 7 else 5.5
         o.append(f'<circle cx="{c[0]:.2f}" cy="{c[1]:.2f}" r="{z * .72:.2f}" fill="{RED}"/>' + txt(c[0], c[1] + .1, k, z * (.82 if len(k) > 1 else 1), '#fff4ea'))
     return ''.join(o)
-def fabric(x0, y0, w, h, ruler=False):
+def fabric(x0, y0, w, h, sel=None):
     "folded fabric: the wrong side shows, the selvedges above, the fold below"
     o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="{WR}"/>', line([(x0, y0), (x0 + w, y0)], NI2, .6), line([(x0, y0 + h), (x0 + w, y0 + h)], NI2, .9, '2.4 1.2'),
-         txt(x0 + 1, y0 - 3.2, W['sel'], 4.2, NI2, 600, 'start'), txt(x0 + 1, y0 + h + 3.4, W['fold'], 4.2, NI2, 600, 'start')]
-    if ruler:
-        for m in range(1, int(w // 50) + 1):
-            x = x0 + m * 50; o.append(line([(x, y0 - 1.2), (x, y0)], NI2, .5)); o.append(txt(x, y0 - 3.2, f'{fmt(m / 2, 1 if m % 2 else 0)} {W["m"]}', 4.2, NI2, 600))
+         txt(x0 + 1, y0 - 3.2, sel or W['sel'], 4.2, NI2, 600, 'start'), txt(x0 + 1, y0 + h + 3.4, W['fold'], 4.2, NI2, 600, 'start')]
     return ''.join(o)
 def svg(vb, body, label, cls='pic'): return f'<svg class="{cls}" viewBox="{vb}" role="img" aria-label="{esc(label)}" font-family="Figtree,Arial,sans-serif">{body}</svg>'
 
@@ -75,11 +72,20 @@ def layout_svg(key, label, card=False):
             body = f'<rect x="0" y="{dy}" width="{half}" height="{Fw}" fill="{WR}"/>' + ''.join(piece(pc, T, num=False, grain=False) for pc in lt['pieces'])
             rows.append(f'<clipPath id="r{key}{r}"><rect x="0" y="{dy}" width="{half}" height="{Fw}"/></clipPath><g clip-path="url(#r{key}{r})">{body}</g>' + line([(0, dy + Fw), (half, dy + Fw)], NI2, .9, '2.4 1.2'))
         return svg(f'-2 -2 {half + 4} {2 * Fw + 12}', ''.join(rows), label, 'cardpic')
-    m = 4; T = lambda q: (T0(q)[0] + m, T0(q)[1] + 10)
-    body = fabric(m, 10, math.ceil(Ln), Fw, ruler=True) + ''.join(piece(pc, T) for pc in lt['pieces'])
+    m = 4; y0 = 10; T = lambda q: (T0(q)[0] + m, T0(q)[1] + y0)
+    body = fabric(m, y0, Ln, Fw, sel=W['sel2']) + ''.join(piece(pc, T) for pc in lt['pieces'])
     body += ''.join(poly([T(q) for q in s_['pts']], NI, NI2, .3) for s_ in lt.get('strips', []))
-    body += line([(m + Ln, 6), (m + Ln, 14 + Fw)], RED, .6, '1.5 1') + txt(m + Ln + 1.5, 10 + Fw / 2, f'{fmt(Ln / 100, 2)} {W["m"]}', 5, RED, 700, 'start')
-    return svg(f'0 0 {math.ceil(Ln) + m + 24} {Fw + 26}', body, label, 'lay')
+    # the length, along the fold: what you buy
+    yb = y0 + Fw + 9; body += arrow((m, yb), (m + Ln, yb), .5, 2.2, RED)
+    for x in (m, m + Ln): body += line([(x, yb - 3), (x, yb + 3)], RED, .4)
+    body += txt(m + Ln / 2, yb + 5, f'{fmt(Ln / 100, 2)} {W["m"]} {W["long"]}', 5, RED) + txt(m + Ln / 2, yb + 10.5, W['buy'].format(x=mm(metres(Ln))), 4.2, RED, 600)
+    # the width, from the fold to the selvedges: the fabric folded in half
+    xr = m + Ln + 5; body += arrow((xr, y0), (xr, y0 + Fw), .5, 2.2, RED)
+    for y in (y0, y0 + Fw): body += line([(xr - 3, y), (xr + 3, y)], RED, .4)
+    a, b = W['half']; a = a.format(w=fmt(lt['width'], 0))
+    body += txt(xr + 3, y0 + Fw / 2 - 5, f'{fmt(Fw, 0)} cm', 5, RED, 700, 'start') + txt(xr + 3, y0 + Fw / 2 + .5, a, 3.8, RED, 600, 'start') + txt(xr + 3, y0 + Fw / 2 + 5, b, 3.8, RED, 600, 'start')
+    wr = 3 + max(len(f'{fmt(Fw, 0)} cm') * 5, len(a) * 3.8, len(b) * 3.8) * .56
+    return svg(f'0 0 {math.ceil(xr + wr + 2)} {Fw + y0 + 27}', body, label, 'lay')
 
 def find(k, key='dress140'): return next(pc for pc in LT[key]['pieces'] if pc['k'] == k)
 def norm(pc, Fw=70):
@@ -210,7 +216,7 @@ X = {
   god=dict(h='The godets: 10 of piece 13', lines=['On the folded fabric each cut gives 2 godets: you need 5 cuts.', 'Lay them one after the other, one near the fold and the next near the selvedges, all pointing the same way.', 'The arrow runs down the middle of the godet, parallel to the selvedge.']),
   lay140=dict(h='Whole dress, 140 cm fabric', lines=['Folded, the fabric is 70 cm wide. The pieces take {L}.', 'Lay the long skirt pieces and the godets first, then the top pieces in the gaps.', 'The lilac strips are the bias strips for the straps and the top edge.']),
   lay150=dict(h='Whole dress, 150 cm fabric', lines=['Folded, the fabric is 75 cm wide. The pieces take {L}.', 'The numbers are the pattern pieces. The small arrows are the grain.']),
-  laytop=dict(h='Top only', lines=['For the top PDF: pieces 1 to 6 and the bias strips. They take {L} of fabric 140 cm wide, and {L2} of fabric 150 cm wide.', 'The same layout works for the test top in cheap cotton, without the strips.']),
+  laytop=dict(h='Top only', lines=['For the top PDF: pieces 1 to 6 and the bias strips.', 'Fold the fabric in two lengthways, selvedge on selvedge: 140 cm wide becomes 70 cm.', 'The pieces take {L} of its length. Buy {B}.', 'Fabric 150 cm wide takes the same length. Folded, it is 75 cm wide.', 'The same layout works for the test top in cheap cotton, without the strips.']),
   skirt140=dict(h='Skirt only, 140 cm fabric', lines=['For the skirt PDF: pieces 7 to 13. Folded, the fabric is 70 cm wide, and the pieces take {L}.', 'No bias strips here: they are in the layout of the top.']),
   skirt150=dict(h='Skirt only, 150 cm fabric', lines=['For the skirt PDF: pieces 7 to 13. Folded, the fabric is 75 cm wide, and the pieces take {L}.', 'No bias strips here: they are in the layout of the top.']),
   cut=dict(h='Pin, cut, mark', lines=['Pin the paper or hold it down with weights, without lifting the fabric.', 'Cut on the solid line with long strokes of the scissors.', 'Before you take the paper off, mark the godet dots on pieces 7 to 12, on the wrong side, with chalk or an erasable pen.', 'Keep each piece with its paper until you sew it.']),
@@ -243,7 +249,7 @@ X = {
   god=dict(h='I gheroni: 10 del pezzo 13', lines=['Sulla stoffa piegata ogni taglio dà 2 gheroni: ti servono 5 tagli.', 'Mettili uno dopo l’altro, uno vicino alla piega e il successivo vicino alle cimose, tutti con la punta dalla stessa parte.', 'La freccia corre nel mezzo del gherone, parallela alla cimosa.']),
   lay140=dict(h='Vestito intero, stoffa alta 140 cm', lines=['Piegata, la stoffa è larga 70 cm. I pezzi occupano {L}.', 'Stendi prima i pezzi lunghi della gonna e i gheroni, poi i pezzi del top negli spazi.', 'Le strisce lilla sono lo sbieco per le spalline e il bordo in alto.']),
   lay150=dict(h='Vestito intero, stoffa alta 150 cm', lines=['Piegata, la stoffa è larga 75 cm. I pezzi occupano {L}.', 'I numeri sono i pezzi del cartamodello. Le frecce piccole sono il drittofilo.']),
-  laytop=dict(h='Solo il top', lines=['Per il PDF del top: pezzi da 1 a 6 e le strisce di sbieco. Occupano {L} di stoffa alta 140 cm e {L2} di stoffa alta 150 cm.', 'Lo stesso schema va bene per il top di prova in cotone economico, senza le strisce.']),
+  laytop=dict(h='Solo il top', lines=['Per il PDF del top: pezzi da 1 a 6 e le strisce di sbieco.', 'Piega la stoffa a metà per il lungo, cimosa su cimosa: alta 140 cm, piegata diventa 70.', 'I pezzi occupano {L} di lunghezza. Compra {B}.', 'Con stoffa alta 150 cm serve la stessa lunghezza. Piegata, è larga 75 cm.', 'Lo stesso schema va bene per il top di prova in cotone economico, senza le strisce.']),
   skirt140=dict(h='Solo la gonna, stoffa alta 140 cm', lines=['Per il PDF della gonna: pezzi da 7 a 13. Piegata, la stoffa è larga 70 cm, e i pezzi occupano {L}.', 'Qui non c’è lo sbieco: è nello schema del top.']),
   skirt150=dict(h='Solo la gonna, stoffa alta 150 cm', lines=['Per il PDF della gonna: pezzi da 7 a 13. Piegata, la stoffa è larga 75 cm, e i pezzi occupano {L}.', 'Qui non c’è lo sbieco: è nello schema del top.']),
   cut=dict(h='Fissa, taglia, segna', lines=['Fissa la carta con gli spilli o tienila giù con dei pesi, senza sollevare la stoffa.', 'Taglia sulla linea continua, con colpi lunghi delle forbici.', 'Prima di togliere la carta, segna i pallini dei gheroni sui pezzi da 7 a 12, sul rovescio, con il gesso o una penna cancellabile.', 'Tieni ogni pezzo con la sua carta finché non lo cuci.']),
@@ -276,7 +282,7 @@ X = {
   god=dict(h='Die Keile: 10 von Teil 13', lines=['Auf dem gefalteten Stoff gibt jeder Schnitt 2 Keile: Du brauchst 5 Schnitte.', 'Leg sie hintereinander, einen am Bruch und den nächsten an den Webkanten, alle mit der Spitze in dieselbe Richtung.', 'Der Pfeil läuft durch die Mitte des Keils, parallel zur Webkante.']),
   lay140=dict(h='Ganzes Kleid, 140 cm breiter Stoff', lines=['Gefaltet ist der Stoff 70 cm breit. Die Teile brauchen {L}.', 'Leg zuerst die langen Rockteile und die Keile, dann die Teile des Oberteils in die Lücken.', 'Die lila Streifen sind die Schrägstreifen für die Träger und die obere Kante.']),
   lay150=dict(h='Ganzes Kleid, 150 cm breiter Stoff', lines=['Gefaltet ist der Stoff 75 cm breit. Die Teile brauchen {L}.', 'Die Zahlen sind die Schnittteile. Die kleinen Pfeile zeigen den Fadenlauf.']),
-  laytop=dict(h='Nur das Oberteil', lines=['Für das PDF des Oberteils: Teile 1 bis 6 und die Schrägstreifen. Sie brauchen {L} von 140 cm breitem Stoff und {L2} von 150 cm breitem Stoff.', 'Derselbe Zuschnitt passt für das Probeoberteil aus billiger Baumwolle, ohne die Streifen.']),
+  laytop=dict(h='Nur das Oberteil', lines=['Für das PDF des Oberteils: Teile 1 bis 6 und die Schrägstreifen.', 'Falte den Stoff längs zur Hälfte, Webkante auf Webkante: 140 cm breit wird 70 cm.', 'Die Teile brauchen {L} der Länge. Kauf {B}.', 'Bei 150 cm breitem Stoff brauchst du dieselbe Länge. Gefaltet ist er 75 cm breit.', 'Derselbe Zuschnitt passt für das Probeoberteil aus billiger Baumwolle, ohne die Streifen.']),
   skirt140=dict(h='Nur der Rock, 140 cm breiter Stoff', lines=['Für das PDF des Rocks: Teile 7 bis 13. Gefaltet ist der Stoff 70 cm breit, und die Teile brauchen {L}.', 'Hier gibt es keine Schrägstreifen: Sie sind im Zuschnitt des Oberteils.']),
   skirt150=dict(h='Nur der Rock, 150 cm breiter Stoff', lines=['Für das PDF des Rocks: Teile 7 bis 13. Gefaltet ist der Stoff 75 cm breit, und die Teile brauchen {L}.', 'Hier gibt es keine Schrägstreifen: Sie sind im Zuschnitt des Oberteils.']),
   cut=dict(h='Feststecken, schneiden, markieren', lines=['Steck das Papier fest oder beschwer es mit Gewichten, ohne den Stoff anzuheben.', 'Schneide auf der durchgezogenen Linie, mit langen Scherenschnitten.', 'Bevor du das Papier abnimmst, markier die Keilpunkte auf den Teilen 7 bis 12, auf der linken Seite, mit Kreide oder einem löschbaren Stift.', 'Lass jedes Teil bei seinem Papier, bis du es nähst.']),
@@ -320,19 +326,18 @@ def slides():
     first = ['lay140', 'laytop', 'skirt140']
     which = table('which', w, w['cols'], [[f'<a href="{up}{PDF[i]}" download>{w["names"][i]}</a>', w['pieces'][i], f'{mm(BUY[140][p])} / {mm(BUY[150][p])}', w['also'][i], lk(first[i], pg[i])] for i, p in enumerate(('dress', 'top', 'skirt'))])
     later = slide('later', fill(t['later'], d140=mm(BUY[140]['dress']), d150=mm(BUY[150]['dress']), a140=mm(APART[140]), a150=mm(APART[150]), lk=lk('lay140', t['later']['lk'])))
-    tops = '<div class="pair">' + ''.join(f'<figure>{layout_svg(f"top{c}", t["laytop"]["h"] + f", {c} cm")}<figcaption>{c} cm</figcaption></figure>' for c in (140, 150)) + '</div>'
+    tops = layout_svg('top140', t['laytop']['h'])
     return [cover(t['cover']), need, which, later, slide('more', t['more']), slide('prep', t['prep']), slide('fold', t['fold'], fold_svg()), slide('grain', t['grain'], grain_svg()),
             slide('onfold', t['onfold'], onfold_svg()), slide('two', t['two'], two_svg()), slide('god', t['god'], god_svg()),
             slide('lay140', fill(t['lay140'], L=LEN_('dress140')), layout_svg('dress140', t['lay140']['h']), 'wide'),
             slide('lay150', fill(t['lay150'], L=LEN_('dress150')), layout_svg('dress150', t['lay150']['h']), 'wide'),
-            slide('laytop', fill(t['laytop'], L=LEN_('top140'), L2=LEN_('top150')), tops),
+            slide('laytop', fill(t['laytop'], L=LEN_('top140'), B=mm(BUY[140]['top'])), tops),
             slide('skirt140', fill(t['skirt140'], L=LEN_('skirt140')), layout_svg('skirt140', t['skirt140']['h']), 'wide'),
             slide('skirt150', fill(t['skirt150'], L=LEN_('skirt150')), layout_svg('skirt150', t['skirt150']['h']), 'wide'),
             slide('cut', t['cut']), slide('bias', t['bias'], bias_svg()), slide('foam', t['foam'], foam_svg())]
 
 CSS = '''.top .lang{margin-left:auto}
 .art svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 250px - 6*var(--f))}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em;align-items:end}.pair figcaption{text-align:center;font-weight:600}
 .lays .lay-wrap{margin-top:.6em;overflow-x:auto}.lays svg.lay{display:block;width:100%;min-width:640px;height:auto}
 .lays .txt{margin-top:.6em}
 .covart{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(12px,2vw,32px);align-items:center;padding:clamp(18px,3.5vw,60px)}
