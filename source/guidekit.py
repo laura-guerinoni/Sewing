@@ -1,0 +1,154 @@
+"""What every pattern guide has since 27 December 2026, as the user asked: on the cover a drawing and the real garment
+(the maker's own video, played by YouTube or Pinterest, never a copy of her photos) and the level of difficulty; right after
+the cover, the fabric to use; the size of every paper piece; and on each layout a ruler and a table saying exactly where
+each piece goes, measured from the cut end and from the fold. Plus the words a beginner meets, explained once.
+Used by the guide builders (yoke.py first); they keep their own words for everything else."""
+import math, json
+import cutting as C
+from cutting import esc, fmt, txt, svg, ds, line, poly, L
+
+INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = '#2a1518', '#fffaf0', '#e9c6cc', '#a5545d', '#ead2d4', '#7c1220', '#fff4ea', '#8a5a60', '#f3e3cf'
+
+K = {'en': dict(level='Level', of='{n} of 5', names=['very easy', 'easy', 'medium', 'harder', 'hard'], draw='My drawing of the pattern', real='The real one: {who}',
+                lies=dict(fold='on the fold, top towards the cut end', flip='top away from the cut end', up='top towards the cut end', foldflip='on the fold, top away from the cut end', strip='along the selvedge'),
+                cols=['Piece', 'How it lies', 'From the cut end', 'From the fold', 'Its size, across × along'], touch='on the fold',
+                pcols=['Piece', 'Name', 'Cut', 'Paper piece, across × long'], ruler='cm from the cut end', cut_end='cut end',
+                fab_cols=['', '140 cm wide', '150 cm wide'], fab_row='Fabric', one_row='Fabric, one way', play='Play the video'),
+     'it': dict(level='Livello', of='{n} su 5', names=['facilissimo', 'facile', 'medio', 'più difficile', 'difficile'], draw='Il mio disegno del cartamodello', real='Quello vero: {who}',
+                lies=dict(fold='sulla piega, sopra verso il bordo tagliato', flip='sopra lontano dal bordo tagliato', up='sopra verso il bordo tagliato', foldflip='sulla piega, sopra lontano dal bordo tagliato', strip='lungo la cimosa'),
+                cols=['Pezzo', 'Come sta', 'Dal bordo tagliato', 'Dalla piega', 'Misura, largo × lungo'], touch='sulla piega',
+                pcols=['Pezzo', 'Nome', 'Taglio', 'Pezzo di carta, largo × lungo'], ruler='cm dal bordo tagliato', cut_end='bordo tagliato',
+                fab_cols=['', 'alta 140 cm', 'alta 150 cm'], fab_row='Stoffa', one_row='Stoffa, verso unico', play='Guarda il video'),
+     'de': dict(level='Stufe', of='{n} von 5', names=['sehr leicht', 'leicht', 'mittel', 'schwerer', 'schwer'], draw='Meine Zeichnung des Schnitts', real='Das echte Stück: {who}',
+                lies=dict(fold='im Bruch, oben zur Schnittkante', flip='oben weg von der Schnittkante', up='oben zur Schnittkante', foldflip='im Bruch, oben weg von der Schnittkante', strip='entlang der Webkante'),
+                cols=['Teil', 'Wie es liegt', 'Von der Schnittkante', 'Vom Bruch', 'Größe, quer × längs'], touch='am Bruch',
+                pcols=['Teil', 'Name', 'Zuschnitt', 'Papierteil, quer × lang'], ruler='cm von der Schnittkante', cut_end='Schnittkante',
+                fab_cols=['', '140 cm breit', '150 cm breit'], fab_row='Stoff', one_row='Stoff, eine Richtung', play='Video abspielen')}[L]
+cm = lambda v: f'{fmt(v, 0 if abs(v - round(v)) < .05 else 1)} cm'
+mm = lambda v: f'{fmt(v, 1)} m'
+
+
+def level_html(n, note=''):
+    "the level of difficulty: five dots, n of them full, and its name"
+    dots = ''.join(f'<i class="{"on" if i < n else ""}"></i>' for i in range(5))
+    t = f'{K["level"]} {K["of"].format(n=n)}: {K["names"][n - 1]}' + (f'. {note}' if note else '')
+    return f'<p class="level"{ds(t)}><span class="dots" aria-hidden="true">{dots}</span><span><b>{K["level"]} {K["of"].format(n=n)}: {K["names"][n - 1]}.</b> {note}</span></p>'
+
+
+def embed(kind, ref, title):
+    "the maker's own video, played by its own site: youtube or pinterest"
+    if kind == 'youtube':
+        src = f'https://www.youtube-nocookie.com/embed/{ref}?rel=0'
+        return (f'<div class="real yt"><iframe src="{src}" title="{esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" '
+                f'allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>')
+    return f'<div class="real pin"><iframe src="https://assets.pinterest.com/ext/embed.html?id={ref}" title="{esc(title)}" loading="lazy" scrolling="no"></iframe></div>'
+
+
+def cover(t, drawing, real, who, level, note=''):
+    "the cover: the title, what it is, the level; my drawing beside the real garment"
+    return (f'<section id="start" class="cover cover2"><div class="side"><div><h1{ds(t["h"])}>{t["h"]}</h1><p class="lead"{ds(t["lead"])}>{t["lead"]}</p>{level_html(level, note)}</div>'
+            f'<p class="how"{ds(t["how"])}>{t["how"]}</p></div><div class="covart two-up"><figure class="draw">{drawing}<figcaption>{K["draw"]}</figcaption></figure>'
+            f'<figure>{real}<figcaption>{K["real"].format(who=who)}</figcaption></figure></div></section>\n')
+
+
+def fabric_slide(sid, t, rows, buy, extra=None):
+    """the fabric, right after the cover: what kind (rows of label and words), how much for each width, and what else to buy.
+    buy: {'fabric': (m140, m150), 'oneway': (m140, m150)}"""
+    dl = ''.join(f'<div class="kv"{ds(a + ": " + b)}><b>{a}</b><span>{b}</span></div>' for a, b in rows)
+    tb = '<table class="amt"><thead><tr>' + ''.join(f'<th>{c}</th>' for c in K['fab_cols']) + '</tr></thead><tbody>'
+    for key, name in (('fabric', K['fab_row']), ('oneway', K['one_row'])):
+        if key in buy:
+            a, b = buy[key]; tb += f'<tr{ds(f"{name}: {mm(a)}, {mm(b)}.")}><td>{name}</td><td data-l="{K["fab_cols"][1]}">{mm(a)}</td><td data-l="{K["fab_cols"][2]}">{mm(b)}</td></tr>'
+    tb += '</tbody></table>'
+    also = ''.join(f'<div class="kv"{ds(a + ": " + b)}><b>{a}</b><span>{b}</span></div>' for a, b in (extra or []))
+    tip = f'<div class="tip"{ds(t["tip"])}><p>{t["tip"]}</p></div>' if t.get('tip') else ''
+    return (f'<section id="{sid}" class="wide fab"><h2{ds(t["h"])}>{t["h"]}</h2><p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>'
+            f'<div class="kvs">{dl}</div><div class="tab">{tb}</div><div class="kvs">{also}</div>{tip}</section>\n')
+
+
+def pieces_slide(sid, t, rows, pic):
+    "every piece: its number, name, how to cut it and how big the paper piece is (rows: k, name, cut, (w, h))"
+    tb = ('<table><thead><tr>' + ''.join(f'<th>{c}</th>' for c in K['pcols']) + '</tr></thead><tbody>' +
+          ''.join(f'<tr{ds(f"{k}: {n}. {c}. {cm(w)} × {cm(h)}.")}><td><span class="pn">{k}</span></td><td data-l="{K["pcols"][1]}">{n}</td><td data-l="{K["pcols"][2]}">{c}</td>'
+                  f'<td data-l="{K["pcols"][3]}">{cm(w)} × {cm(h)}</td></tr>' for k, n, c, (w, h) in rows) + '</tbody></table>')
+    tip = f'<div class="tip"{ds(t["tip"])}><p>{t["tip"]}</p></div>' if t.get('tip') else ''
+    return f'<section id="{sid}" class="two pcs"><h2{ds(t["h"])}>{t["h"]}</h2><div class="step"><div class="art">{pic}</div><div class="txt small">{tb}</div></div>{tip}</section>\n'
+
+
+def badge(x, y, k, r=3.2):
+    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{RED}"/>' + txt(x, y + .1, str(k), r * 1.3, CREAM)
+
+
+def lay_svg(lt, label, words, faced=(), cls='lay'):
+    """the fabric folded in two, its length along the picture: the selvedges above with a ruler in cm from the cut end,
+    the fold below, every piece with its number, and the length and the width measured"""
+    Fw, Ln = lt['folded'], lt['length']; m, y0 = 6, 20; T = lambda q: (q[1] + m, Fw - q[0] + y0)
+    o = [f'<rect x="{m}" y="{y0}" width="{Ln:.1f}" height="{Fw}" fill="{FAB}"/>', line([(m, y0), (m + Ln, y0)], MUTE, .6), line([(m, y0 + Fw), (m + Ln, y0 + Fw)], RED, .9, '2.4 1.2'),
+         line([(m, y0), (m, y0 + Fw)], INK, .9), txt(m - 2.2, y0 + Fw / 2, K['cut_end'], 3.4, INK, 700, 'middle', -90),
+         txt(m + Ln / 2, y0 + Fw + 3.6, words['fold'], 4.2, RED, 700)]
+    for c in range(0, int(Ln) + 1, 10):
+        big = c % 50 == 0; o.append(line([(m + c, y0), (m + c, y0 - (3.2 if big else 1.8))], INK, .35))
+        if big: o.append(txt(m + c, y0 - 5.6, str(c), 3.6, INK, 700))
+    o.append(txt(m, y0 - 11.5, K['ruler'], 3.2, MUTE, 600, 'start'))
+    for p_ in lt['pieces']:
+        Q = [T(q) for q in p_['cut']]; o.append(poly(Q, FACE if p_['k'] in faced else PAP, INK, .3))
+        a, b = T(p_['grain'][0]), T(p_['grain'][1]); o.append(C.arrow(a, b, .3, 1.4, MUTE))
+        c = T(p_['c']); o.append(badge(c[0], c[1], p_['k'], 3.6 if Fw > 50 else 3.0))
+    yb = y0 + Fw + 10; o.append(C.arrow((m, yb), (m + Ln, yb), .5, 2.2, RED))
+    o.append(txt(m + Ln / 2, yb + 5, f'{fmt(Ln / 100, 2)} m {words["long"]}', 5, RED) + txt(m + Ln / 2, yb + 10.5, words['buy'], 4.2, RED, 600))
+    xr = m + Ln + 5; o.append(C.arrow((xr, y0), (xr, y0 + Fw), .5, 2.2, RED))
+    a_, b_ = words['half']
+    o.append(txt(xr + 3, y0 + Fw / 2 - 5, f'{fmt(Fw, 0)} cm', 5, RED, 700, 'start') + txt(xr + 3, y0 + Fw / 2 + .5, a_, 3.8, RED, 600, 'start') + txt(xr + 3, y0 + Fw / 2 + 5, b_, 3.8, RED, 600, 'start'))
+    wr = 3 + max(len(f'{fmt(Fw, 0)} cm') * 5, len(a_) * 3.8, len(b_) * 3.8) * .56
+    return svg(f'0 0 {math.ceil(xr + wr + 2)} {Fw + y0 + 27}', ''.join(o), label, cls)
+
+
+def where_rows(lt, strips=()):
+    "the table under a layout: each piece, how it lies, how far its nearest edges are from the cut end and the fold, its size"
+    rows = []
+    for p_ in sorted(lt['pieces'], key=lambda q: (q['box'][1], q['box'][0])):
+        x0, y0, w, h = p_['box']
+        lie = K['lies']['strip' if p_['k'] in strips else 'foldflip' if p_['fold'] and p_['flip'] else 'fold' if p_['fold'] else 'flip' if p_['flip'] else 'up']
+        rows.append((p_['k'], lie, cm(y0), K['touch'] if x0 < .3 else cm(x0), f'{fmt(w, 1)} × {cm(h)}'))
+    return rows
+
+
+def where_slide(sid, t, pic):
+    "a layout and, under it, where each piece goes"
+    lt = t['_lt']; cols = K['cols']
+    tb = ('<table class="where"><thead><tr>' + ''.join(f'<th>{c}</th>' for c in cols) + '</tr></thead><tbody>' +
+          ''.join(f'<tr{ds(f"{r[0]}: {r[1]}. {cols[2]}: {r[2]}. {cols[3]}: {r[3]}. {r[4]}.")}><td><span class="pn">{r[0]}</span></td>' +
+                  ''.join(f'<td data-l="{cols[i]}">{v}</td>' for i, v in enumerate(r[1:], 1)) + '</tr>' for r in where_rows(lt, t.get('_strip', ()))) + '</tbody></table>')
+    ul = '<ul>' + ''.join(f'<li{ds(x)}>{x}</li>' for x in t['lines']) + '</ul>'
+    tip = f'<div class="tip"{ds(t["tip"])}><p>{t["tip"]}</p></div>' if t.get('tip') else ''
+    return (f'<section id="{sid}" class="wide lays where"><h2{ds(t["h"])}>{t["h"]}</h2>'
+            f'<div class="wtop"><div class="lay-wrap">{pic}</div><div class="txt">{ul}{tip}</div></div><div class="tab small many">{tb}</div></section>\n')
+
+
+def words_slide(sid, t):
+    "the words a beginner meets, each explained in one line"
+    dl = ''.join(f'<div class="kv"{ds(a + ": " + b)}><b>{a}</b><span>{b}</span></div>' for a, b in t['words'])
+    return f'<section id="{sid}" class="wide"><h2{ds(t["h"])}>{t["h"]}</h2><div class="kvs words">{dl}</div></section>\n'
+
+
+CSS = '''
+.cover2 .side{padding:clamp(24px,3.6vw,56px);gap:1em}.cover2 h1{font-size:clamp(34px,2.4em,64px)}.cover2 .lead{font-size:1.18em}
+.cover2 .covart.two-up{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:stretch}
+.cover2 figure{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
+.cover2 figure svg.cov{max-height:calc(100dvh - 230px)}
+.cover2 figcaption{font-weight:600;color:var(--red);text-align:center;font-size:.8em}
+.real{width:100%;border-radius:14px;overflow:hidden;background:#2a1518;box-shadow:0 4px 18px #2a151833}
+.real iframe{display:block;width:100%;height:100%;border:0}
+.real.yt{aspect-ratio:16/9}
+.real.pin{aspect-ratio:345/620;max-height:calc(100dvh - 230px);margin-inline:auto;max-width:345px;background:#fff}
+.level{margin-top:1.1em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;font-size:1.02em}
+.level .dots{display:inline-flex;gap:6px}.level i{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff4ea;display:block}.level i.on{background:#fff4ea}
+.kvs{display:grid;gap:.45em;margin-top:.8em}
+.kv{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:.9em;align-items:baseline}.kv b{color:var(--red)}
+.fab .tab{margin-top:.8em}.amt td:not(:first-child),.amt th:not(:first-child){text-align:right}
+.pn{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;background:var(--red);color:#fff4ea;font-weight:700}
+.pcs .txt.small table{font-size:.86em}
+.where .wtop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.4em;align-items:center;margin-top:.4em}.where .wtop .txt{margin-top:0}.where .tab{margin-top:.6em}.where table{font-size:.82em}.where td{white-space:nowrap}.where td,.where th{padding:.2em .6em}.where .pn{min-width:1.4em;height:1.4em;font-size:.9em}.where .txt li{font-size:.92em}
+@media(min-width:821px){.lays.where svg.lay{min-width:0;max-height:calc(100dvh - 480px)}}
+.words .kv{grid-template-columns:11em minmax(0,1fr)}
+@media(max-width:820px){.where .wtop{grid-template-columns:minmax(0,1fr)}.where td{white-space:normal}.cover2 .covart.two-up{grid-template-columns:minmax(0,1fr)}.real.pin{max-height:none;width:100%}.kv,.words .kv{grid-template-columns:minmax(0,1fr);gap:.1em}}'''

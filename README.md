@@ -76,6 +76,15 @@ My own patterns in my size for the Gabbie jacket (short and straight, a round ne
 
 The drawings and words are our own. `source/gabbie/gabbie_site.json` holds the shapes the pages draw, without measurements. The scripts that draft the patterns and find the layouts are not in this repository: when the patterns change, the two PDFs and that file are copied in again. Nobody has sewn them yet, so sew the tests first.
 
+## Pleated yoke skirt
+
+My own pattern in my size for a long A-line skirt: a curved yoke at the top, two inverted pleats at the front and two at the back, an invisible zip at the centre back and loops for a belt. It is the first skirt in the Pinterest video "Simple fashion design tutorial" by [PapaHany](https://www.pinterest.com/pin/794955771765521660/). Mine was drafted from what the video shows; the drawings and words are our own.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/yoke-skirt/) · [Italiano](https://laura-guerinoni.github.io/Sewing/yoke-skirt/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/yoke-skirt/de/). There are 25 pages, written for a first skirt: the cover with the level (2 of 5) and the real skirt beside my drawing, the fabric, the pieces and how big each one is, the words a beginner meets, the tools, printing, the fit, how to fold the fabric, where each piece goes (measured from the cut end and from the fold), and the sewing steps. The Listen button reads each page aloud.
+- **My pattern, A4 PDF to print:** [Pleated yoke skirt](yoke-skirt/yoke-skirt-my-size.pdf). Full size, black only, 1.5 cm seam allowance and a 3 cm hem. Pages 1 to 6 are the instructions: the level, the fabric, the size of each piece, how to fold the fabric and which edges go on the fold, and where each piece goes.
+
+`source/yoke-skirt/yoke_site.json` holds the shapes the pages draw, without measurements. The scripts that draft the pattern and find the layouts are not in this repository: when the pattern changes, the PDF and that file are copied in again. Nobody has sewn it yet, so sew the test yoke first.
+
 ## My body in 3D
 
 A dressmaker's form that takes your shape. Each number stays fixed until you press Change and Save. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
@@ -113,6 +122,8 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Petal and Bloom:** `source/petal.py` has the text in all three languages, the pictures and the homepage card. `source/petal/petal_site.json` has the shapes.
 - **Chantelle:** `source/chantelle.py` has the text in all three languages, the pictures and the homepage card. `source/chantelle/chantelle_site.json` has the shapes.
 - **Gabbie and Jennie:** `source/gabbie.py` has the text in all three languages, the pictures and the homepage card. `source/gabbie/gabbie_site.json` has the shapes.
+- **Pleated yoke skirt:** `source/yoke.py` has the text in all three languages, the pictures and the homepage card. `source/yoke-skirt/yoke_site.json` has the shapes.
+- **The new guide pages:** `source/guidekit.py` makes what every pattern guide gets from now on: the cover with the level and the real garment (the maker's own video, played by YouTube or Pinterest), the fabric page, the size of each piece, the layouts with a ruler and a table of where each piece goes, and the words a beginner meets.
 
 - **Private files:** my measurements (`mine.js`) and the text of the two presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
   - `node lock.mjs password` chooses or changes the password. It is asked twice and never shown or saved; this computer keeps a key made from it in `~/.config/sewing/lock.key`.
@@ -125,7 +136,7 @@ The builders lock the private pages themselves. Without the key on this computer
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 talks.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 yoke.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.
