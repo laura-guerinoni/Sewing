@@ -31,6 +31,14 @@ An unofficial study of the Colette dress by Dressmaking Amóre: a top with a cup
 
 The sizes were measured from the maker's short videos, for the sample dress in size US 4 (EU 36). Each fact has a tag: **Sure** (seen clearly), **Fairly sure** (measured and checked against the piece it is sewn to) or **Best guess** (not shown, worked out from how similar dresses are sewn). The drawings were made for this study. The photos and videos are shown from the original posts on YouTube, Instagram and Pinterest, not copied. Nobody has sewn the dress from this study yet, so make the test top first.
 
+## Colette dress: cutting the fabric
+
+How to fold the fabric, where each piece of my Colette pattern goes, and how much fabric to buy: for the whole dress, the top alone or the skirt alone.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/dress/cut/) · [Italiano](https://laura-guerinoni.github.io/Sewing/dress/cut/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/dress/cut/de/). There are 19 pages: the fabric to buy, which layout goes with which PDF, how to fold the fabric and lay the pieces, and the layouts for fabric 140 and 150 cm wide. The Listen button reads each page aloud.
+
+The layouts are the pieces of my own Colette pattern, with 1.5 cm seam allowance, laid on fabric folded in two by a program that looks for the shortest fit. The pattern itself is not on this site.
+
 ## My body in 3D
 
 A dressmaker's form that takes your shape. Each number stays fixed until you press Change and Save. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
@@ -63,6 +71,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
 - **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.
 - **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
+- **Cutting guide:** `source/cutting.py` has the text in all three languages, the pictures and the homepage card. `source/dress/cut_layouts.json` has the layouts.
 
 - **Private files:** my measurements (`mine.js`) and the text of the two presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
   - `node lock.mjs password` chooses or changes the password. It is asked twice and never shown or saved; this computer keeps a key made from it in `~/.config/sewing/lock.key`.
@@ -75,7 +84,7 @@ The builders lock the private pages themselves. Without the key on this computer
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 talks.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.
