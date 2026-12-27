@@ -10,17 +10,17 @@ from cutting import esc, fmt, txt, svg, ds, line, poly, L
 INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = '#2a1518', '#fffaf0', '#e9c6cc', '#a5545d', '#ead2d4', '#7c1220', '#fff4ea', '#8a5a60', '#f3e3cf'
 
 K = {'en': dict(level='Level', of='{n} of 5', names=['very easy', 'easy', 'medium', 'harder', 'hard'], draw='My drawing of the pattern', real='The real one: {who}',
-                lies=dict(fold='on the fold, top towards the cut end', flip='top away from the cut end', up='top towards the cut end', foldflip='on the fold, top away from the cut end', strip='along the selvedge'),
+                lies=dict(fold='on the fold, top towards the cut end', flip='top away from the cut end', up='top towards the cut end', foldflip='on the fold, top away from the cut end', strip='along the selvedge', foldany='on the fold', any='either way up'),
                 cols=['Piece', 'How it lies', 'From the cut end', 'From the fold', 'Its size, across × along'], touch='on the fold',
                 pcols=['Piece', 'Name', 'Cut', 'Paper piece, across × long'], ruler='cm from the cut end', cut_end='cut end',
                 fab_cols=['', '140 cm wide', '150 cm wide'], fab_row='Fabric', one_row='Fabric, one way', play='Play the video'),
      'it': dict(level='Livello', of='{n} su 5', names=['facilissimo', 'facile', 'medio', 'più difficile', 'difficile'], draw='Il mio disegno del cartamodello', real='Quello vero: {who}',
-                lies=dict(fold='sulla piega, sopra verso il bordo tagliato', flip='sopra lontano dal bordo tagliato', up='sopra verso il bordo tagliato', foldflip='sulla piega, sopra lontano dal bordo tagliato', strip='lungo la cimosa'),
+                lies=dict(fold='sulla piega, sopra verso il bordo tagliato', flip='sopra lontano dal bordo tagliato', up='sopra verso il bordo tagliato', foldflip='sulla piega, sopra lontano dal bordo tagliato', strip='lungo la cimosa', foldany='sulla piega', any='in un verso o nell’altro'),
                 cols=['Pezzo', 'Come sta', 'Dal bordo tagliato', 'Dalla piega', 'Misura, largo × lungo'], touch='sulla piega',
                 pcols=['Pezzo', 'Nome', 'Taglio', 'Pezzo di carta, largo × lungo'], ruler='cm dal bordo tagliato', cut_end='bordo tagliato',
                 fab_cols=['', 'alta 140 cm', 'alta 150 cm'], fab_row='Stoffa', one_row='Stoffa, verso unico', play='Guarda il video'),
      'de': dict(level='Stufe', of='{n} von 5', names=['sehr leicht', 'leicht', 'mittel', 'schwerer', 'schwer'], draw='Meine Zeichnung des Schnitts', real='Das echte Stück: {who}',
-                lies=dict(fold='im Bruch, oben zur Schnittkante', flip='oben weg von der Schnittkante', up='oben zur Schnittkante', foldflip='im Bruch, oben weg von der Schnittkante', strip='entlang der Webkante'),
+                lies=dict(fold='im Bruch, oben zur Schnittkante', flip='oben weg von der Schnittkante', up='oben zur Schnittkante', foldflip='im Bruch, oben weg von der Schnittkante', strip='entlang der Webkante', foldany='im Bruch', any='beliebig herum'),
                 cols=['Teil', 'Wie es liegt', 'Von der Schnittkante', 'Vom Bruch', 'Größe, quer × längs'], touch='am Bruch',
                 pcols=['Teil', 'Name', 'Zuschnitt', 'Papierteil, quer × lang'], ruler='cm von der Schnittkante', cut_end='Schnittkante',
                 fab_cols=['', '140 cm breit', '150 cm breit'], fab_row='Stoff', one_row='Stoff, eine Richtung', play='Video abspielen')}[L]
@@ -36,7 +36,11 @@ def level_html(n, note=''):
 
 
 def embed(kind, ref, title):
-    "the maker's own video, played by its own site: youtube or pinterest"
+    "the maker's own video, played by its own site: youtube, short (a tall YouTube short) or pinterest"
+    if kind == 'short':
+        src = f'https://www.youtube-nocookie.com/embed/{ref}?rel=0'
+        return (f'<div class="real pin short"><iframe src="{src}" title="{esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" '
+                f'allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>')
     if kind == 'youtube':
         src = f'https://www.youtube-nocookie.com/embed/{ref}?rel=0'
         return (f'<div class="real yt"><iframe src="{src}" title="{esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" '
@@ -103,13 +107,90 @@ def lay_svg(lt, label, words, faced=(), cls='lay'):
     return svg(f'0 0 {math.ceil(xr + wr + 2)} {Fw + y0 + 27}', ''.join(o), label, cls)
 
 
+def bbox(Q): xs = [q[0] for q in Q]; ys = [q[1] for q in Q]; return min(xs), min(ys), max(xs), max(ys)
+
+
+def centroid(Q):
+    a = cx = cy = 0
+    for (x0, y0), (x1, y1) in zip(Q, Q[1:] + Q[:1]): c = x0 * y1 - x1 * y0; a += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c
+    return [round(cx / (3 * a), 2), round(cy / (3 * a), 2)] if abs(a) > 1e-9 else list(Q[0])
+
+
+def _ring(Q, n=120):
+    "n points evenly round the outline"
+    E = list(zip(Q, Q[1:] + Q[:1])); L = [math.dist(a, b) for a, b in E]; tot = sum(L) or 1; out = []
+    for i in range(n):
+        d = tot * i / n
+        for j, ((a, b), l) in enumerate(zip(E, L)):
+            if d <= l or j == len(E) - 1:
+                t = min(d / l, 1) if l else 0; out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)); break
+            d -= l
+    return out
+
+
+def orient(placed, shape):
+    """is the piece in the layout upside down compared with the pattern sheet? True, False, or None when the piece looks the same
+    either way up. placed: (across, along from the cut end); shape: (across, down from the top) as on the PDF sheet"""
+    def unit(Q):
+        "the outline stretched into a 1 by 1 box, so a lining piece cut shorter still matches its sheet"
+        x0, y0, x1, y1 = bbox(Q); return [((x - x0) / ((x1 - x0) or 1), (y - y0) / ((y1 - y0) or 1)) for x, y in Q]
+    A = unit(_ring(placed)); B = unit(_ring(shape))
+    def score(T): return sum(min(math.dist(a, T(b)) for b in B) for a in A) / len(A)
+    up = min(score(lambda q: q), score(lambda q: (1 - q[0], q[1])))
+    down = min(score(lambda q: (1 - q[0], 1 - q[1])), score(lambda q: (q[0], 1 - q[1])))
+    if abs(up - down) < .01: return None
+    return down < up
+
+
+def prepare(lt, shapes=None, fold_keys=()):
+    """an older layout made ready for lay_svg and where_slide: every piece gets its number as text, its box (across from the fold,
+    along from the cut end, width, length), whether it lies on the fold, which way up (from the pattern sheet's shape, by number),
+    its middle and a grain arrow. shapes: {number: outline on the PDF sheet}. fold_keys: the pieces cut on the fold."""
+    out = dict(lt, pieces=[])
+    for p_ in lt['pieces']:
+        q = dict(p_); k = q['k'] = str(p_['k']); Q = [tuple(v) for v in p_['cut']]; x0, y0, x1, y1 = bbox(Q)
+        q.setdefault('box', [round(x0, 1), round(y0, 1), round(x1 - x0, 1), round(y1 - y0, 1)])
+        if 'fold' not in q: q['fold'] = k in fold_keys and x0 < .3
+        if 'flip' not in q: q['flip'] = orient(Q, [tuple(v) for v in shapes[k]]) if shapes and k in shapes else None
+        if 'c' not in q: q['c'] = centroid(Q)
+        if 'grain' not in q: c = q['c']; q['grain'] = [[c[0], y0 + .2 * (y1 - y0)], [c[0], y1 - .2 * (y1 - y0)]]
+        out['pieces'].append(q)
+    return out
+
+
+def size(Q):
+    "a paper piece as it lies on its sheet: (across, long)"
+    x0, y0, x1, y1 = bbox(Q); return (round(x1 - x0, 1), round(y1 - y0, 1))
+
+
+WORDS = {'en': [('Right side', 'The nice side of the fabric, the one that shows outside.'), ('Wrong side', 'The other side, the inside.'),
+                ('Right sides together', 'The two nice sides face each other while you sew. The seam ends up hidden inside.'), ('Selvedge', 'The two long finished edges of the fabric. They don’t fray.'),
+                ('Fold', 'Where the fabric is folded in two. A piece marked FOLD goes exactly on it and is never cut there.'), ('Grain arrow', 'The arrow on each piece. Lay it parallel to the selvedge, or the garment will twist.'),
+                ('Seam allowance', 'The 1.5 cm between the edge and the sewing line. It is already in the pattern.'), ('Notch', 'A little mark on the edge. Snip 3 mm into it, and match it with the same notch on the next piece.'),
+                ('Interfacing', 'A thin fabric with glue on one side. Ironed on, it makes a piece firm.'), ('Zigzag', 'A zigzag stitch over a cut edge, so it doesn’t fray.'),
+                ('Press', 'Put the iron down, lift it, move it. Don’t slide it.'), ('Understitch', 'Sew the seam allowance to the facing or lining, close to the seam, so it doesn’t roll out.')],
+         'it': [('Dritto', 'Il lato bello della stoffa, quello che si vede fuori.'), ('Rovescio', 'L’altro lato, quello dentro.'),
+                ('Dritto contro dritto', 'I due lati belli si guardano mentre cuci. La cucitura poi resta nascosta dentro.'), ('Cimosa', 'I due bordi lunghi finiti della stoffa. Non si sfilacciano.'),
+                ('Piega', 'Dove la stoffa è piegata in due. Un pezzo con scritto FOLD va esattamente lì e lì non si taglia.'), ('Drittofilo', 'La freccia su ogni pezzo. Mettila parallela alla cimosa, o il capo gira storto.'),
+                ('Margine di cucitura', 'Gli 1,5 cm tra il bordo e la linea da cucire. È già nel cartamodello.'), ('Tacca', 'Un segnetto sul bordo. Fai un taglietto di 3 mm e fallo combaciare con la stessa tacca sul pezzo vicino.'),
+                ('Teletta', 'Una stoffa sottile con la colla da un lato. Stirata sopra, rende un pezzo più rigido.'), ('Zigzag', 'Un punto a zigzag sopra un bordo tagliato, perché non si sfilacci.'),
+                ('Stirare', 'Appoggia il ferro, sollevalo, spostalo. Non farlo scivolare.'), ('Impuntura interna', 'Cuci il margine alla paramontura o alla fodera, vicino alla cucitura, così non esce fuori.')],
+         'de': [('Rechte Seite', 'Die schöne Seite des Stoffs, die außen zu sehen ist.'), ('Linke Seite', 'Die andere Seite, innen.'),
+                ('Rechts auf rechts', 'Die beiden schönen Seiten liegen beim Nähen aufeinander. Die Naht ist danach innen versteckt.'), ('Webkante', 'Die beiden langen festen Kanten des Stoffs. Sie fransen nicht.'),
+                ('Bruch', 'Wo der Stoff doppelt gelegt ist. Ein Teil mit FOLD kommt genau darauf und wird dort nie geschnitten.'), ('Fadenlauf', 'Der Pfeil auf jedem Teil. Leg ihn parallel zur Webkante, sonst verdreht sich das Stück.'),
+                ('Nahtzugabe', 'Die 1,5 cm zwischen Kante und Nählinie. Sie ist im Schnitt schon drin.'), ('Knipser', 'Ein kleines Zeichen an der Kante. Schneide 3 mm ein und leg es auf denselben Knipser am nächsten Teil.'),
+                ('Einlage', 'Ein dünner Stoff mit Kleber auf einer Seite. Aufgebügelt macht er ein Teil fest.'), ('Zickzack', 'Ein Zickzackstich über eine Schnittkante, damit sie nicht franst.'),
+                ('Bügeln', 'Eisen aufsetzen, anheben, weitersetzen. Nicht schieben.'), ('Unterstoppen', 'Die Nahtzugabe nah an der Naht auf Beleg oder Futter nähen, damit nichts nach außen rollt.')]}[L]
+
+
 def where_rows(lt, strips=()):
     "the table under a layout: each piece, how it lies, how far its nearest edges are from the cut end and the fold, its size"
     rows = []
     for p_ in sorted(lt['pieces'], key=lambda q: (q['box'][1], q['box'][0])):
         x0, y0, w, h = p_['box']
-        lie = K['lies']['strip' if p_['k'] in strips else 'foldflip' if p_['fold'] and p_['flip'] else 'fold' if p_['fold'] else 'flip' if p_['flip'] else 'up']
-        rows.append((p_['k'], lie, cm(y0), K['touch'] if x0 < .3 else cm(x0), f'{fmt(w, 1)} × {cm(h)}'))
+        f, fl = p_.get('fold'), p_.get('flip')
+        lie = K['lies']['strip' if p_['k'] in strips else ('foldany' if f else 'any') if fl is None else 'foldflip' if f and fl else 'fold' if f else 'flip' if fl else 'up']
+        rows.append((p_['k'], lie, cm(y0), (K['touch'] if f else cm(0)) if x0 < .3 else cm(x0), f'{fmt(w, 1)} × {cm(h)}'))
     return rows
 
 
@@ -132,7 +213,7 @@ def words_slide(sid, t):
 
 
 CSS = '''
-.cover2 .side{padding:clamp(24px,3.6vw,56px);gap:1em}.cover2 h1{font-size:clamp(34px,2.4em,64px)}.cover2 .lead{font-size:1.18em}
+.cover2 .side{padding:clamp(24px,3.6vw,56px);gap:1em}.cover2 h1{font-size:clamp(30px,2.1em,58px);overflow-wrap:anywhere;hyphens:auto}.cover2 .lead{font-size:1.06em}.cover2 .level{font-size:.94em;margin-top:.8em}.cover2 .how{font-size:.86em}
 .cover2 .covart.two-up{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:stretch}
 .cover2 figure{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
 .cover2 figure svg.cov{max-height:calc(100dvh - 230px)}
@@ -140,6 +221,7 @@ CSS = '''
 .real{width:100%;border-radius:14px;overflow:hidden;background:#2a1518;box-shadow:0 4px 18px #2a151833}
 .real iframe{display:block;width:100%;height:100%;border:0}
 .real.yt{aspect-ratio:16/9}
+.real.short{aspect-ratio:9/16}
 .real.pin{aspect-ratio:345/620;max-height:calc(100dvh - 230px);margin-inline:auto;max-width:345px;background:#fff}
 .level{margin-top:1.1em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;font-size:1.02em}
 .level .dots{display:inline-flex;gap:6px}.level i{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff4ea;display:block}.level i.on{background:#fff4ea}
@@ -149,6 +231,6 @@ CSS = '''
 .pn{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;background:var(--red);color:#fff4ea;font-weight:700}
 .pcs .txt.small table{font-size:.86em}
 .where .wtop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.4em;align-items:center;margin-top:.4em}.where .wtop .txt{margin-top:0}.where .tab{margin-top:.6em}.where table{font-size:.82em}.where td{white-space:nowrap}.where td,.where th{padding:.2em .6em}.where .pn{min-width:1.4em;height:1.4em;font-size:.9em}.where .txt li{font-size:.92em}
-@media(min-width:821px){.lays.where svg.lay{min-width:0;max-height:calc(100dvh - 480px)}}
+@media(min-width:821px){.lays.where svg.lay{min-width:0;max-height:max(calc(100dvh - 400px),330px)}}
 .words .kv{grid-template-columns:11em minmax(0,1fr)}
 @media(max-width:820px){.where .wtop{grid-template-columns:minmax(0,1fr)}.where td{white-space:normal}.cover2 .covart.two-up{grid-template-columns:minmax(0,1fr)}.real.pin{max-height:none;width:100%}.kv,.words .kv{grid-template-columns:minmax(0,1fr);gap:.1em}}'''

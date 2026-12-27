@@ -429,7 +429,7 @@ def fill(t, **k): return dict(t, lines=[x.format(**k) for x in t['lines']])
 
 def cover(t):
     real = G.embed('pinterest', PIN_ID, t['h'])
-    return G.cover(t, skirt_svg(t['h'], 'cov', False), real, a_(PIN, t['who']), NUM['level'], t['level'])
+    return G.cover(t, skirt_svg(t['h'], 'cov', True), real, a_(PIN, t['who']), NUM['level'], t['level'])
 
 def where(sid, key, t, **k):
     w = dict(W, buy=W['buy'].format(x=mm(B[key])), half=(W['half'][0].format(w=fmt(D['layouts'][key]['width'], 0)), W['half'][1]))
