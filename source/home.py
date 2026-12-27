@@ -20,6 +20,7 @@ K={'en':('Guide · {n} pages · reads aloud','Elna guide','Colette study','Resou
 R=[f'<li class="card"><a class="pic elna" href="{up}elna/{P[LANG]}" tabindex="-1" aria-hidden="true">{mach}</a><div><p class="kind">{K[0].format(n=n)}</p><h3><a href="{up}elna/{P[LANG]}">{T["h"]}</a></h3><p>{T["p"]}</p><p class="go"><a class="btn" href="{up}elna/{P[LANG]}">{T["open"]}</a><a href="{up}elna/{PDF[LANG]}">{T["pdf"]}</a></p></div></li>']
 SYM=pics.HID
 import threed; R.append(threed.card(LANG,up,P))
+import millepunti3d; R.append(millepunti3d.card(LANG,up,P))
 ET={s['id']:(s['title'] if LANG=='en' else m.M.X[s['id']][0]) for s in C.S}
 J=[('elna',K[1],i,ET[i]) for i in('thr0','set1','wrong','lneed','often')]
 if os.path.exists(f'{H}/dress_card.py'):
@@ -57,7 +58,7 @@ page=f'''<!DOCTYPE html>
 </body>
 </html>
 '''
-threed.page(LANG,OUT,URL,P,ICON)
+threed.page(LANG,OUT,URL,P,ICON); millepunti3d.page(LANG,OUT,URL,P,ICON)
 measured.body_page(LANG,OUT,URL,P,ICON); measured.bodice_page(LANG,OUT,URL,P,ICON)
 os.makedirs(f'{OUT}/{P[LANG]}',exist_ok=True); open(f'{OUT}/{P[LANG]}index.html','w',encoding='utf-8').write(page); print('home',LANG,len(page)//1024,'KB')
 if LANG=='en':

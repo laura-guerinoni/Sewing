@@ -22,6 +22,14 @@ A 3D model of the machine to turn round and try out. Tap a lever, dial or cover,
 
 The model was drawn from Elna's 1957 book and from photos, so small details can differ from a real machine.
 
+## Millepunti 254 in 3D
+
+A 3D model of the free-arm Millepunti 254, distributed by Necchi. Tap a dial, button or cover, and the page says what it does. Six jobs go step by step: threading, winding a bobbin, putting the bobbin in, a seam locked at both ends, zigzag and a stretch stitch.
+
+- **Open it:** [English](https://laura-guerinoni.github.io/Sewing/millepunti/) · [Italiano](https://laura-guerinoni.github.io/Sewing/millepunti/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/millepunti/de/)
+
+The model was drawn from a video of a real machine. No manual was found, so the bobbin area, the dial marks and how the blue stitches move follow similar machines; the page says so where it matters.
+
 ## Colette dress: a study
 
 An unofficial study of the Colette dress by Dressmaking Amóre: a top with a cup and thin straps, and a skirt with 10 godets. The pattern is sold only inside [the maker's course](https://dressmakingwithtiana.vipmembervault.com/products/courses/view/1187033). This study does not replace it.
@@ -96,6 +104,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Text of the guide:** `source/content.py` (English), `source/it.py` and `source/de.py`.
 - **Drawings:** `source/boards.py` has the numbered pictures, one for each step. `source/pics.py` has the others, with their labels in `source/labels.py`.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
+- **Millepunti in 3D:** `millepunti/app` has the same four files as the Elna. `source/millepunti3d.py` writes the page around them and the homepage card.
 - **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `limbs.js` adds the legs and arms, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
 - **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.

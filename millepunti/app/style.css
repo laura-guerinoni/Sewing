@@ -1,0 +1,69 @@
+:root{color-scheme:light dark;--room:light-dark(#ecd5cb,#2a1418);--panel:light-dark(#fff4ea,#1d0d10);--card:light-dark(#fff,#321a1f);--ink:light-dark(#2a1518,#fbe9df);--soft:light-dark(#6d4d4e,#d3b3ac);--line:light-dark(#e2c3b8,#573138);--red:light-dark(#7c1220,#ff9c9f);--fill:light-dark(#7c1220,#a81f2f);--warn:light-dark(#ffe3a8,#5a3b0c);--blue:light-dark(#1f5fa8,#8fc0f5);--thread:light-dark(#c4161f,#ff6d70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(340px,410px);grid-template-areas:"head panel" "stage panel" "sew panel"}
+h1,h2,h3,p{margin:0}
+h1{font:400 clamp(30px,3.6vw,46px)/1.05 Damion,cursive;color:var(--red)}
+h2{font-size:21px;line-height:1.2}h3{font-size:16px;line-height:1.3}
+header{grid-area:head;padding:16px 170px 0 20px;position:relative;z-index:2;pointer-events:none;background:linear-gradient(var(--room) 55%,transparent);padding-bottom:22px}#lead{color:var(--soft)}
+#home{grid-row:1/3;width:44px;height:44px;margin-left:-8px;display:grid;place-items:center;border-radius:22px;pointer-events:auto}#home svg{width:28px}#home:hover{background:var(--card)}header:has(#home){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:start}
+#langs{grid-area:head;justify-self:end;align-self:start;margin:16px 16px 0 0;display:flex;gap:2px;position:relative;z-index:2}
+#stage{grid-area:head/stage/stage/stage;position:relative;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;cursor:grab}
+#wait{position:absolute;inset:auto 0 45%;padding:0 16px;text-align:center;font-weight:500}
+#views{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:safe center;overflow-x:auto;padding:6px 16px;scrollbar-width:none}
+#spots{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#panel{grid-area:panel;background:var(--panel);overflow-y:auto;padding:18px 20px 28px;display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain}
+#sew{grid-area:sew;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 16px 16px}
+button,select{font:500 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true],button[aria-current=true]{background:var(--fill);border-color:var(--fill);color:#fff}
+#views button{flex:none;border-radius:22px}
+#run{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:700;font-size:18px;min-height:56px;padding:8px 26px;border-radius:28px;user-select:none;-webkit-user-select:none;touch-action:none}
+#run[aria-pressed=true]{background:light-dark(#c4161f,#d8323d);border-color:transparent}
+#turn,#back{min-height:56px;border-radius:28px}
+#back[aria-pressed=true]{background:light-dark(#1f5fa8,#3b78c4);border-color:transparent;color:#fff}
+.soft{color:var(--soft);font-size:15px}
+.guides{margin:0;padding-left:22px;display:grid;gap:3px}.guides li.ok{color:var(--soft)}.guides li.now{font-weight:700}
+#seam p.warn{margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+#speed{display:flex;gap:4px}#speed button{padding:8px 10px;font-size:15px}
+.spot{position:absolute;left:0;top:0;width:44px;height:44px;min-width:0;margin:-22px 0 0 -22px;padding:0;border:0;background:none;pointer-events:auto;transition:opacity .15s}
+.spot::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff;border:4px solid #c4161f;box-shadow:0 1px 5px #0007}
+.spot:hover::before,.spot[aria-current=true]::before{inset:11px;background:#c4161f;border-color:#fff}
+.spot[aria-current=true]{background:none}
+.spot span{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);white-space:nowrap;background:#2a1518;color:#fff4ea;font-size:14px;padding:4px 9px;border-radius:8px;display:none;pointer-events:none}
+.spot:hover span,.spot:focus-visible span,.spot[aria-current=true] span,.names .spot span{display:block}
+.spot:hover,.spot[aria-current=true]{z-index:2}
+.spot[hidden]{display:none}
+#card{display:grid;gap:10px}
+.lab{font-size:14px;font-weight:700;color:var(--red)}
+#card p.big{font-size:18px;line-height:1.4}
+.warn{background:var(--warn);border-radius:12px;padding:10px 14px;display:grid;gap:8px}
+a{color:var(--red);font-weight:500;text-underline-offset:3px}
+#tool{display:grid;gap:10px}#tool:empty{display:none}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fill)}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+#seam{display:grid;gap:8px}#pics{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}#seam svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--card)}
+#seam text{font:500 15px Figtree,system-ui,sans-serif;fill:var(--ink)}
+#jobs,#parts{display:grid;gap:8px;border-top:1.5px solid var(--line);padding-top:16px}
+#jobs .seg button{text-align:left}
+#parts .seg button{font-size:15px;padding:8px 12px}
+#job{background:var(--fill);color:#fff;border-radius:16px;padding:16px;display:grid;gap:10px}#job[hidden]{display:none}
+#job p.big{font-size:19px;line-height:1.35;font-weight:700}#job .bar{height:8px;border-radius:4px;background:#ffffff40;overflow:hidden}#job .bar i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .3s}
+#job button{background:#fff;color:#5d0d18;border-color:#fff}#job button.ghost{background:none;color:#fff;border-color:#ffffff80}
+#job summary{cursor:pointer;min-height:36px;font-weight:500}#job ol{margin:0;padding-left:22px;font-size:15px;display:grid;gap:3px}#job li.ok{opacity:.75;text-decoration:line-through}#job li.now{font-weight:700}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}label.tick input{width:22px;height:22px;margin:0;accent-color:var(--fill)}
+#foot{display:grid;gap:6px;border-top:1.5px solid var(--line);padding-top:12px}#foot small{font-size:14px;color:var(--soft)}
+.no3d #spots,.no3d #views{display:none}
+@media(max-width:820px){
+  body{grid-template:auto minmax(0,45fr) auto minmax(0,55fr)/minmax(0,1fr);grid-template-areas:"head" "stage" "sew" "panel"}
+  header{padding:10px 170px 8px 16px;background:var(--room)}#stage{grid-area:stage}#lead{display:none}#langs{margin:6px 10px 0 0}h1{font-size:clamp(22px,6.4vw,28px);padding-top:8px;white-space:nowrap}header:has(#home) h1{font-size:clamp(17px,5.3vw,28px);padding-top:4px}header:has(#home){padding:6px 158px 6px 14px;align-items:center}#home{grid-row:1}
+  #sew{padding:6px 10px 10px;flex-wrap:nowrap}#run{padding:8px 12px;font-size:16px;flex:1 1 auto;min-height:50px}#turn,#back{min-height:50px;padding:8px 12px;flex:0 1 auto;font-size:15px}#speed{display:none}
+  #panel{border-radius:18px 18px 0 0;padding:16px 16px 28px}
+  .spot span{font-size:13px}
+}
+@media(max-width:820px) and (max-height:560px){body{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(300px,44%);grid-template-areas:"stage panel" "sew panel"}header{display:none}#langs{grid-area:stage}#stage{grid-area:stage}#run{padding:8px}#panel{border-radius:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
