@@ -1,4 +1,4 @@
-// Locks the private part of the site with a password: my 3D body, its two presentations and the files they are built from.
+// Locks the private part of the site with a password: my 3D body, its four presentations and the files they are built from.
 // The pages are encrypted (AES-GCM, with a key made from the password by PBKDF2) and open in the browser only with the password.
 // The password is never saved. This computer keeps the key made from it in ~/.config/sewing/lock.key, so the site can be built again.
 //
@@ -23,7 +23,7 @@ const KEYDIR = process.env.SEWING_LOCK_HOME || join(homedir(), '.config', 'sewin
 const LOCK = join(SRC, 'lock.json'), BUNDLE = join(SRC, 'private.lock'), PRIV = join(SRC, '.private');
 const ITER = 600000, CHECK = 'sewing-lock-ok';
 // pages that must never be served open, and private files that must never sit in the site unlocked
-export const PAGES = ['body', 'body/it', 'body/de', 'body/look', 'body/look/it', 'body/look/de', 'body/books', 'body/books/it', 'body/books/de'].map(p => `${p}/index.html`);
+export const PAGES = ['body', ...['look', 'books', 'fit', 'sew'].map(d => `body/${d}`)].flatMap(p => [p, `${p}/it`, `${p}/de`]).map(p => `${p}/index.html`);
 const OPEN_FILES = ['mine.js', 'source/talks_text.py'];
 
 const b64 = u => Buffer.from(u).toString('base64'), unb64 = s => new Uint8Array(Buffer.from(s.trim(), 'base64'));

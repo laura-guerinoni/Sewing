@@ -1,4 +1,4 @@
-"""The private part of the site: my measurements (mine.js) and the text of the two presentations (talks_text.py).
+"""The private part of the site: my measurements (mine.js) and the text of the four presentations (talks_text.py).
 They are kept locked in private.lock, and the pages built from them are locked with the same password: see lock.mjs.
 The builders use them through these three functions."""
 import os, subprocess, sys

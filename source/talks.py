@@ -1,5 +1,6 @@
-"""The two presentations linked from the 3D body: what suits an hourglass figure, and what four style books say about mine.
-Builds body/look/ and body/books/ in one language: GUIDE_LANG=en|it|de python3 talks.py <site folder>
+"""The presentations linked from the 3D body: what suits an hourglass figure, what nine style and fitting books say about mine,
+how to fit patterns to my body, and garments to sew next.
+Builds body/look/, body/books/, body/fit/ and body/sew/ in one language: GUIDE_LANG=en|it|de python3 talks.py <site folder>
 The words are in talks_text.py, which is private: it is kept locked in private.lock and the pages are locked with a password (see private.py).
 The photos are in body/look/img/, each with its author and licence in talks_photos.json."""
 import os,sys,re,html,json
@@ -12,11 +13,11 @@ rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
 esc=lambda t:html.escape(t,quote=True)
 P={'en':'','it':'it/','de':'de/'}; N={'en':'English','it':'Italiano','de':'Deutsch'}; up='' if L=='en' else '../'
 URL='https://laura-guerinoni.github.io/Sewing/body/'
-UI={'en':dict(back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',
+UI={'en':dict(lvl='Level',of='of',go_to='Pattern and size chart',vid='Video',back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',
   none='This device has no English voice. You can add one in its settings, under text to speech.',fail='This browser can’t read the page aloud. Try Chrome, Safari or Edge.'),
- 'it':dict(back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',
+ 'it':dict(lvl='Livello',of='su',go_to='Cartamodello e tabella taglie',vid='Video',back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',
   none='Questo dispositivo non ha una voce italiana. Puoi aggiungerla nelle impostazioni, nella sezione sulla sintesi vocale.',fail='Questo browser non può leggere la pagina ad alta voce. Prova Chrome, Safari o Edge.'),
- 'de':dict(back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',
+ 'de':dict(lvl='Stufe',of='von',go_to='Schnitt und Größentabelle',vid='Video',back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',
   none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.',fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[L]
 HOME=('../' if L=='en' else f'../../{P[L]}',UI['home'])
 SAY={'en':[(' cm',' centimetres'),('p. ','page ')],'it':[(' cm',' centimetri'),('p. ','pagina ')],'de':[(' cm',' Zentimeter'),('S. ','Seite ')]}[L]
@@ -40,9 +41,10 @@ def slide(s,img):
     h=f'<h2{ds(t["h"])}>{t["h"]}</h2>'
     if k=='cover':
         # the cover shows three photos, or the names each book gives
-        pics=''.join(fig(p,img) for p in s['pics']) if s.get('pics') else ''.join(f'<div class="nm"{ds(f"{b}: {n}.")}><span>{b}</span><b>{n}</b></div>' for b,n in s['names'])
+        pics=''.join(fig(p,img) for p in s['pics']) if s.get('pics') else ''.join(f'<div class="nm"{ds(f"{tr(b)}: {tr(n)}.")}><span>{tr(b)}</span><b>{tr(n)}</b></div>' for b,n in s['names'])
+        many=' many' if len(s.get('names',[]))>6 else ''
         return (f'<section id="{sid}" class="cover"><div class="side"><div><h1{ds(t["h"])}>{t["h"]}</h1><p class="lead"{ds(t["lead"])}>{t["lead"]}</p></div>'
-                f'<p class="how"{ds(t["how"])}>{t["how"]}</p></div><div class="{"covpics" if s.get("pics") else "covnames"}">{pics}</div></section>\n')
+                f'<p class="how"{ds(t["how"])}>{t["how"]}</p></div><div class="{"covpics" if s.get("pics") else "covnames"+many}">{pics}</div></section>\n')
     if k=='pics':
         pics=''.join(fig(p,img) for p in s['pics'])
         return f'<section id="{sid}">{h}<div class="step"><div class="ph n{len(s["pics"])}">{pics}</div><div class="txt">{ul}</div></div>{tip}{foot}</section>\n'
@@ -56,10 +58,32 @@ def slide(s,img):
         B=s['bars']; mx=max(v for _,v in B)
         bars=''.join(f'<div class="bar"{ds(f"{tr(n)}: {fmt(v)} cm")}><span class="n">{tr(n)}</span><span class="b" style="--w:{v/mx*100:.1f}%"><span>{fmt(v)} cm</span></span></div>' for n,v in B)
         return f'<section id="{sid}" class="wide">{h}<div class="step bars"><div class="sil">{bars}</div><div class="txt">{ul}</div></div>{tip}{foot}</section>\n'
+    if k=='video':
+        # a garment: the maker's own video, played by its own site, beside why it suits and what to know
+        facts=''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in t.get('facts',[]))
+        n=s.get('level',0); lv=(f'<p class="level"{ds(f"{UI['lvl']} {n} {UI['of']} 5")}><span class="dots" aria-hidden="true">'+''.join(f'<i class="{"on" if i<n else ""}"></i>' for i in range(5))+f'</span><b>{UI["lvl"]} {n} {UI["of"]} 5</b></p>') if n else ''
+        go=''.join(f'<a class="btn" href="{u}" rel="noopener" target="_blank">{tr(lab) if lab else UI["go_to"]}</a>' for u,lab in s.get('links',[]))
+        sub=f'<p class="who"{ds(t["who"])}>{t["who"]}</p>' if t.get('who') else ''
+        return (f'<section id="{sid}" class="vid">{h}{sub}<div class="step"><div class="media">{embed(s["video"],t["h"])}</div><div class="txt">{lv}{ul}'
+                f'<dl class="facts">{facts}</dl><p class="go">{go}</p></div></div>{tip}{foot}</section>\n')
+    if k=='fig':
+        # a fitting change: my drawing of the paper piece beside the steps
+        import fitpics
+        svg=fitpics.draw(s['fig'],L)
+        lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
+        ol='<ol>'+''.join(f'<li{ds(x)}>{x}</li>' for x in t.get('steps',[]))+'</ol>' if t.get('steps') else ''
+        return f'<section id="{sid}" class="figs">{h}<div class="step"><div class="fig">{svg}</div><div class="txt">{lead}{ul}{ol}</div></div>{tip}{foot}</section>\n'
     if k=='credits':
         rows=''.join(f'<li>{tr(X.PH[p]["what"])}: <a href="{X.PH[p]["src"]}">{esc(X.PH[p]["title"])}</a>, {esc(X.PH[p]["by"])}, <a href="{X.PH[p]["lic_url"]}">{X.PH[p]["lic"]}</a>{tr(X.CHANGED)}</li>' for p in s['pics'])
         return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}<ul class="cred">{rows}</ul></div>{tip}{foot}</section>\n'
     return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}</div>{tip}{foot}</section>\n'
+def embed(v,title):
+    "the maker's own video, played by its own site: a YouTube video or Short, or a Pinterest pin"
+    k,ref=v
+    if k in('yt','short'):
+        return (f'<div class="real {k}"><iframe src="https://www.youtube-nocookie.com/embed/{ref}?rel=0" title="{esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" '
+                f'allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>')
+    return f'<div class="real pin"><iframe src="https://assets.pinterest.com/ext/embed.html?id={ref}" title="{esc(title)}" loading="lazy" scrolling="no"></iframe></div>'
 fmt=lambda v:(f'{v:g}' if L=='en' else f'{v:g}'.replace('.',','))
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
@@ -77,6 +101,7 @@ section>.txt{margin-top:.7em}
 .covnames{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.6vh,18px);padding:clamp(18px,4vw,64px)}
 .nm{background:#fffdfb;border-radius:14px;padding:.55em .9em;display:flex;flex-direction:column;gap:.1em;box-shadow:0 2px 0 #0000000d}
 .nm span{color:var(--soft);font-size:.8em;font-weight:600}.nm b{color:var(--red);font-size:1.45em;line-height:1.1}
+.covnames.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:clamp(8px,1.2vh,14px)}.covnames.many .nm b{font-size:1.15em}
 .cred li{color:var(--soft)}.cred a{color:var(--soft)}
 .sil{display:flex;flex-direction:column;gap:.9em;justify-content:center;padding:.6em 0}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:.8em}.bar .n{font-weight:700;text-align:right}
@@ -84,11 +109,20 @@ section>.txt{margin-top:.7em}
 .bar:nth-child(2) .b{background:#b3202a}
 .bars{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .cred{font-size:.78em;padding-left:1.1em}.cred li{margin-bottom:.3em}
+.real{width:100%;border-radius:14px;overflow:hidden;background:#2a1518;box-shadow:0 4px 18px #2a151833}.real iframe{display:block;width:100%;height:100%;border:0}
+.real.yt{aspect-ratio:16/9}.real.short{aspect-ratio:9/16;max-height:calc(100dvh - 230px);width:auto;margin-inline:auto}.real.pin{aspect-ratio:345/620;max-height:calc(100dvh - 230px);margin-inline:auto;max-width:345px;background:#fff}
+.vid .step{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.who{color:var(--soft);margin-top:.1em}
+.level{display:flex;align-items:center;gap:.6em}.level .dots{display:flex;gap:.25em}.level i{width:.8em;height:.8em;border-radius:50%;border:2px solid var(--red)}.level i.on{background:var(--red)}
+.facts{display:grid;gap:.25em;margin:.2em 0 0;font-size:.86em}.facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:.6em}.facts dt{font-weight:700;color:var(--red)}.facts dd{margin:0}
+.go{display:flex;flex-wrap:wrap;gap:.5em}.btn{display:inline-block;background:var(--red);color:#fff4ea;border-radius:2em;padding:.35em .9em;font-weight:600;text-decoration:none;font-size:.9em}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 340px);background:#fffdfb;border-radius:14px}
+.figs .txt ol{padding-left:1.35em}
+@media(max-width:820px){.vid .step{grid-template-columns:minmax(0,1fr)}.real.short,.real.pin{max-height:none;width:100%}.facts div{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:820px){.covpics{padding:16px;gap:10px}.ph{gap:10px}.bars{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6.5em minmax(0,1fr)}}'''
 def build(deck):
     D=X.DECKS[deck]; S=D['slides']; img=('' if L=='en' else '../')+('img/' if deck=='look' else '../look/img/')
-    # links between the two presentations and back to the 3D body, from where this page sits
-    up2='' if L=='en' else '../'; LINK={'{look}':f'{up2}../look/{P[L]}','{books}':f'{up2}../books/{P[L]}','{home}':f'{up2}../{P[L]}'}
+    # links between the presentations and back to the 3D body, from where this page sits
+    up2='' if L=='en' else '../'; LINK={'{look}':f'{up2}../look/{P[L]}','{books}':f'{up2}../books/{P[L]}','{fit}':f'{up2}../fit/{P[L]}','{sew}':f'{up2}../sew/{P[L]}','{home}':f'{up2}../{P[L]}'}
     def links(h):
         for a,b in LINK.items(): h=h.replace(a,b)
         return h

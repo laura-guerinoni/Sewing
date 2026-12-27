@@ -43,7 +43,7 @@ export function clean(o) { const v = {}; for (const k of KEYS) { const x = typeo
   if (Object.keys(q).length) v.shape = q;
   // other analyses someone keeps with their numbers, as plain text
   // either one set of notes, or one for each language: { en: {...}, it: {...}, de: {...} }
-  const pick = n => { const r = {}; if (n && typeof n === 'object') for (const [k, x] of Object.entries(n).slice(0, 6)) if (typeof x === 'string' && x.trim()) r[String(k).slice(0, 60)] = x.trim().slice(0, 200); return Object.keys(r).length ? r : null; };
+  const pick = n => { const r = {}; if (n && typeof n === 'object') for (const [k, x] of Object.entries(n).slice(0, 12)) if (typeof x === 'string' && x.trim()) r[String(k).slice(0, 60)] = x.trim().slice(0, 200); return Object.keys(r).length ? r : null; };
   const n = o.types; if (n && typeof n === 'object') { const byL = Object.keys(n).length && Object.keys(n).every(k => LANGS.includes(k)), r = byL ? Object.fromEntries(Object.entries(n).map(([k, x]) => [k, pick(x)]).filter(([, x]) => x)) : pick(n); if (r && Object.keys(r).length) v.types = r; }
   // pages of the site that go with the notes, such as a presentation: a folder next to this one, with its title in each language
   const g = Array.isArray(o.talks) ? o.talks.filter(x => x && /^[a-z0-9-]+\/$/.test(x.path) && LANGS.some(l => typeof x[l] === 'string')).slice(0, 4).map(x => Object.fromEntries([['path', x.path], ...LANGS.filter(l => typeof x[l] === 'string').map(l => [l, x[l].slice(0, 80)])])) : []; if (g.length) v.talks = g;

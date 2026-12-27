@@ -91,13 +91,13 @@ A dressmaker's form that takes your shape. Each number stays fixed until you pre
 
 - **Open it:** [English](https://laura-guerinoni.github.io/Sewing/body/) · [Italiano](https://laura-guerinoni.github.io/Sewing/body/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/body/de/)
 
-This page and the two presentations it links to are private: they ask for a password. They are encrypted, so neither the site nor the files here can be read without it. Remember on this device keeps them open on that device until you clear the browser's data for the site.
+This page and the four presentations it links to are private: they ask for a password. They are encrypted, so neither the site nor the files here can be read without it. Remember on this device keeps them open on that device until you clear the browser's data for the site.
 
 The page opens with my own measurements, kept locked in `source/private.lock`. The bodice pattern is open to everyone in a standard EU 38, and opens with my numbers on a device where the 3D body was unlocked. What you type stays in your own browser: nothing is sent anywhere. Legs and arms appear once you add one of their numbers. The tape lengths are exact, but the posture is simplified. Save as a file keeps your numbers; Open a file adds the numbers in a file to the ones already there.
 
 Under the measurements, Your silhouette names your body shape from bust, waist and hips, with the FFIT method from clothing research. A file can also carry a `shape` part, proportions measured from a video (how deep the body is against how wide at waist, high hip and hips, the depth at the crotch, the length and widths of the foot, the outline of the back seen from the side, from the shoulder blades to the thigh, and how steeply the shoulders fall from the neck), and a `types` part with notes from other analyses. Both stay in the file and in your browser, like the numbers.
 
-A `talks` part adds links to two presentations under Your silhouette: Hourglass: what suits you (`body/look/`), the clothes that suit my shape, with freely licensed photos, and What the four books say (`body/books/`), the names four style books and FFIT give my shape. Both summarise the books in our own words, with page numbers; the books' own photos are not copied.
+A `talks` part adds links to four presentations under Your silhouette: Hourglass: what suits you (`body/look/`), the clothes that suit my shape, with freely licensed photos; What the books say (`body/books/`), the names eight style and fitting books and FFIT give my shape; Fitting patterns to my body (`body/fit/`), which size to buy and the changes from Fit for Real People, with our own drawings; and Garments to sew next (`body/sew/`), ten patterns with the maker's video, the size to buy and what to change. They summarise the books in our own words, with page numbers; the books' and the makers' photos are not copied, and the videos play from YouTube.
 
 ## Bodice pattern
 
@@ -116,7 +116,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Millepunti in 3D:** `millepunti/app` has the same four files as the Elna. `source/millepunti3d.py` writes the page around them and the homepage card.
 - **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `limbs.js` adds the legs and arms, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
-- **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.
+- **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, `source/fitpics.py` draws the fitting changes, and `source/talks.py` builds all four with the slide controls of the guides.
 - **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
 - **Cutting guide:** `source/cutting.py` has the text in all three languages, the pictures and the homepage card. `source/dress/cut_layouts.json` has the layouts.
 - **Petal and Bloom:** `source/petal.py` has the text in all three languages, the pictures and the homepage card. `source/petal/petal_site.json` has the shapes.
@@ -125,7 +125,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Pleated yoke skirt:** `source/yoke.py` has the text in all three languages, the pictures and the homepage card. `source/yoke-skirt/yoke_site.json` has the shapes.
 - **The guide pages:** `source/guidekit.py` makes what every pattern guide has: the cover with the level and the real garment (the maker's own video, played by YouTube or Pinterest), the fabric page, the size of each piece, the layouts with a ruler and a table of where each piece goes, and the words a beginner meets.
 
-- **Private files:** my measurements (`mine.js`) and the text of the two presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
+- **Private files:** my measurements (`mine.js`) and the text of the four presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
   - `node lock.mjs password` chooses or changes the password. It is asked twice and never shown or saved; this computer keeps a key made from it in `~/.config/sewing/lock.key`.
   - `node lock.mjs key` lets another computer build the private pages: type the password once.
   - `node lock.mjs open` unlocks the private files into `source/.private/` to edit them, and `node lock.mjs seal` locks them again. Git never takes `source/.private/`.
