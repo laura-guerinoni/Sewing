@@ -1,8 +1,11 @@
 """The two presentations linked from the 3D body: what suits an hourglass figure, and what four style books say about mine.
 Builds body/look/ and body/books/ in one language: GUIDE_LANG=en|it|de python3 talks.py <site folder>
-The words are in talks_text.py. The photos are in body/look/img/, each with its author and licence in talks_text.PH."""
+The words are in talks_text.py, which is private: it is kept locked in private.lock and the pages are locked with a password (see private.py).
+The photos are in body/look/img/, each with its author and licence in talks_photos.json."""
 import os,sys,re,html,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import private
+sys.path.insert(0,os.path.dirname(private.path('talks_text.py')))
 import talks_text as X
 H=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); L=os.environ.get('GUIDE_LANG','en')
 rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
@@ -123,5 +126,5 @@ def build(deck):
 </body>
 </html>
 '''
-    d=os.path.join(OUT,'body',deck,P[L]); os.makedirs(d,exist_ok=True); open(os.path.join(d,'index.html'),'w',encoding='utf-8').write(page); print(deck,L,len(page)//1024,'KB')
+    d=os.path.join(OUT,'body',deck,P[L]); os.makedirs(d,exist_ok=True); f=os.path.join(d,'index.html'); open(f,'w',encoding='utf-8').write(page); private.lock([f]); print(deck,L,len(page)//1024,'KB, locked')
 for deck in X.DECKS: build(deck)

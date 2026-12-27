@@ -1,6 +1,8 @@
 """The two pages that work from measurements: the 3D body and the bodice pattern, with their homepage cards.
-The programs themselves are in ../body/app and ../bodice/app."""
-import os
+The programs themselves are in ../body/app and ../bodice/app.
+The 3D body is private: it opens with my own numbers and is locked with a password (see private.py and lock.mjs).
+The bodice pattern is open to everyone in a standard EU 38, and opens with my numbers on a device where the 3D body was unlocked."""
+import os, re, json, private
 HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.2v-5.4h3.6v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Damion&family=Figtree:wght@400;500;700&display=swap">'
 THREE='<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>'
@@ -16,7 +18,7 @@ D={'en':dict(t='Bodice pattern',go='Open the pattern',p='A fitted top drafted fr
 def cards(L,up,P):
     o=[]
     for k,t,img in (('body',B[L],'<img src="{up}body/form.webp" width="620" height="1165" alt="{alt}">'),('bodice',D[L],'<img src="{up}bodice/pieces.svg" width="565" height="505" alt="{alt}">')):
-        kind={'body':{'en':'3D model · from your measurements','it':'Modello 3D · dalle tue misure','de':'3D-Modell · aus deinen Maßen'},'bodice':{'en':'Pattern · from your measurements','it':'Cartamodello · dalle tue misure','de':'Schnitt · aus deinen Maßen'}}[k][L]
+        kind={'body':{'en':'3D model · private, with a password','it':'Modello 3D · privato, con password','de':'3D-Modell · privat, mit Passwort'},'bodice':{'en':'Pattern · from your measurements','it':'Cartamodello · dalle tue misure','de':'Schnitt · aus deinen Maßen'}}[k][L]
         u=f'{up}{k}/{P[L]}'; o.append(f'<li class="card"><a class="pic {k}" href="{u}" tabindex="-1" aria-hidden="true">{img.format(up=up,alt=t["alt"])}</a><div><p class="kind">{kind}</p><h3><a href="{u}">{t["t"]}</a></h3><p>{t["p"]}</p><p class="go"><a class="btn" href="{u}">{t["go"]}</a></p></div></li>')
     return o
 def head(L,t,d,here,P,ICON,css,img='preview.png'):
@@ -44,8 +46,24 @@ BODY='''<section id="stage"><canvas id="view" tabindex="-1"></canvas><p id="labe
   <p id="note" class="soft"></p>
 </main>'''
 PAT='<section class="set"><p id="p-pat"></p><a id="pat" class="btn" href="{u}"></a></section>\n  '
-# my own numbers, if mine.js is there: both pages open with them
-mine=lambda OUT,base: f'<script src="{base}../mine.js"></script>\n' if os.path.exists(os.path.join(OUT,'mine.js')) else ''
+# my own numbers, kept locked: the 3D body carries them inside its locked page, the bodice pattern reads ../body/mine.lock
+def mine_js():
+    t=open(private.path('mine.js'),encoding='utf-8').read()
+    json.loads(re.search(r'window\.MINE\s*=\s*(\{.*\})\s*;?\s*$',t,re.S).group(1))  # must stay plain data
+    return t
+def mine_lock(OUT):
+    "my numbers as data, locked, for the bodice pattern"
+    t=mine_js(); j=re.search(r'window\.MINE\s*=\s*(\{.*\})\s*;?\s*$',t,re.S).group(1)
+    tmp=os.path.join(private.PRIV,'mine.json'); open(tmp,'w',encoding='utf-8').write(json.dumps(json.loads(j),ensure_ascii=False,separators=(',',':')))
+    try: private.lock_data(tmp,os.path.join(OUT,'body','mine.lock'))
+    finally: os.remove(tmp)
+# on the bodice page: if this device kept the key, unlock my numbers, then start the program
+OPEN_MINE='''<script type="module">
+try{{const K='sewing-lock-key',k=localStorage.getItem(K)||sessionStorage.getItem(K),u=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
+ if(k){{const r=await fetch('{base}../body/mine.lock');if(r.ok){{const b=u(await r.text()),key=await crypto.subtle.importKey('raw',u(k),'AES-GCM',false,['decrypt']);
+ window.MINE=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({{name:'AES-GCM',iv:b.slice(0,12)}},key,b.slice(12))))}}}}}}catch{{}}
+await import('{base}app/main.js');
+</script>'''
 def body_page(L,OUT,URL,P,ICON):
     b=B[L]; base='./' if L=='en' else '../'
     h=f'''<!DOCTYPE html>
@@ -57,11 +75,13 @@ def body_page(L,OUT,URL,P,ICON):
 {top(L,base,P,b,b["t"],b["lead"])}
 {BODY.format(wait=b["wait"],pat=PAT.format(u=f"{base}../bodice/{P[L]}"))}
 {THREE}
-{mine(OUT,base)}<script type="module" src="{base}app/main.js"></script>
+<script>
+{mine_js()}</script>
+<script type="module" src="{base}app/main.js"></script>
 </body>
 </html>
 '''
-    os.makedirs(f'{OUT}/body/{P[L]}',exist_ok=True); open(f'{OUT}/body/{P[L]}index.html','w',encoding='utf-8').write(h); print('body',L)
+    f=f'{OUT}/body/{P[L]}index.html'; os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf-8').write(h); private.lock([f]); print('body',L,'locked')
 TUT='https://inthefolds.com/blog/2016/2/22/how-to-draft-a-bodice-block'
 BODICE='''<section id="work"><div>
 <div><h2 id="h-pieces"></h2><div id="pieces"></div></div>
@@ -91,10 +111,11 @@ def bodice_page(L,OUT,URL,P,ICON):
 <main>
 {BODICE.format(body=f"{base}../body/{P[L]}",tut=TUT)}
 </main>
-{mine(OUT,base)}<script type="module" src="{base}app/main.js"></script>
+{OPEN_MINE.format(base=base)}
 </body>
 </html>
 '''
+    if L=='en': mine_lock(OUT)
     os.makedirs(f'{OUT}/bodice/{P[L]}',exist_ok=True); open(f'{OUT}/bodice/{P[L]}index.html','w',encoding='utf-8').write(h); print('bodice',L)
 if __name__=='__main__':
     P={'en':'','it':'it/','de':'de/'}; I="data:,"

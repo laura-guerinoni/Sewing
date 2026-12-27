@@ -37,7 +37,9 @@ A dressmaker's form that takes your shape. Each number stays fixed until you pre
 
 - **Open it:** [English](https://laura-guerinoni.github.io/Sewing/body/) · [Italiano](https://laura-guerinoni.github.io/Sewing/body/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/body/de/)
 
-The page opens with my own measurements, kept in `mine.js` at the top of the site; the bodice pattern uses them too. Without that file it opens in a standard EU 38. What you type stays in your own browser: nothing is sent anywhere. Legs and arms appear once you add one of their numbers. The tape lengths are exact, but the posture is simplified. Save as a file keeps your numbers; Open a file adds the numbers in a file to the ones already there.
+This page and the two presentations it links to are private: they ask for a password. They are encrypted, so neither the site nor the files here can be read without it. Remember on this device keeps them open on that device until you clear the browser's data for the site.
+
+The page opens with my own measurements, kept locked in `source/private.lock`. The bodice pattern is open to everyone in a standard EU 38, and opens with my numbers on a device where the 3D body was unlocked. What you type stays in your own browser: nothing is sent anywhere. Legs and arms appear once you add one of their numbers. The tape lengths are exact, but the posture is simplified. Save as a file keeps your numbers; Open a file adds the numbers in a file to the ones already there.
 
 Under the measurements, Your silhouette names your body shape from bust, waist and hips, with the FFIT method from clothing research. A file can also carry a `shape` part, proportions measured from a video (how deep the body is against how wide at waist, high hip and hips, the depth at the crotch, the length and widths of the foot, the outline of the back seen from the side, from the shoulder blades to the thigh, and how steeply the shoulders fall from the neck), and a `types` part with notes from other analyses. Both stay in the file and in your browser, like the numbers.
 
@@ -59,8 +61,16 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
 - **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `limbs.js` adds the legs and arms, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
-- **Presentations from the 3D body:** `source/talks_text.py` has the text in all three languages, `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.
+- **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, and `source/talks.py` builds both with the slide controls of the guides.
 - **Dress study:** `source/dress/dress_text.py` has the text in all three languages, with `[1]`, `[2]` and `[3]` for the Sure, Fairly sure and Best guess tags. `source/dress/dress_pics.py` has the pictures. `source/dress_card.py` is its homepage card.
+
+- **Private files:** my measurements (`mine.js`) and the text of the two presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
+  - `node lock.mjs password` chooses or changes the password. It is asked twice and never shown or saved; this computer keeps a key made from it in `~/.config/sewing/lock.key`.
+  - `node lock.mjs key` lets another computer build the private pages: type the password once.
+  - `node lock.mjs open` unlocks the private files into `source/.private/` to edit them, and `node lock.mjs seal` locks them again. Git never takes `source/.private/`.
+  - `node lock.mjs check` says whether anything private is open. Run it before every push.
+
+The builders lock the private pages themselves. Without the key on this computer they stop and leave no open copy.
 
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
