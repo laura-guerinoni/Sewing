@@ -309,7 +309,7 @@ def dial2(L=2.5,W=0,tens=True):
 def plate_top():
     p=V(0,0,9)(re(-60,-60,120,120,'url(#gc)'),re(-22,-45,44,90,'url(#gt)',3,'stroke="#6b7076" stroke-width=".7"'))
     p(pa('M-7-26H-2.4V9H-7ZM2.4-26H7V9H2.4ZM-7-26H7V-20H-7Z','url(#gv)','stroke="#5c6166" stroke-width=".6"'),ci(0,0,1.5,INK,'stroke="#fff" stroke-width=".5"')); return p
-tpe=plate_top(); tpe(re(12,-45,6,90,'#c4161f',.5),li('M0 22H12',INK,.7)+li('M0 20V24M12 20V24',INK,.7)); tpe.lab(-4,32,'1.2 cm~1,2 cm~1,2 cm',6,22); tpe.lab(17,-34,'tape~nastro~Klebeband',15,-14)
+tpe=plate_top(); tpe(re(12,-45,6,90,'#c4161f',.5),li('M0 22H12',INK,.7)+li('M0 20V24M12 20V24',INK,.7)); tpe.lab(-4,30,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',6,22); tpe.lab(17,-34,'tape~nastro~Klebeband',15,-14)
 B['mach']=[EB.B['needle'][2],dial2(),tpe,EB.SEAMBOTH]
 # ---- joining the foam
 JL=[(x,1.6*math.sin(x/9)) for x in range(-16,17,2)]
@@ -324,7 +324,7 @@ B['fjoin']=[p,q,r]
 C1,C2=full(1),full(2); EG=sorted((x,y) for x,y in C2 if y>8.9)
 def cup(p,dx=0,dy=0,top=WR,bot=NI): shp(p,mv(C2,dx,dy),bot,.45); shp(p,mv(C1,dx,dy+8.6),top,.45); return p
 p=V(20,9,46); cup(p); [pin(p,x,10+.8*math.sin(x/6.4),90,.9) for x in(5,12,20,28,35)]; foot(p,'nice sides together~dritto contro dritto~schöne Seiten aufeinander'); big(p,20,3,'2',7,'#fff'); big(p,6.5,16,'1',7,'#7c1220')
-q=V(20,9,46); cup(q); sew(q,[(x,y-1.1) for x,y in EG][1:-1],w=.8); snips(q,EG,.8,2.4); big(q,20,3,'2',7,'#fff'); big(q,6.5,16,'1',7,'#7c1220'); foot(q,'1.2 cm, then small snips~1,2 cm, poi taglietti~1,2 cm, dann kleine Knipse')
+q=V(20,9,46); cup(q); sew(q,[(x,y-1.1) for x,y in EG][1:-1],w=.8); snips(q,EG,.8,2.4); big(q,20,3,'2',7,'#fff'); big(q,6.5,16,'1',7,'#7c1220'); foot(q,'1.2 cm, then small snips|my pattern: 1.5 cm~1,2 cm, poi taglietti|mio modello: 1,5~1,2 cm, dann kleine Knipse|mein Schnitt: 1,5 cm')
 r=V(0,2,40); r(el(0,40,150,95,'#e9d9b8','stroke="#9c7a45" stroke-width="3"')); shp(r,[(-13,3),(-9,9),(0,11.6),(9,9),(13,3),(7,0),(0,-1),(-7,0)],NI,.45); ln(r,[(-12.6,3.6),(-6,3.2),(0,2.6),(6,3.2),(12.6,3.6)],EDGE,.5); big(r,-3,5.2,'1',4.6,'#fff'); big(r,-5,-.1,'2',3.6,'#fff')
 iron(r,5,1,-30,.9); foot(r,'over something round~sopra una forma tonda~über etwas Rundem')
 B['fcup']=[p,q,r]
@@ -342,7 +342,7 @@ r=V(20,9,46)(FO); cupfoam(r,st=True); foot(r,'8 mm from the edge~a 8 mm dal bord
 B['layer']=[p,q,r]
 # ---- front bodice
 F3=full(3); F4=align(PC[4]['pts'],(18.2,0),(16.4,12.5),(19.2,0),(23,12.2),flip=True)
-p=V(19,9,46); shp(p,F3,NI,.45); shp(p,F4,WR,.45); [pin(p,x,y,-72,.9) for x,y in((20.2,3),(21.4,7),(22.4,10.5))]; big(p,11.5,4,'3',8,'#fff'); big(p,32,11,'4',8,'#7c1220'); foot(p,'the 13 cm edges~i lati di 13 cm~die 13-cm-Kanten',21.4,7)
+p=V(19,9,46); shp(p,F3,NI,.45); shp(p,F4,WR,.45); [pin(p,x,y,-72,.9) for x,y in((20.2,3),(21.4,7),(22.4,10.5))]; big(p,11.5,4,'3',8,'#fff'); big(p,32,11,'4',8,'#7c1220'); foot(p,'the 13 cm edges|my pattern: 8.9 cm~i lati di 13 cm|mio modello: 8,9~die 13-cm-Kanten|mein Schnitt: 8,9 cm',21.4,7)
 def hole(p): [shp(p,M(FRONT[k]),'var(--pic)',.3,PALE,'stroke-dasharray="6 6"') for k in('1','2')]; return p
 q=TV(); dmap(q,'f',hl={'3','4'},top=True,strap=False); hole(q); sew(q,M([(232,194),(240,154)]),w=.8); sew(q,M([(188,194),(180,154)]),w=.8); foot(q,'4 + 3 + 4')
 r=TV(); dmap(r,'f',hl={'3','4'},top=True,strap=False,c=WR); hole(r); iron(r,24.6,-17.6,-20,.5); lb(r,21,-3.6,'the hole is for the cup~il buco è per la coppa~das Loch ist für|das Körbchen',21,-11.6); foot(r,'press open~apri col ferro~auseinanderbügeln')
@@ -376,7 +376,7 @@ q=TV(); dmap(q,'f',top=True,strap=False); straps(q,'f',NI)
 for x in(158,262): pin(q,*mp(x,82),0,.6)
 foot(q,'at the top corner|of the cup~all’angolo alto della coppa~an der oberen|Körbchenecke',26.2,-7.8)
 r=V(0,3,30); shp(r,[(-15,-12),(15,-12),(15,8),(-15,8)],NI,.4); shp(r,[(-7,8),(-5,8),(-5,-4),(-7,-4)],NI2,.35); shp(r,[(-15,5.6),(15,5.6),(15,9.2),(-15,9.2)],WR,.4); sew(r,[(-15,6.8),(15,6.8)],w=.6)
-lb(r,8,14,'1.2 cm~1,2 cm~1,2 cm',10,6.8); lb(r,-9,-5,'strap~spallina~Träger',-6,0); foot(r,'3 cm bias strip on top~sbieco di 3 cm sopra~3-cm-Schrägstreifen|drauf',8,8)
+lb(r,8,14,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',10,6.8); lb(r,-9,-5,'strap~spallina~Träger',-6,0); foot(r,'3 cm bias strip on top~sbieco di 3 cm sopra~3-cm-Schrägstreifen|drauf',8,8)
 t=TV(); dmap(t,'b',top=True,strap=False); straps(t,'b',NI)
 for x in(158,262): pin(t,*mp(x,100),90,.6)
 foot(t,'try on, pin the back~prova e appunta dietro~anprobieren, hinten|feststecken')
@@ -431,7 +431,7 @@ def zipper(p,x,y0,y1,k=1):
     return p
 p=V(0,0,30); sheet(p,'#fffdf6'); zipper(p,0,13,-13,1.6); iron(p,-3.8,-3,25,.8); foot(p,'cool iron, from the back~ferro tiepido, dal retro~lauwarm bügeln,|von hinten')
 def zedge(p): shp(p,[(-15,-15),(1,-15),(1,15),(-15,15)],NI,.4); ln(p,[(-15,0),(1,0)],EDGE,.5); big(p,-8,6.4,'6',6,'#fff'); big(p,-8,-5.6,'12',5.2,'#fff'); shp(p,[(1,-15),(-2,-15),(-2,13),(1,13)],'#cbb8dc',.3,'#6c4a8a'); ln(p,[(-.4,13),(-.4,-15)],'#6c4a8a',1.2,'stroke-dasharray="1 1"'); return p
-q=V(0,0,30); zedge(q); [pin(q,-1,y,0,.9) for y in(8,0,-8)]; lb(q,8,4,'1.2 cm~1,2 cm~1,2 cm',-.4,4); foot(q,'face down,|teeth on the line~a faccia in giù,|denti sulla linea~Vorderseite unten,|Zähne auf der Linie')
+q=V(0,0,30); zedge(q); [pin(q,-1,y,0,.9) for y in(8,0,-8)]; lb(q,8,4,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',-.4,4); foot(q,'face down,|teeth on the line~a faccia in giù,|denti sulla linea~Vorderseite unten,|Zähne auf der Linie')
 r=V(0,0,30); zedge(r); sew(r,[(-.9,13),(-.9,-15)],w=.6); ar(r,(5,8),(5,-6)); foot(r,'zipper foot,|close to the teeth~piedino cerniere,|vicino ai denti~Reißverschlussfuß,|nah an den Zähnen')
 t=MV(52,21,-24); dmap(t,'b',zip_=262,strap=False); sew(t,M([(210,268),(210,456)]),w=.8); ok(t,35,-6); foot(t,'close the seam below~chiudi la cucitura sotto~Naht darunter schließen')
 B['zip']=[p,q,r,t]
