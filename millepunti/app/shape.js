@@ -24,9 +24,13 @@ export function outline(x, y) {
 export function body(x, y, z) {
   const re = .32, d2 = outline(x, y) + re, dz = abs(z) - D + re;
   const shell = sqrt(max(d2, 0) ** 2 + max(dz, 0) ** 2) + min(max(d2, dz), 0) - re;
-  return min(shell, span(x, y, z, -4.62, 0, BED - 1.35, BED, -.95, .95, .3));
+  return min(shell, span(x, y, z, -4.55, 0, BED - 1.35, BED, -.95, .95, .3));
 }
-const groove = (x, y, z) => span(x, y, z, SLOT[0], SLOT[1], HEAD + .06, TOP + .4, D - .3, D + .4, .1);  // the slot down the front of the head: thread, take-up lever, tension wheel
+// the slot down the front of the head: straight down past the tension wheel, then slanting right to the needle (as in the video)
+export const BEND = 4.95, FOOT = { x: -2.78, y: HEAD + .04 };
+const slant = (x, y, z) => { const cx = (SLOT[0] + SLOT[1]) / 2, dx = FOOT.x - cx, dy = FOOT.y - BEND, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, mx = (cx + FOOT.x) / 2, my = (BEND + FOOT.y) / 2, a = (x - mx) * ux + (y - my) * uy, b = -(x - mx) * uy + (y - my) * ux;
+  return rbox(b, a, z - (D + .05), .24, l / 2 + .12, .35, .08); };
+const groove = (x, y, z) => min(span(x, y, z, SLOT[0], SLOT[1], BEND - .1, TOP + .4, D - .3, D + .4, .1), slant(x, y, z));
 const handle = (x, y, z) => span(x, y, z, -1.6, 2.4, 6.72, 7.2, -D - .3, -D + .34, .16);          // the carrying handle at the back
 const pocket = (x, y, z) => max(sqrt((y - WHEEL.y) ** 2 + (z - WHEEL.z) ** 2) - WHEEL.r - .07, 4.7 - x); // the handwheel sits in it
 const hook = (x, y, z) => span(x, y, z, NEEDLE.x - .62, NEEDLE.x + .62, BED - 1.2, BED - .16, .45, 1.2, .08); // behind the bobbin cover
@@ -34,8 +38,8 @@ export const openings = (x, y, z) => min(groove(x, y, z), handle(x, y, z), pocke
 export const castParts = [body, (x, y, z) => -groove(x, y, z), (x, y, z) => -handle(x, y, z), (x, y, z) => -pocket(x, y, z), (x, y, z) => -hook(x, y, z)];
 export const cast = (x, y, z) => max(body(x, y, z), -openings(x, y, z));
 // the extension table: a box round the free arm, open on top
-const slot = (x, y, z) => span(x, y, z, -4.7, .6, BED - 1.38, BED + .6, -.99, .99, .1);
-export const tableParts = [(x, y, z) => span(x, y, z, -4.35, SPLIT, 0, BED, -D, D, .5), (x, y, z) => -slot(x, y, z)];
+const slot = (x, y, z) => span(x, y, z, -4.6, .6, BED - 1.38, BED + .6, -.99, .99, .1); // closed at the left end, round the end of the free arm
+export const tableParts = [(x, y, z) => span(x, y, z, -4.76, SPLIT, 0, BED, -D, D, .45), (x, y, z) => -slot(x, y, z)];
 export const table = (x, y, z) => max(tableParts[0](x, y, z), tableParts[1](x, y, z));
 
 // the two dials: what is printed round them, clockwise from the top

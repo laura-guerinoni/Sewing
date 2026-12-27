@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import * as G from './shape.js';
 const { PI, sin, cos } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), rad = d => d * PI / 180;
 const { BED, D, TOP, NEEDLE, WHEEL, HEAD, PAT, LENS, STEP } = G;
-export const PLATE = BED + .03, DIAL_Y = 5.75, TENS = { x: -3.2, y: 6.2, z: D - .4, r: .44 };
+export const PLATE = BED + .03, DIAL_Y = 5.68, TENS = { x: -3.2, y: 6.2, z: D - .4, r: .44 };
 
 export function build(scene) {
   const phys = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .4, clearcoat: .35, clearcoatRoughness: .3, ...o });
@@ -35,7 +35,7 @@ export function build(scene) {
   const skin = G.skin(G.cast, [-5.1, -.1, -2], [5.2, 7.75, 2], .07, G.castParts), bodyGeo = from(skin), col = [], tint = [[1, 1, 1], [.8, .78, .74], [.72, .7, .66], [.3, .3, .31], [.5, .5, .5]];
   for (const w of skin.part) col.push(...tint[w]);
   bodyGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); add(bodyGeo, M.white);
-  const ext = grp(); add(from(G.skin(G.table, [-4.5, -.1, -2], [-.6, BED + .1, 2], .06, G.tableParts)), M.shell, 0, 0, 0, ext, 'table');
+  const ext = grp(); add(from(G.skin(G.table, [-4.95, -.1, -2], [-.6, BED + .1, 2], .06, G.tableParts)), M.shell, 0, 0, 0, ext, 'table');
   add(box(.04, BED - .2, .02, .01), M.grey, G.SPLIT + .01, BED / 2, D + .002, ext); touch(.5, -3.5, 1.3, D, ext, 'table');
   for (const [x, z] of [[-3.9, 1.4], [-3.9, -1.4], [4.4, 1.4], [4.4, -1.4]]) add(cyl(.2, .06, 'y', 20), M.rubber, x, -.02, z, x < 0 ? ext : undefined).castShadow = false; // the left pair sits under the extension table and leaves with it
   // the wooden table it stands on
@@ -58,11 +58,11 @@ export function build(scene) {
   decal(canvas(1024, 400, (c, w, h) => { c.strokeStyle = '#c9c4ba'; c.lineWidth = 6; c.beginPath(); c.roundRect(8, 8, w - 16, h - 16, 40); c.stroke(); c.beginPath(); c.arc(w * .86, h * .72, 22, 0, 7); c.stroke(); }, { transparent: true }), 4.1, 1.6, .2, TOP + .003, .35, 'top');
 
   // ---- two dials: pattern on the left, stitch length on the right
-  const knurl = canvas(1024, 64, (c, w, h) => { c.fillStyle = '#ece8e0'; c.fillRect(0, 0, w, h); c.fillStyle = '#bdb8ae'; for (let i = 0; i < 96; i++) c.fillRect(i * w / 96, 0, 4, h); });
+  const knurl = canvas(1024, 64, (c, w, h) => { c.fillStyle = '#ece8e0'; c.fillRect(0, 0, w, h); c.fillStyle = '#bdb8ae'; for (let i = 0; i < 40; i++) c.fillRect(i * w / 40, 0, 9, h); });
   const dial = (x, labels, id) => {
-    const g = grp(x, DIAL_Y, D); add(cyl(.6, .32, 'z', 96), [knurl, M.shell, M.shell], 0, 0, .16, g, id); add(cyl(.5, .05, 'z', 64), M.shell, 0, 0, .34, g, id);
-    decal(canvas(512, 512, (c, w) => { labels.forEach(([t, col, s], i) => { const a = i * STEP; text(c, t, w / 2 + 180 * sin(a), w / 2 - 180 * cos(a), s || 62, col || INK, 700); }); }, { transparent: true }), 1.04, 1.04, 0, 0, .37, 'front', g);
-    add(cyl(.035, .02, 'z', 16), M.black, x, DIAL_Y + .69, D + .01).castShadow = false; touch(.6, 0, 0, .4, g, id); return g;
+    const g = grp(x, DIAL_Y, D); add(cyl(.66, .32, 'z', 96), [knurl, M.shell, M.shell], 0, 0, .16, g, id); add(cyl(.55, .05, 'z', 64), M.shell, 0, 0, .34, g, id);
+    decal(canvas(512, 512, (c, w) => { labels.forEach(([t, col, s], i) => { const a = i * STEP; text(c, t, w / 2 + 180 * sin(a), w / 2 - 180 * cos(a), s || 62, col || INK, 700); }); }, { transparent: true }), 1.14, 1.14, 0, 0, .37, 'front', g);
+    add(cyl(.035, .02, 'z', 16), M.black, x, DIAL_Y + .75, D + .01).castShadow = false; touch(.66, 0, 0, .4, g, id); return g;
   };
   const patD = dial(-.9, PAT.map(p => p[0] === 'B' && p.length > 1 ? [p === 'B2' ? '2·4' : p[1], RED, p === 'B2' ? 50 : 62] : [p, INK]), 'pat');
   const lenD = dial(1.3, LENS.map(v => v === 'S' ? ['S', RED, 70] : v % 1 ? ['·', INK, 80] : [String(v), INK]), 'len');
@@ -70,15 +70,20 @@ export function build(scene) {
   // ---- the right column: reverse button, the orange squares, the name
   const rev = grp(3.0, 2.7, D); add(box(.84, .46, .24, .09), M.shell, 0, 0, .06, rev, 'rev'); add(box(.62, .06, .02, .01), M.grey, 0, -.06, .19, rev); touch(.42, 0, 0, .2, rev, 'rev');
   add(box(.98, .6, .1, .12), M.grey, 3.0, 2.7, D - .03);
-  decal(canvas(840, 880, (c, w, h) => { const cols = ['#f2a33a', '#f7c64a', '#ef8a2e', '#f4b440']; let s = 3; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
-    const P = [[120, 760], [230, 620], [330, 470], [430, 330], [520, 190], [560, 330], [620, 470], [700, 330], [760, 190], [300, 760], [420, 620], [520, 470]];
-    for (const [x, y] of P) for (let k = 0; k < 2; k++) { c.save(); c.translate(x + (R() - .5) * 60, y + (R() - .5) * 60); c.rotate(.5 + (R() - .5) * .5); c.fillStyle = cols[(R() * 4) | 0]; c.globalAlpha = .9; c.beginPath(); c.roundRect(-44, -44, 88, 88, 14); c.fill(); c.restore(); } }, { transparent: true }), 2.0, 2.1, 3.2, 4.45, D + .004);
+  decal(canvas(840, 880, (c) => { // seven S-shaped ribbons, orange at both ends and yellow in the middle, placed as in the video
+    for (const [x, y] of [[533, 170], [466, 395], [679, 486], [205, 511], [405, 608], [150, 711], [606, 711]]) {
+      c.save(); c.translate(x, y); c.globalAlpha = .92; c.lineCap = 'round'; c.strokeStyle = '#f3b23c'; c.lineWidth = 74;
+      c.beginPath(); c.moveTo(-34, -78); c.bezierCurveTo(46, -64, 40, -10, 0, 0); c.bezierCurveTo(-40, 10, -46, 64, 34, 78); c.stroke();
+      c.fillStyle = '#ec7b2b'; for (const [ex, ey] of [[-50, -84], [50, 84]]) { c.save(); c.translate(ex, ey); c.rotate(.42); c.beginPath(); c.roundRect(-58, -38, 116, 76, 18); c.fill(); c.restore(); }
+      c.restore(); }
+  }, { transparent: true }), 2.0, 2.1, 3.3, 4.5, D + .004);
   decal(canvas(900, 260, (c) => { text(c, 'MILLEPUNTI', 450, 82, 120, '#3a3b3f', 800); c.fillStyle = '#3a3b3f'; c.fillRect(70, 150, 520, 8); text(c, '254', 760, 190, 120, '#3a3b3f', 500); }, { transparent: true }), 1.75, .5, 3.0, .9, D + .004);
 
   // ---- the head: tension wheel and take-up lever in the slot, guides on top, light
-  const wheelNum = canvas(1024, 128, (c, w, h) => { c.fillStyle = '#ece8e0'; c.fillRect(0, 0, w, h); c.fillStyle = '#c3bdb2'; for (let i = 0; i < 60; i++) c.fillRect(i * w / 60, 0, 3, 18); for (let i = 0; i < 60; i++) c.fillRect(i * w / 60, h - 18, 3, 18); for (let n = 0; n < 10; n++) { c.save(); c.translate((n + .5) / 10 * w, h / 2); c.rotate(PI / 2); text(c, String(n), 0, 0, 52, n === 4 ? RED : INK, 800); c.restore(); } });
-  const tens = grp(TENS.x, TENS.y, TENS.z); add(cyl(TENS.r, .2, 'x', 96), [wheelNum, M.shell, M.shell], 0, 0, 0, tens, 'tens'); touch(.3, 0, 0, TENS.r, tens, 'tens');
-  const take = grp(-3.38, 6.6, D - .1); add(box(.14, .7, .16, .04), M.tan, 0, -.35, 0, take, 'thread'); add(box(.18, .14, .3, .04), M.tan, 0, 0, .08, take, 'thread'); add(new THREE.TorusGeometry(.05, .018, 8, 20), M.chrome, 0, 0, .25, take, 'thread'); touch(.25, 0, 0, .25, take, 'thread');
+  const wheelNum = canvas(1024, 128, (c, w, h) => { c.fillStyle = '#26272a'; c.fillRect(0, 0, w, h); c.fillStyle = '#45464b'; for (let i = 0; i < 60; i++) c.fillRect(i * w / 60, 0, 6, 24); for (let i = 0; i < 60; i++) c.fillRect(i * w / 60, h - 24, 6, 24); for (let n = 0; n < 10; n++) { c.save(); c.translate((n + .5) / 10 * w, h / 2); c.rotate(PI / 2); text(c, String(n), 0, 0, 46, n === 4 ? '#ffd2c8' : '#e8e6e0', 800); c.restore(); } }); // black and ribbed, as in the video
+  const tens = grp(TENS.x, TENS.y, TENS.z); add(cyl(TENS.r, .2, 'x', 96), [wheelNum, M.black, M.black], 0, 0, 0, tens, 'tens'); touch(.3, 0, 0, TENS.r, tens, 'tens');
+  add(tube([[G.SLOT[0] - .03, TOP - .02, D - .5], [G.SLOT[0] - .03, TOP + .02, D - .2], [G.SLOT[0] - .03, TOP - .15, D + .02], [G.SLOT[0] - .03, G.BEND + .1, D + .02], [G.SLOT[0] + .02, G.BEND - .12, D + .02], [G.FOOT.x - .3, G.FOOT.y + .12, D + .02]], .045, 40), M.tan); // the tan edge of the slot
+  const take = grp(-3.38, 6.9, D - .1); add(box(.14, .7, .16, .04), M.tan, 0, -.35, 0, take, 'thread'); add(box(.18, .14, .3, .04), M.tan, 0, 0, .08, take, 'thread'); add(new THREE.TorusGeometry(.05, .018, 8, 20), M.chrome, 0, 0, .25, take, 'thread'); touch(.25, 0, 0, .25, take, 'thread');
   add(tube([[-2.95, TOP, .15], [-2.95, TOP + .3, .15], [-2.62, TOP + .3, .15], [-2.62, TOP + .14, .15]], .03, 20), M.chrome, 0, 0, 0, root, 'thread');
   add(cyl(.15, .12, 'y', 28), M.black, -2.0, TOP + .06, .4, root, 'wind'); add(cyl(.17, .03, 'y', 28), M.chrome, -2.0, TOP + .135, .4, root, 'wind'); add(cyl(.05, .1, 'y', 12), M.black, -2.0, TOP + .2, .4);
   const lamp = add(box(.7, .04, .5, .02), new THREE.MeshStandardMaterial({ color: '#f5ead2', emissive: '#ffe2a6', emissiveIntensity: 0, roughness: .3 }), -3.3, HEAD - .02, .7), glow = new THREE.PointLight('#ffe2b0', 0, 5, 2); glow.position.set(-3.0, HEAD - .3, .8); root.add(glow);
@@ -138,9 +143,9 @@ export function build(scene) {
     if (done < 1) return [];
     const p = [sp, V(2.6, TOP + 1.33, -.88)]; if (done < 2) { p.push(V(2.95, TOP + .9, -.7), V(3.0, TOP + .5, -.6)); return p; }
     p.push(V(-2.62, TOP + .2, .15), V(-2.95, TOP + .26, .15), V(-2.98, TOP + .1, .5), V(R, TOP - .05, zs)); if (done < 3) { p.push(V(R + .1, TOP - .4, D + .25), V(R + .2, TOP - .8, D + .4)); return p; }
-    p.push(V(R, 6.3, zs), V(R, HEAD + .35, zs), V((L + R) / 2, HEAD + .2, zs), V(L, HEAD + .35, zs), V(L, 5.2, zs)); if (done < 4) { p.push(V(L - .05, 5.6, D + .2), V(L - .1, 5.9, D + .35)); return p; }
+    p.push(V(R, 6.3, zs), V(R, G.BEND + .2, zs), V((L + R) / 2, G.BEND + .02, zs), V(L, G.BEND + .2, zs), V(L, 5.5, zs)); if (done < 4) { p.push(V(L - .05, 5.9, D + .2), V(L - .1, 6.2, D + .35)); return p; }
     p.push(V(L, ty - .2, zs), V(L + .04, ty, D + .15), V(L - .02, ty - .05, D + .3)); if (done < 5) { p.push(V(L - .1, ty - .4, D + .45), V(L - .15, ty - .8, D + .5)); return p; }
-    p.push(V(L, ty - .3, zs), V(L + .03, HEAD + .25, zs), V(L + .1, HEAD - .05, D - .25), V(nx - .03, ny + .8, NEEDLE.z + .12), V(nx, ny + .45, NEEDLE.z + .05), V(nx, ny + .1, NEEDLE.z + .02)); return p;
+    p.push(V(L, ty - .3, zs), V(L + .03, G.BEND + .05, zs), V(G.FOOT.x - .05, G.FOOT.y + .15, zs), V(G.FOOT.x + .05, HEAD - .05, D - .25), V(nx - .03, ny + .8, NEEDLE.z + .12), V(nx, ny + .45, NEEDLE.z + .05), V(nx, ny + .1, NEEDLE.z + .02)); return p;
   };
   const windPath = x => [sp, V(2.55, TOP + 1.25, -.85), V(-1.85, TOP + .14, .3), V(-2.12, TOP + .12, .45), V(-1.9, TOP + .12, .58), V(x - .2, TOP + .3, -.25)];
 
