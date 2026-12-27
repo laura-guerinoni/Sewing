@@ -32,12 +32,14 @@ export function build(scene) {
   const RED = '#c4212c', BLU = '#2a63b8', INK = '#1d1f21';
 
   // ---- the white body and the extension table
-  const skin = G.skin(G.cast, [-5.1, -.1, -2], [5.2, 7.75, 2], .07, G.castParts), bodyGeo = from(skin), col = [], tint = [[1, 1, 1], [.8, .78, .74], [.72, .7, .66], [.3, .3, .31], [.5, .5, .5]];
+  const skin = G.skin(G.cast, [-5.1, -.1, -2], [5.2, 7.75, 2], .07, G.castParts), bodyGeo = from(skin), col = [], tint = [[1, 1, 1], [.8, .78, .74], [.3, .3, .31], [.5, .5, .5]];
   for (const w of skin.part) col.push(...tint[w]);
   bodyGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); add(bodyGeo, M.white);
   const ext = grp(); add(from(G.skin(G.table, [-4.95, -.1, -2], [-.6, BED + .1, 2], .06, G.tableParts)), M.shell, 0, 0, 0, ext, 'table');
   add(box(.04, BED - .2, .02, .01), M.grey, G.SPLIT + .01, BED / 2, D + .002, ext); touch(.5, -3.5, 1.3, D, ext, 'table');
-  for (const [x, z] of [[-3.9, 1.4], [-3.9, -1.4], [4.4, 1.4], [4.4, -1.4]]) add(cyl(.2, .06, 'y', 20), M.rubber, x, -.02, z, x < 0 ? ext : undefined).castShadow = false; // the left pair sits under the extension table and leaves with it
+  for (const [x, z] of [[-3.9, 1.4], [-3.9, -.05], [4.4, 1.4], [4.4, -1.4]]) add(cyl(.2, .06, 'y', 20), M.rubber, x, -.02, z, x < 0 ? ext : undefined).castShadow = false; // the left pair sits under the extension table and leaves with it
+  add(new THREE.PlaneGeometry(3.6, .66).rotateY(PI), new THREE.MeshStandardMaterial({ color: '#4a4846', roughness: 1 }), -2.75, .36, -.33, ext).castShadow = false; // the dark space under the back of the table
+  add(new THREE.PlaneGeometry(1.6, .34).rotateY(PI), canvas(400, 85, (c, w, h) => { c.fillStyle = '#d9dade'; c.beginPath(); c.roundRect(0, 0, w, h, 10); c.fill(); c.fillStyle = '#6d7076'; c.fillRect(70, 14, w - 84, h - 28); text(c, 'No', 36, h / 2, 34, '#3b3c40', 700); }, { transparent: true }), 3.2, .78, -D - .004).castShadow = false; // the serial number plate, low on the back
   // the wooden table it stands on
   M.wood.map = canvas(1024, 512, (c, w, h) => { c.fillStyle = '#a9744a'; c.fillRect(0, 0, w, h); let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 420; i++) { const y = R() * h; c.strokeStyle = `rgba(${R() < .5 ? '86,48,24' : '214,160,112'},${.05 + R() * .13})`; c.lineWidth = .6 + R() * 2.4; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(w * .3, y + R() * 18 - 9, w * .7, y + R() * 18 - 9, w, y + R() * 10 - 5); c.stroke(); } }).map;
   const wood = add(box(19, .36, 12.4, .1), M.wood, 0, -.2, .6);
@@ -54,7 +56,7 @@ export function build(scene) {
     for (let i = 0; i < 3; i++) { const x = 70 + i * 95; c.strokeStyle = RED; c.lineWidth = 6; c.strokeRect(x - 28, T0, 56, B0 - T0); text(c, ['3', '2 4', '1'][i], x, (T0 + B0) / 2, 30, RED, 800); }
     'ABCDEFGHABCDEFGH'.split('').forEach((L, i) => { const x = x0 + i * step, b = i > 7; text(c, L, x, h * .2, h * .24, b ? BLU : INK, b ? 800 : 600); sym(x, L, b); });
   }, { transparent: true }), CH[1] - CH[0], CH[3] - CH[2], (CH[0] + CH[1]) / 2, (CH[2] + CH[3]) / 2, D + .004);
-  // the lid on top: only its outline
+  // the carrying handle, folded flat into its place on top (it lifts up, as in a photo of the 252 from behind)
   decal(canvas(1024, 400, (c, w, h) => { c.strokeStyle = '#c9c4ba'; c.lineWidth = 6; c.beginPath(); c.roundRect(8, 8, w - 16, h - 16, 40); c.stroke(); c.beginPath(); c.arc(w * .86, h * .72, 22, 0, 7); c.stroke(); }, { transparent: true }), 4.1, 1.6, .2, TOP + .003, .35, 'top');
 
   // ---- two dials: pattern on the left, stitch length on the right
@@ -70,19 +72,27 @@ export function build(scene) {
   // ---- the right column: reverse button, the orange squares, the name
   const rev = grp(3.0, 2.7, D); add(box(.84, .46, .24, .09), M.shell, 0, 0, .06, rev, 'rev'); add(box(.62, .06, .02, .01), M.grey, 0, -.06, .19, rev); touch(.42, 0, 0, .2, rev, 'rev');
   add(box(.98, .6, .1, .12), M.grey, 3.0, 2.7, D - .03);
-  decal(canvas(840, 880, (c) => { // seven S-shaped ribbons, orange at both ends and yellow in the middle, placed as in the video
-    for (const [x, y] of [[533, 170], [466, 395], [679, 486], [205, 511], [405, 608], [150, 711], [606, 711]]) {
-      c.save(); c.translate(x, y); c.globalAlpha = .92; c.lineCap = 'round'; c.strokeStyle = '#f3b23c'; c.lineWidth = 74;
-      c.beginPath(); c.moveTo(-34, -78); c.bezierCurveTo(46, -64, 40, -10, 0, 0); c.bezierCurveTo(-40, 10, -46, 64, 34, 78); c.stroke();
-      c.fillStyle = '#ec7b2b'; for (const [ex, ey] of [[-50, -84], [50, 84]]) { c.save(); c.translate(ex, ey); c.rotate(.42); c.beginPath(); c.roundRect(-58, -38, 116, 76, 18); c.fill(); c.restore(); }
+  decal(canvas(840, 880, (c) => { // seven twisted ribbons, each shaped like a 2: an orange curl on top, a yellow twist, an orange end below (as on the machine)
+    const OR = '#e96c14', YE = '#efac18', band = (pts, w, col, cap) => { for (const [lw, st] of [[w + 9, '#fff3e6'], [w, col]]) { c.beginPath(); c.moveTo(...pts[0]); if (pts.length === 2) c.lineTo(...pts[1]); else for (let i = 1; i < pts.length - 1; i++) { const m = i < pts.length - 2 ? [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2] : pts[i + 1]; c.quadraticCurveTo(...pts[i], ...m); } c.lineWidth = lw; c.lineCap = 'butt'; c.strokeStyle = st; c.stroke(); if (cap) { c.beginPath(); c.arc(...cap, lw / 2, 0, 7); c.fillStyle = st; c.fill(); } } };
+    for (const [x, y] of [[482, 177], [456, 372], [625, 426], [251, 506], [429, 577], [598, 630], [215, 702]]) {
+      c.save(); c.translate(x, y); c.scale(.76, .76);
+      band([[-35, -128], [36, -104], [52, -44], [14, 20], [-22, 84]], 70, YE);   // the yellow back of the ribbon, looping to the right
+      band([[-104, -33], [-36, -118]], 58, OR, [-36, -118]);                     // orange top, rounded where it folds
+      band([[-44, 106], [98, 42]], 68, OR);                                      // orange end below, cut square
       c.restore(); }
   }, { transparent: true }), 2.0, 2.1, 3.3, 4.5, D + .004);
   decal(canvas(900, 260, (c) => { text(c, 'MILLEPUNTI', 450, 82, 120, '#3a3b3f', 800); c.fillStyle = '#3a3b3f'; c.fillRect(70, 150, 520, 8); text(c, '254', 760, 190, 120, '#3a3b3f', 500); }, { transparent: true }), 1.75, .5, 3.0, .9, D + .004);
 
   // ---- the head: tension wheel and take-up lever in the slot, guides on top, light
   const wheelNum = canvas(1024, 128, (c, w, h) => { c.fillStyle = '#26272a'; c.fillRect(0, 0, w, h); c.fillStyle = '#45464b'; for (let i = 0; i < 60; i++) c.fillRect(i * w / 60, 0, 6, 24); for (let i = 0; i < 60; i++) c.fillRect(i * w / 60, h - 24, 6, 24); for (let n = 0; n < 10; n++) { c.save(); c.translate((n + .5) / 10 * w, h / 2); c.rotate(PI / 2); text(c, String(n), 0, 0, 46, n === 4 ? '#ffd2c8' : '#e8e6e0', 800); c.restore(); } }); // black and ribbed, as in the video
+  const fz = (x, y) => D - G.taper(x, y) + .02; // the front of the head, where it narrows
+  // the joint where the end cover of the head meets the body: over the top and down the back
+  const seam = new THREE.MeshStandardMaterial({ color: '#cdc7bd', roughness: .6 });
+  add(box(.018, .006, 2.9, .002), seam, G.SLOT[0] - .04, TOP + .002, -.1).castShadow = false; add(box(.018, 1.75, .006, .002), seam, G.SLOT[0] - .04, 6.35, -D - .002).castShadow = false;
+  // a round cap in the middle of the left end, as in a photo of the 252
+  add(cyl(.27, .05, 'x', 40), M.shell, -4.95 - .02, 6.05, -.12, root, 'head'); add(new THREE.TorusGeometry(.27, .012, 6, 40).rotateY(PI / 2), M.grey, -4.95 - .045, 6.05, -.12).castShadow = false;
   const tens = grp(TENS.x, TENS.y, TENS.z); add(cyl(TENS.r, .2, 'x', 96), [wheelNum, M.black, M.black], 0, 0, 0, tens, 'tens'); touch(.3, 0, 0, TENS.r, tens, 'tens');
-  add(tube([[G.SLOT[0] - .03, TOP - .02, D - .5], [G.SLOT[0] - .03, TOP + .02, D - .2], [G.SLOT[0] - .03, TOP - .15, D + .02], [G.SLOT[0] - .03, G.BEND + .1, D + .02], [G.SLOT[0] + .02, G.BEND - .12, D + .02], [G.FOOT.x - .3, G.FOOT.y + .12, D + .02]], .045, 40), M.tan); // the tan edge of the slot
+  add(tube([[G.SLOT[0] - .03, TOP - .02, D - .5], [G.SLOT[0] - .03, TOP + .02, D - .2], [G.SLOT[0] - .03, TOP - .15, D + .02], [G.SLOT[0] - .03, 6.4, D + .02], [G.SLOT[0] - .03, G.TAPER.top + .05, D + .02], [G.SLOT[0] - .03, G.BEND + .1, fz(G.SLOT[0], G.BEND + .1)], [G.SLOT[0] + .02, G.BEND - .12, fz(G.SLOT[0], G.BEND - .12)], [G.FOOT.x - .3, G.FOOT.y + .12, fz(G.FOOT.x - .3, G.FOOT.y + .12)]], .045, 60), M.tan); // the tan edge of the slot
   const take = grp(-3.38, 6.9, D - .1); add(box(.14, .7, .16, .04), M.tan, 0, -.35, 0, take, 'thread'); add(box(.18, .14, .3, .04), M.tan, 0, 0, .08, take, 'thread'); add(new THREE.TorusGeometry(.05, .018, 8, 20), M.chrome, 0, 0, .25, take, 'thread'); touch(.25, 0, 0, .25, take, 'thread');
   add(tube([[-2.95, TOP, .15], [-2.95, TOP + .3, .15], [-2.62, TOP + .3, .15], [-2.62, TOP + .14, .15]], .03, 20), M.chrome, 0, 0, 0, root, 'thread');
   add(cyl(.15, .12, 'y', 28), M.black, -2.0, TOP + .06, .4, root, 'wind'); add(cyl(.17, .03, 'y', 28), M.chrome, -2.0, TOP + .135, .4, root, 'wind'); add(cyl(.05, .1, 'y', 12), M.black, -2.0, TOP + .2, .4);
@@ -118,9 +128,11 @@ export function build(scene) {
   const wheel = grp(WHEEL.x - .26, WHEEL.y, WHEEL.z), disk = lathe([[0, .0], [.98, .0], [1.0, .06], [1.0, .38], [.9, .42], [.46, .42], [.42, .46], [0, .46]], 96); disk.rotateZ(-PI / 2); add(disk, M.shell, 0, 0, 0, wheel, 'wheel');
   add(new THREE.TorusGeometry(.44, .012, 6, 64).rotateY(PI / 2), M.grey, .43, 0, 0, wheel); add(cyl(.06, .02, 'x', 16), M.grey, .47, .62, 0, wheel); touch(.5, .4, .55, .5, wheel, 'wheel');
   add(cyl(.16, .05, 'x', 28), M.shell, 4.97, 3.68, -.14).castShadow = false;
-  decal(canvas(800, 800, (c, w, h) => { const Y = y => (3.45 - y) / 3.4 * h, Z = z => (z + 1.8) / 3.3 * w; c.strokeStyle = '#d2cdc4'; c.lineWidth = 6; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 70); c.stroke();
-    c.fillStyle = '#fbfaf7'; c.fillRect(Z(-1.67), Y(2.62), Z(-.6) - Z(-1.67), Y(1.9) - Y(2.62)); c.save(); c.translate(Z(-1.13), Y(2.26)); c.rotate(-PI / 2); text(c, 'MILLEPUNTI', 0, -26, 34, INK, 800); text(c, '254', 0, 12, 42, INK, 800); text(c, '230 V ~ 50 Hz   CE', 0, 46, 20, INK, 500); c.restore();
-    c.fillStyle = '#3b3c40'; for (let i = 0; i < 6; i++) c.fillRect(Z(-.12 + i * .22), Y(1.42), 14, Y(.48) - Y(1.42)); c.fillStyle = '#e6e2da'; c.beginPath(); c.roundRect(Z(-1.7), Y(1.95), Z(-.5) - Z(-1.7), Y(.85) - Y(1.95), 18); c.fill(); }, { transparent: true }), 3.3, 3.4, 4.954, 1.75, -.15, 'right');
+  decal(canvas(800, 800, (c, w, h) => { const Y = y => (3.45 - y) / 3.4 * h, Z = z => (1.5 - z) / 3.3 * w; c.strokeStyle = '#d2cdc4'; c.lineWidth = 6; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 70); c.stroke();
+    c.fillStyle = '#e6e2da'; c.beginPath(); c.roundRect(Z(-.5), Y(1.95), Z(-1.7) - Z(-.5), Y(.85) - Y(1.95), 18); c.fill();
+    c.fillStyle = '#f4f3f0'; c.fillRect(Z(-.45), Y(2.75), Z(-1.72) - Z(-.45), Y(2.02) - Y(2.75)); c.strokeStyle = '#a9adb2'; c.lineWidth = 3; c.strokeRect(Z(-.45), Y(2.75), Z(-1.72) - Z(-.45), Y(2.02) - Y(2.75));
+    const lx = (Z(-.45) + Z(-1.72)) / 2; text(c, 'MILLEPUNTI', lx, Y(2.62), 40, INK, 800); text(c, '254', lx, Y(2.42), 50, INK, 800); text(c, '230 V ~ 50 Hz   CE', lx, Y(2.22), 22, INK, 500); text(c, 'NECCHI  Pavia  Italy', lx, Y(2.1), 20, INK, 500);
+    c.fillStyle = '#3b3c40'; for (let i = 0; i < 8; i++) c.fillRect(Z(1.0), Y(1.45 - i * .12), Z(.05) - Z(1.0), 11); }, { transparent: true }), 3.3, 3.4, 4.954, 1.75, -.15, 'right');
   const sw = grp(4.97, 1.42, -.8); add(box(.06, .42, .32, .04), M.black, 0, 0, 0, sw); const swr = grp(.03, 0, 0, sw); add(box(.06, .34, .24, .05), M.black, .02, 0, 0, swr, 'power'); add(box(.012, .08, .03, .004), new THREE.MeshBasicMaterial({ color: '#fff' }), .055, .09, 0, swr); touch(.3, .1, 0, 0, sw, 'power');
   add(box(.05, .32, .34, .03), M.rubber, 4.96, 1.42, -1.42);
   const plug = grp(0, 0, 0); { const x = 5.0, y = 1.42, z = -1.42; add(box(.42, .28, .3, .08), M.black, x + .2, y, z, plug, 'plug'); add(tube([[x + .4, y, z], [x + .9, y - .2, z - .1], [x + 1.3, .3, z - .3], [x + 1.5, .06, z - 1.2], [x + 1.6, .06, z - 3.4], [x + 1.6, -.3, z - 4.6]], .06, 60), M.black, 0, 0, 0, plug, 'plug'); touch(.35, x + .25, y, z, plug, 'plug'); }
@@ -137,15 +149,15 @@ export function build(scene) {
 
   // ---- thread: short straight pieces between points
   const string = mat => { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), mat, 48); m.castShadow = false; m.frustumCulled = false; root.add(m); const q = new THREE.Quaternion(), up = V(0, 1, 0), mx = new THREE.Matrix4(); return { m, set(pts, r = .013) { m.count = Math.max(0, Math.min(48, pts.length - 1)); for (let i = 0; i < m.count; i++) { const d = pts[i + 1].clone().sub(pts[i]), l = d.length() || 1e-4; q.setFromUnitVectors(up, d.divideScalar(l)); m.setMatrixAt(i, mx.compose(pts[i].clone().lerp(pts[i + 1], .5), q, V(r, l, r))); } m.instanceMatrix.needsUpdate = true; } }; };
-  const redT = string(M.red), sp = V(2.75, TOP + 1.27, -1.0), zs = D - .12, L = -3.38, R = -3.02;
+  const redT = string(M.red), sp = V(2.75, TOP + 1.27, -1.0), zs = D - .12, L = -3.38, R = -3.02, Zs = (x, y) => D - .12 - G.taper(x, y);
   // the way the top thread goes, guide by guide: how far it has got is 'done' (0 to 5)
   const topPath = (done, ny, nx, ty) => {
     if (done < 1) return [];
     const p = [sp, V(2.6, TOP + 1.33, -.88)]; if (done < 2) { p.push(V(2.95, TOP + .9, -.7), V(3.0, TOP + .5, -.6)); return p; }
     p.push(V(-2.62, TOP + .2, .15), V(-2.95, TOP + .26, .15), V(-2.98, TOP + .1, .5), V(R, TOP - .05, zs)); if (done < 3) { p.push(V(R + .1, TOP - .4, D + .25), V(R + .2, TOP - .8, D + .4)); return p; }
-    p.push(V(R, 6.3, zs), V(R, G.BEND + .2, zs), V((L + R) / 2, G.BEND + .02, zs), V(L, G.BEND + .2, zs), V(L, 5.5, zs)); if (done < 4) { p.push(V(L - .05, 5.9, D + .2), V(L - .1, 6.2, D + .35)); return p; }
+    p.push(V(R, 6.3, zs), V(R, G.BEND + .2, Zs(R, G.BEND + .2)), V((L + R) / 2, G.BEND + .02, Zs(L, G.BEND)), V(L, G.BEND + .2, Zs(L, G.BEND + .2)), V(L, 5.5, Zs(L, 5.5))); if (done < 4) { p.push(V(L - .05, 5.9, D + .2), V(L - .1, 6.2, D + .35)); return p; }
     p.push(V(L, ty - .2, zs), V(L + .04, ty, D + .15), V(L - .02, ty - .05, D + .3)); if (done < 5) { p.push(V(L - .1, ty - .4, D + .45), V(L - .15, ty - .8, D + .5)); return p; }
-    p.push(V(L, ty - .3, zs), V(L + .03, G.BEND + .05, zs), V(G.FOOT.x - .05, G.FOOT.y + .15, zs), V(G.FOOT.x + .05, HEAD - .05, D - .25), V(nx - .03, ny + .8, NEEDLE.z + .12), V(nx, ny + .45, NEEDLE.z + .05), V(nx, ny + .1, NEEDLE.z + .02)); return p;
+    p.push(V(L, ty - .3, zs), V(L + .03, G.BEND + .05, Zs(L, G.BEND + .05)), V(G.FOOT.x - .05, G.FOOT.y + .15, Zs(G.FOOT.x, G.FOOT.y + .15)), V(G.FOOT.x + .05, HEAD - .05, D - G.TAPER.cut - .12), V(nx - .03, ny + .8, NEEDLE.z + .12), V(nx, ny + .45, NEEDLE.z + .05), V(nx, ny + .1, NEEDLE.z + .02)); return p;
   };
   const windPath = x => [sp, V(2.55, TOP + 1.25, -.85), V(-1.85, TOP + .14, .3), V(-2.12, TOP + .12, .45), V(-1.9, TOP + .12, .58), V(x - .2, TOP + .3, -.25)];
 

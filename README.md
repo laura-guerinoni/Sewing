@@ -28,7 +28,7 @@ A 3D model of the free-arm Millepunti 254, distributed by Necchi. Tap a dial, bu
 
 - **Open it:** [English](https://laura-guerinoni.github.io/Sewing/millepunti/) · [Italiano](https://laura-guerinoni.github.io/Sewing/millepunti/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/millepunti/de/)
 
-The model was drawn from a video of a real machine. No manual was found, so the bobbin area, the dial marks and how the blue stitches move follow similar machines; the page says so where it matters.
+The front was drawn from a video of a real machine. The sides, the back and the shape of the head come from sale photos of the Millepunti 252, which has the same body with one dial (the photos are not copied here). No manual was found, so the bobbin area, the dial marks and how the blue stitches move follow similar machines; the page says so where it matters.
 
 ## Colette dress: a study
 

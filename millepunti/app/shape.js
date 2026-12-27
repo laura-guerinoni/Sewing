@@ -21,8 +21,11 @@ export function outline(x, y) {
   const low = smin(rect(x, y, -6, SPLIT, -1, BED, .3), rect(x, y, -6, GAP[0], -1, HEAD, .3), .5); // under the head and left of the base: the table goes here
   return max(outer, -smin(throat, low, .5));
 }
+// the lower part of the head narrows towards the needle, front and back, like a shield (seen in photos of the Millepunti 252, the same body)
+export const TAPER = { top: 5.35, cut: .55 };
+export const taper = (x, y) => TAPER.cut * cl((TAPER.top - y) / (TAPER.top - HEAD), 0, 1) * ss(-1.6, -2.6, x);
 export function body(x, y, z) {
-  const re = .32, d2 = outline(x, y) + re, dz = abs(z) - D + re;
+  const re = .32, d2 = outline(x, y) + re, dz = abs(z) - D + re + taper(x, y);
   const shell = sqrt(max(d2, 0) ** 2 + max(dz, 0) ** 2) + min(max(d2, dz), 0) - re;
   return min(shell, span(x, y, z, -4.55, 0, BED - 1.35, BED, -.95, .95, .3));
 }
@@ -30,17 +33,17 @@ export function body(x, y, z) {
 export const BEND = 4.95, FOOT = { x: -2.78, y: HEAD + .04 };
 const slant = (x, y, z) => { const cx = (SLOT[0] + SLOT[1]) / 2, dx = FOOT.x - cx, dy = FOOT.y - BEND, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, mx = (cx + FOOT.x) / 2, my = (BEND + FOOT.y) / 2, a = (x - mx) * ux + (y - my) * uy, b = -(x - mx) * uy + (y - my) * ux;
   return rbox(b, a, z - (D + .05), .24, l / 2 + .12, .35, .08); };
-const groove = (x, y, z) => min(span(x, y, z, SLOT[0], SLOT[1], BEND - .1, TOP + .4, D - .3, D + .4, .1), slant(x, y, z));
-const handle = (x, y, z) => span(x, y, z, -1.6, 2.4, 6.72, 7.2, -D - .3, -D + .34, .16);          // the carrying handle at the back
+const groove = (x, y, z) => { const zz = z + taper(x, y); return min(span(x, y, zz, SLOT[0], SLOT[1], BEND - .1, TOP + .4, D - .3, D + .4, .1), slant(x, y, zz)); };
 const pocket = (x, y, z) => max(sqrt((y - WHEEL.y) ** 2 + (z - WHEEL.z) ** 2) - WHEEL.r - .07, 4.7 - x); // the handwheel sits in it
 const hook = (x, y, z) => span(x, y, z, NEEDLE.x - .62, NEEDLE.x + .62, BED - 1.2, BED - .16, .45, 1.2, .08); // behind the bobbin cover
-export const openings = (x, y, z) => min(groove(x, y, z), handle(x, y, z), pocket(x, y, z), hook(x, y, z));
-export const castParts = [body, (x, y, z) => -groove(x, y, z), (x, y, z) => -handle(x, y, z), (x, y, z) => -pocket(x, y, z), (x, y, z) => -hook(x, y, z)];
+export const openings = (x, y, z) => min(groove(x, y, z), pocket(x, y, z), hook(x, y, z));
+export const castParts = [body, (x, y, z) => -groove(x, y, z), (x, y, z) => -pocket(x, y, z), (x, y, z) => -hook(x, y, z)];
 export const cast = (x, y, z) => max(body(x, y, z), -openings(x, y, z));
 // the extension table: a box round the free arm, open on top
 const slot = (x, y, z) => span(x, y, z, -4.6, .6, BED - 1.38, BED + .6, -.99, .99, .1); // closed at the left end, round the end of the free arm
-export const tableParts = [(x, y, z) => span(x, y, z, -4.76, SPLIT, 0, BED, -D, D, .45), (x, y, z) => -slot(x, y, z)];
-export const table = (x, y, z) => max(tableParts[0](x, y, z), tableParts[1](x, y, z));
+const under = (x, y, z) => span(x, y, z, -5.2, SPLIT + .5, -1, .8, -D - 1, -.3, .12); // open underneath at the back, as in a photo of the 252 from behind
+export const tableParts = [(x, y, z) => span(x, y, z, -4.76, SPLIT, 0, BED, -D, D, .45), (x, y, z) => -slot(x, y, z), (x, y, z) => -under(x, y, z)];
+export const table = (x, y, z) => max(tableParts[0](x, y, z), tableParts[1](x, y, z), tableParts[2](x, y, z));
 
 // the two dials: what is printed round them, clockwise from the top
 export const PAT = ['B1', 'B2', 'B3', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], LENS = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 'S'], STEP = PI / 6;
