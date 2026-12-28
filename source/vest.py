@@ -19,7 +19,8 @@ PDF = 'bow-vest-my-size.pdf'                                           # in bow-
 YT = 'Q69-tv0U59M'; VID = f'https://www.youtube.com/watch?v={YT}'      # her video, played on the cover by YouTube
 SHOP = 'https://dressmakingamore.com/products/robinpattern'           # where she sells the pattern
 INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = G.INK, G.PAP, G.ROSE, G.ROSE2, G.FAB, G.RED, G.CREAM, G.MUTE, G.FACE
-VLI, BODY, BOW = '#efe3b8', '#d8c3c6', '#4a2c30'
+VLI, BODY, BOW = G.VLINE, '#f1e6e7', '#c9a3a9'                         # the light style (guidekit.py): pale fills, the bows a soft rose
+EDGE, GREY = G.EDGE, G.GREY
 mm = G.mm; cm = G.cm
 LEN_ = lambda k: f'{fmt(NUM["length"][k] / 100, 2)} m'
 TW, TL = NUM['tie']; BW, BL = NUM['bias']
@@ -34,9 +35,39 @@ W = {'en': dict(front='Front', back='Back', fold='fold', long='long', buy='buy {
                 b1='schräg zugeschnitten: {bw}', b2='längs gefaltet: {bh}', b3='ans Armloch genäht, {sa} breit', b4='nach innen gewendet, abgesteppt', out='außen', ins='innen',
                 t1='{tw}', t2='Kanten zur Mitte', t3='nochmal halb: {tq}', t4='offene Kante nähen', tend='ein Ende 1 cm eingeschlagen', lie='schräg, 45 Grad: die kleinen Pfeile parallel zum Bruch')}[L]
 W = {k: (v.format(bw=cm(BW), bh=cm(BW / 2), sa=cm(NUM['sa_arm']), tw=cm(TW), tq=cm(TW / 4)) if isinstance(v, str) and k != 'buy' else v) for k, v in W.items()}
-badge = lambda x, y, k, r=3.2: f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{RED}"/>' + txt(x, y + .1, str(k), r * 1.3, CREAM)
+badge = G.badge                                                        # a piece number: the number in a thin ring
 
 # ---------- pictures, in cm
+def unit(w, h):
+    "how thick lines are in a picture w by h: 1 when it shows at 3.6 px a unit, as the kit's lines are made for (at most 561 by 418 px at 1280 by 800)"
+    return 3.6 / min(561 / w, 418 / h)
+
+def sew(Q, u=1, dots=True):
+    "a sewing line (guidekit.py), its width and dashes times u"
+    return G.sew(Q, dots, G.SEW_W * u).replace(f'"{G.SEW_D}"', f'"{1.2 * u:.2f} {.8 * u:.2f}"')
+
+def fold(Q, u=1):
+    "a fold (guidekit.py), its width and dashes times u"
+    return line(Q, RED, G.FOLD_W * u, f'{2.4 * u:.2f} {1.4 * u:.2f}')
+
+def seams(segs, u=1):
+    "sewing lines: the ones that meet end to end joined into one, with a dot only at its two ends"
+    segs = [list(map(tuple, q)) for q in segs]; o = []
+    near = lambda a, b: math.dist(a, b) < .3
+    while segs:
+        c = segs.pop(0); grow = True
+        while grow:
+            grow = False
+            for i, q in enumerate(segs):
+                if near(c[-1], q[0]): c = c + q[1:]
+                elif near(c[-1], q[-1]): c = c + q[::-1][1:]
+                elif near(c[0], q[-1]): c = q[:-1] + c
+                elif near(c[0], q[0]): c = q[::-1][:-1] + c
+                else: continue
+                segs.pop(i); grow = True; break
+        o.append(sew(c, u))
+    return ''.join(o)
+
 def vest_svg(label, cls='pic', nums=True, only=None):
     "the vest, front and back, as page 2 of the PDF draws it, each piece that shows with its number (only='f': the front alone)"
     V = D['views']; o = []
@@ -45,15 +76,15 @@ def vest_svg(label, cls='pic', nums=True, only=None):
     for l in V['lines']:
         if not keep(l['p']): continue
         w, f = l['w'], l['fill']
-        if f and abs(w - .69) < 1e-6: o.append(poly(l['p'], FACE, INK, .4))         # the inside of the back, through the neck
-        elif f and w >= .6: o.append(poly(l['p'], BODY, INK, .45))                   # the vest
-        elif f: o.append(poly(l['p'], BOW, '#2a1518', .25))                          # the bows
-        elif w >= .6: o.append(line(l['p'], INK, .5))                               # the front edges, where they meet
-        else: o.append(line(l['p'], ROSE2, .4))                                     # seams and darts
+        if f and abs(w - .69) < 1e-6: o.append(poly(l['p'], FACE, EDGE, .3))        # the inside of the back, through the neck
+        elif f and w >= .6: o.append(poly(l['p'], BODY, EDGE, .35))                  # the vest
+        elif f: o.append(poly(l['p'], BOW, EDGE, .2))                                # the bows
+        elif w >= .6: o.append(line(l['p'], EDGE, .35))                             # the front edges, where they meet
+        else: o.append(line(l['p'], GREY, .25))                                     # seams and darts
     for t in V['texts']:
         if only and (only == 'f') != (t['x'] < mid): continue
-        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + .4, W['front' if t['t'] == 'Front' else 'back'], 4.6, RED))
-        elif nums: o.append(badge(t['x'], t['y'] - .3, t['t'], 2.3))
+        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + .4, W['front' if t['t'] == 'Front' else 'back'], 4.6, INK, 600))
+        elif nums: o.append(badge(t['x'], t['y'] - .3, t['t'], 2.6))
     Q = [q for l in V['lines'] if keep(l['p']) for q in l['p']]
     x0, x1 = min(q[0] for q in Q) - 1, max(q[0] for q in Q) + 1; y0, y1 = min(q[1] for q in Q) - 1, max(q[1] for q in Q) + 6
     return svg(f'{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}', ''.join(o), label, cls)
@@ -64,18 +95,23 @@ def pieces_svg(label):
     for n in ('A', 'B'):
         sh = D['sheets'][n]
         for g in sh:
-            T = lambda q: (q[0] + ox, q[1]); o.append(poly([T(q) for q in g['cut']], VLI if g['k'] in '45' else PAP, INK, .3))
-            for e in g['fold']: o.append(line([T(q) for q in e], RED, .7, '2.4 1.2'))
-            if g['dart']: o.append(line([T(q) for q in g['dart'] + g['dart'][:1]], MUTE, .3))
+            T = lambda q: (q[0] + ox, q[1]); o.append(poly([T(q) for q in g['cut']], VLI if g['k'] in '45' else PAP, EDGE, .4))
+            for e in g['fold']: o.append(G.fold([T(q) for q in e], .35))
+            if g['dart']: o.append(line([T(q) for q in g['dart'] + g['dart'][:1]], GREY, .25))
             x, y = T(g['label']); o.append(badge(x, y, g['k'], 3.6 if g['k'] in '123' else 2.6))
             hmax = max(hmax, max(q[1] for q in g['cut']))
         ox += max(q[0] for g in sh for q in g['cut']) + 5
     return svg(f'-1 -1 {ox - 3:.1f} {hmax + 2:.1f}', ''.join(o), label)
 
 def step_svg(rows, label):
-    """the pieces a sewing step names, each with its number, and the edges it sews in red.
+    """the pieces a sewing step names, each with its number, and the edges it sews as sewing lines.
     rows: lists of (piece, how, edges): how has m (mirrored), o (opened out on its fold), i (interfacing on it),
-    d (the dart in red, with its dots), n (the notches in red), t (the ties sewn on at the tie notches)"""
+    d (the dart as a sewing line, with its dots), n (the notches in red), t (the ties sewn on at the tie notches)"""
+    _, w, h = step_body(rows, 1); body, w, h = step_body(rows, unit(w + 4, h + 4))
+    return svg(f'-2 -2 {w + 4:.1f} {h + 4:.1f}', body, label)
+
+def step_body(rows, u):
+    "step_svg's drawing, its lines u thick: (body, w, h)"
     o = []; y = 0; wmax = 0
     for row in rows:
         items = []
@@ -90,25 +126,25 @@ def step_svg(rows, label):
         for k, how, hl, pc, ring, fs, x0, a0, a1, b0, b1 in items:
             dx, dy = x - a0, y - b0; T = lambda q, f: (f(q)[0] + dx, f(q)[1] + dy)
             fill = VLI if 'i' in how else FAB
-            for f in fs: o.append(poly([T(q, f) for q in ring], fill, INK, .35))
+            for f in fs: o.append(poly([T(q, f) for q in ring], fill, EDGE, G.CUT_W * u))
             if 'o' in how:
-                fx = x0 + dx; o.append(line([(fx, min(q[1] for q in ring) + dy - .5), (fx, max(q[1] for q in ring) + dy + .5)], MUTE, .4, '1.6 1'))
+                fx = x0 + dx; ys = [q[1] + dy for q in ring if abs(q[0] - x0) < .05]; w_ = G.CUT_W * u
+                if ys: o.append(line([(fx, min(ys) + 1.5 * w_), (fx, max(ys) - 1.5 * w_)], fill, 2 * w_))      # no cut edge on the fold: it is folded
+                o.append(fold([(fx, min(q[1] for q in ring) + dy - .5), (fx, max(q[1] for q in ring) + dy + .5)], u))
             if pc['dart']:
                 for f in fs:
                     dp = [T(q, f) for q in pc['dart']]
-                    o.append(line(dp + dp[:1], RED if 'd' in how else ROSE2, .8 if 'd' in how else .3))
-                    if 'd' in how: o += [f'<circle cx="{q[0]:.2f}" cy="{q[1]:.2f}" r=".8" fill="{RED}"/>' for q in dp]
-            for e in pc['edges']:
-                if e['l'] in hl:
-                    for f in fs: o.append(line([T(q, f) for q in e['p']], RED, 1.1))
+                    if 'd' in how: o.append(sew(dp + dp[:1], u, False) + ''.join(f'<circle cx="{q[0]:.2f}" cy="{q[1]:.2f}" r="{.55 * u:.2f}" fill="{G.SEW}"/>' for q in dp))
+                    else: o.append(line(dp + dp[:1], GREY, .25 * u))
+            o.append(seams([[T(q, f) for q in e['p']] for e in pc['edges'] if e['l'] in hl for f in fs], u))
             if 'n' in how:
-                for f in fs: o += [f'<circle cx="{T(q, f)[0]:.2f}" cy="{T(q, f)[1]:.2f}" r=".9" fill="{RED}"/>' for q in pc['notches']]
+                for f in fs: o += [f'<circle cx="{T(q, f)[0]:.2f}" cy="{T(q, f)[1]:.2f}" r="{.7 * u:.2f}" fill="{RED}"/>' for q in pc['notches']]
             if 't' in how:
                 cfx = next(e['p'][0][0] for e in pc['edges'] if e['l'] == 'cf')
                 for f in fs:
                     for j, q in enumerate(n for n in pc['notches'] if abs(n[0] - cfx) < .05):
                         a, b = T((cfx, q[1] - TW / 8), f), T((cfx - 8, q[1] + TW / 8), f)
-                        o.append(f'<rect x="{min(a[0], b[0]):.2f}" y="{a[1]:.2f}" width="{abs(b[0] - a[0]):.2f}" height="{b[1] - a[1]:.2f}" fill="{BOW}" stroke="#5a0d18" stroke-width=".2"/>')
+                        o.append(f'<rect x="{min(a[0], b[0]):.2f}" y="{a[1]:.2f}" width="{abs(b[0] - a[0]):.2f}" height="{b[1] - a[1]:.2f}" fill="{BOW}" stroke="{EDGE}" stroke-width="{.2 * u:.2f}"/>')
                         if j == 0: c = T((cfx - 4.5, q[1] - 3.4), f); o.append(badge(c[0], c[1], '6', 2.4))
             lx, ly = pc['label']; y0r, y1r = min(q[1] for q in ring), max(q[1] for q in ring)
             cy = (y0r + y1r) / 2 if y1r - y0r < 14 else min(max(ly + 6, y0r + 4), y1r - 4)
@@ -119,7 +155,7 @@ def step_svg(rows, label):
             o.append(badge(c[0], c[1], k, 3.4))
             x += a1 - a0 + 6
         wmax = max(wmax, x - 6); y += hrow + 6
-    return svg(f'-2 -2 {wmax + 4:.1f} {y - 6 + 4:.1f}', ''.join(o), label)
+    return ''.join(o), wmax, y - 6
 
 def two_lines(x, y, t, fs, col=INK, w=700, anchor='middle'):
     "a caption on two lines, split at its colon or nearest its middle"
@@ -131,45 +167,45 @@ def two_lines(x, y, t, fs, col=INK, w=700, anchor='middle'):
 
 def bias_svg(label):
     "the armhole strip, seen from its end: cut, folded in two, sewn on, turned inside and topstitched"
-    o = []; k = 5; th = .9                                               # 1 cm = 5 units; a layer of fabric is drawn this thick
+    o = []; k = 5; th = .9; u = .6                                       # 1 cm = 5 units; a layer of fabric is drawn this thick; it shows at about 6 px a unit
     def strip(x, y, wid, fold_left=True):
         "a strip folded in two, its fold on the left, its cut edges on the right"
         return (f'<path d="M{x + wid:.2f} {y:.2f}L{x + th:.2f} {y:.2f}Q{x - th:.2f} {y + th:.2f} {x + th:.2f} {y + 2 * th:.2f}L{x + wid:.2f} {y + 2 * th:.2f}" '
                 f'fill="none" stroke="{BOW}" stroke-width="{th * .9:.2f}" stroke-linecap="butt"/>')
     # 1: flat, cut on the bias
-    o.append(f'<rect x="8" y="9" width="{BW * k:.1f}" height="{th:.1f}" fill="{BOW}"/>' + badge(8 + BW * k / 2, 4.5, '7', 2.6) + two_lines(8 + BW * k / 2, 15, W['b1'], 3.0))
+    o.append(f'<rect x="8" y="9" width="{BW * k:.1f}" height="{th:.1f}" fill="{BOW}" stroke="{EDGE}" stroke-width=".12"/>' + badge(8 + BW * k / 2, 4.5, '7', 2.6) + two_lines(8 + BW * k / 2, 15, W['b1'], 3.0, INK, 600))
     # 2: folded in two
-    x2 = 52; o.append(strip(x2, 8.6, BW / 2 * k) + badge(x2 + BW * k / 4, 4.5, '7', 2.6) + two_lines(x2 + BW * k / 4, 15, W['b2'], 3.0))
+    x2 = 52; o.append(strip(x2, 8.6, BW / 2 * k) + badge(x2 + BW * k / 4, 4.5, '7', 2.6) + two_lines(x2 + BW * k / 4, 15, W['b2'], 3.0, INK, 600))
     # 3: sewn on the armhole, raw edges together
-    x3, e3, y3 = 2, 40, 34; o.append(f'<rect x="{x3}" y="{y3 + 2.2}" width="{e3 - x3}" height="{th}" fill="{BODY}" stroke="{INK}" stroke-width=".15"/>')
+    x3, e3, y3 = 2, 40, 34; o.append(f'<rect x="{x3}" y="{y3 + 2.2}" width="{e3 - x3}" height="{th}" fill="{BODY}" stroke="{EDGE}" stroke-width=".15"/>')
     o.append(strip(e3 - BW / 2 * k, y3, BW / 2 * k)); sx = e3 - NUM['sa_arm'] * k
-    o.append(line([(sx, y3 - 2.5), (sx, y3 + 5.5)], RED, .5, '.9 .6') + txt(sx, y3 - 4.2, cm(NUM['sa_arm']), 2.8, RED))
+    o.append(sew([(sx, y3 - 2.5), (sx, y3 + 5.5)], u) + txt(sx, y3 - 4.2, cm(NUM['sa_arm']), 2.8, RED, 600))
     o.append(badge(e3 - BW / 2 * k - 3.5, y3 + .9, '7', 2.4) + ''.join(badge(8 + i * 6, y3 + 7.5, n, 2.2) for i, n in enumerate('123')))
-    o.append(two_lines((x3 + e3) / 2, y3 + 13.5, W['b3'], 3.0))
+    o.append(two_lines((x3 + e3) / 2, y3 + 13.5, W['b3'], 3.0, INK, 600))
     # 4: turned inside, topstitched 8 mm from the edge
-    x4, e4, y4 = 52, 92, 34; o.append(f'<rect x="{x4}" y="{y4}" width="{e4 - x4}" height="{th}" fill="{BODY}" stroke="{INK}" stroke-width=".15"/>')
+    x4, e4, y4 = 52, 92, 34; o.append(f'<rect x="{x4}" y="{y4}" width="{e4 - x4}" height="{th}" fill="{BODY}" stroke="{EDGE}" stroke-width=".15"/>')
     o.append(strip(e4 - BW / 2 * k + 1.2, y4 + th + .3, BW / 2 * k - 1.2).replace(f'M{e4 - BW / 2 * k + 1.2 + BW / 2 * k - 1.2:.2f}', f'M{e4:.2f}'))
-    tx = e4 - .8 * k; o.append(line([(tx, y4 - 2.5), (tx, y4 + 5.5)], RED, .5, '.9 .6') + txt(tx, y4 - 4.2, '8 mm', 2.8, RED))
-    o.append(txt(x4 + 1, y4 - 2.2, W['out'], 2.8, MUTE, 600, 'start') + txt(x4 + 1, y4 + 4.6, W['ins'], 2.8, MUTE, 600, 'start'))
-    o.append(badge(e4 - 14, y4 + 7.8, '7', 2.4) + two_lines((x4 + e4) / 2, y4 + 13.5, W['b4'], 3.0))
+    tx = e4 - .8 * k; o.append(sew([(tx, y4 - 2.5), (tx, y4 + 5.5)], u) + txt(tx, y4 - 4.2, '8 mm', 2.8, RED, 600))
+    o.append(txt(x4 + 1, y4 - 2.2, W['out'], 2.8, GREY, 400, 'start') + txt(x4 + 1, y4 + 4.6, W['ins'], 2.8, GREY, 400, 'start'))
+    o.append(badge(e4 - 14, y4 + 7.8, '7', 2.4) + two_lines((x4 + e4) / 2, y4 + 13.5, W['b4'], 3.0, INK, 600))
     return svg('0 0 96 54', ''.join(o), label)
 
 def tie_svg(label):
     "a tie strip folded in four, seen from its end, then the finished tie"
-    o = []; k = 3; y = 8
+    o = []; k = 3; y = 8; u = .6                                         # it shows at about 6 px a unit
     def sec(x, kind):
-        if kind == 0: return line([(x, y), (x + 4 * k, y)], INK, .6)
-        if kind == 1: return line([(x + 1 * k, y - .9), (x + .15 * k, y - .9), (x, y - .45), (x + .15 * k, y), (x + 1.85 * k, y), (x + 2 * k, y - .45), (x + 1.85 * k, y - .9), (x + 1 * k, y - .9)], INK, .6)
-        s_ = line([(x + 1 * k, y), (x + .15 * k, y), (x, y - 1.2), (x + .15 * k, y - 2.4), (x + 1 * k, y - 2.4)], INK, .6) + line([(x + 1 * k, y - .8), (x + .3 * k, y - .8)], INK, .5) + line([(x + 1 * k, y - 1.6), (x + .3 * k, y - 1.6)], INK, .5)
-        if kind == 3: s_ += line([(x + .85 * k, y - 3.4), (x + .85 * k, y + 1)], RED, .45, '.8 .6')
+        if kind == 0: return line([(x, y), (x + 4 * k, y)], EDGE, .4)
+        if kind == 1: return line([(x + 1 * k, y - .9), (x + .15 * k, y - .9), (x, y - .45), (x + .15 * k, y), (x + 1.85 * k, y), (x + 2 * k, y - .45), (x + 1.85 * k, y - .9), (x + 1 * k, y - .9)], EDGE, .4)
+        s_ = line([(x + 1 * k, y), (x + .15 * k, y), (x, y - 1.2), (x + .15 * k, y - 2.4), (x + 1 * k, y - 2.4)], EDGE, .4) + line([(x + 1 * k, y - .8), (x + .3 * k, y - .8)], EDGE, .3) + line([(x + 1 * k, y - 1.6), (x + .3 * k, y - 1.6)], EDGE, .3)
+        if kind == 3: s_ += sew([(x + .85 * k, y - 3.4), (x + .85 * k, y + 1)], u)
         return s_
     caps = (W['t1'], W['t2'], W['t3'], W['t4']); xs = (2, 32, 60, 84); wd = (12, 6, 3, 3)
     for i, (x, c) in enumerate(zip(xs, caps)): o.append(sec(x, i) + two_lines(x + wd[i] / 2, y + 5, c, 2.9, INK, 600))
-    for i in range(3): o.append(line([(xs[i] + wd[i] + 3, y - 1), (xs[i + 1] - 3, y - 1)], MUTE, .4, '1 .8'))
+    for i in range(3): o.append(line([(xs[i] + wd[i] + 3, y - 1), (xs[i + 1] - 3, y - 1)], G.LEAD, .25, '1 .8'))
     sy = y + 17; s_ = 2.0; Ln = 40 * s_ / 2                             # the finished tie, drawn shorter than it is
-    o.append(f'<rect x="4" y="{sy}" width="{Ln:.1f}" height="{1.2 * s_:.1f}" fill="{BOW}" stroke="#5a0d18" stroke-width=".25"/>')
-    o.append(line([(4 + Ln - 2.2, sy), (4 + Ln - 2.2, sy + 1.2 * s_)], CREAM, .3, '.6 .5') + line([(4, sy + .35), (4 + Ln - 2.2, sy + .35)], CREAM, .25, '.6 .5'))
-    o.append(badge(4 + Ln / 2, sy - 3.2, '6', 2.4) + txt(4 + Ln + 3, sy + 1.2, W['tend'], 3.0, RED, 700, 'start'))
+    o.append(f'<rect x="4" y="{sy}" width="{Ln:.1f}" height="{1.2 * s_:.1f}" fill="{BOW}" stroke="{EDGE}" stroke-width=".25"/>')
+    o.append(sew([(4 + Ln - 2.2, sy), (4 + Ln - 2.2, sy + 1.2 * s_)], .5, False) + sew([(4, sy + .45), (4 + Ln - 2.2, sy + .45)], .5, False))
+    o.append(badge(4 + Ln / 2, sy - 3.2, '6', 2.4) + txt(4 + Ln + 3, sy + 1.2, W['tend'], 3.0, INK, 600, 'start'))
     return svg(f'0 0 98 {sy + 8:.1f}', ''.join(o), label)
 
 # ---------- the slides

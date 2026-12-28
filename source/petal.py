@@ -23,8 +23,9 @@ SHOP, VIDEO, SHORT = 'https://dressmakingamore.com/products/petalbloombundle', '
 VIDEO_ID = '4TicZxhzn0s'
 LEVEL = 4                     # the top: strapless, close-fitting, seven curved panels, a lining, facings and an invisible zip
 ELASTIC = 0.8                 # m of 2.5 cm elastic for the skirt, as the skirt's PDF says
-INK, PAP, PAPD, ROSE, ROSE2, SKW, FAB, RED, CREAM, MUTE = '#2a1518', '#fffaf0', '#f4e2a6', '#e7bfc3', '#a5545d', '#fffdf9', '#ead2d4', '#7c1220', '#fff4ea', '#8a5a60'
-LIN, WRONG = '#e3e4f1', '#f6ecdc'                                    # the lining, the wrong side of the fabric
+INK, PAP, PAPD, ROSE, ROSE2, SKW, FAB, RED = G.INK, G.PAP, '#f7ebc4', '#f5e4e5', '#a8a2a0', G.WRONG, G.FAB, G.RED   # the light style (guidekit.py); PAPD: printed side down
+LIN, WRONG = G.LINING, G.VLINE                                       # the lining; the wrong side, with its interfacing on it
+EDGE, GREY, LAV, sew, fold, badge = G.EDGE, G.GREY, G.LAV, G.sew, G.fold, G.badge   # pale fills, thin lines, numbers in a thin ring
 W = {'en': dict(front='Front', back='Back', panel='skirt: 8 panels', sel='selvedge', down='printed side down', fold='fold', len='from the waist', m='m', foldcut='fold: don’t cut', meet='the selvedges meet here',
                 cap=('1. No fold: {L}', '2. On the fold: {F}'), selA='selvedge A', selB='selvedge B', long='long', buy='buy {x}', one='one layer', right='right side up', wrong=('wrong side', 'interfacing on it'),
                 cut_end='cut end', flat='opened out, not folded', sheetC='sheet C', turned='turned over', waist='waist', hem='hem', FOLD='FOLD', lining='lining', paper='paper of {k}'),
@@ -49,8 +50,6 @@ def centroid(Q):
     a = cx = cy = 0
     for (x0, y0), (x1, y1) in zip(Q, Q[1:] + Q[:1]): c = x0 * y1 - x1 * y0; a += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c
     return (cx / (3 * a), cy / (3 * a)) if abs(a) > 1e-9 else Q[0]
-def badge(x, y, k, r=3.2):
-    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{RED}"/>' + txt(x, y + .1, str(k), r * (1.05 if len(str(k)) > 1 else 1.3), CREAM)
 
 def _hit(a, b, c, d):
     "where segment ab crosses segment cd: (t along ab, the point) or None"
@@ -137,23 +136,23 @@ def outfit_svg(label, cls='pic'):
     V = D['views']; o = []
     for l in V['lines']:
         top = l['part'] == 'top'
-        if l['close']: o.append(poly(l['p'], ROSE if top else SKW, INK, .35))
-        elif top: o.append(line(l['p'], INK if len(l['p']) == 2 else ROSE2, .45 if len(l['p']) == 2 else .3))   # two points: the zip
-        else: o.append(line(l['p'], '#c4b2aa', .22))
+        if l['close']: o.append(poly(l['p'], ROSE if top else SKW, EDGE, .35))
+        elif top: o.append(line(l['p'], EDGE if len(l['p']) == 2 else ROSE2, .4 if len(l['p']) == 2 else .25))   # two points: the zip
+        else: o.append(line(l['p'], '#cfcac7', .2))
     for t in V['texts']:
-        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.2, RED))
-        elif t['t'].isdigit(): o.append(badge(t['x'], t['y'] - .9, t['t'], 1.9))
-        else: o.append(txt(t['x'], t['y'], W['panel'], 2.6, MUTE, 600))
+        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.2, INK, 600))
+        elif t['t'].isdigit(): o.append(badge(t['x'], t['y'] - .9, t['t'], 2.1))
+        else: o.append(txt(t['x'], t['y'], W['panel'], 2.6, GREY, 400))
     Q = [q for l in V['lines'] for q in l['p']]; x0, x1 = min(q[0] for q in Q) - 1, max(q[0] for q in Q) + 1; y0, y1 = min(q[1] for q in Q) - 1, max(q[1] for q in Q) + 6.5
     return svg(f'{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}', ''.join(o), label, cls)
 
 def pieces_svg(label):
     "sheet A (the top, 1 to 7) above sheet B (the facings, 8 to 12), as the PDFs lay them"
     o = []; dy = max(q[1] for g in D['A'] for q in g['cut']) + 7; wmax = 0
-    for sheet, oy, fill in ((D['A'], 0, PAP), (D['B'], dy, '#f3e3cf')):
+    for sheet, oy, fill in ((D['A'], 0, PAP), (D['B'], dy, G.FACE)):
         for g in sheet:
-            T = lambda q: (q[0], q[1] + oy); o.append(poly([T(q) for q in g['cut']], fill, INK, .3))
-            for c in g['lines']: o.append(line([T(q) for q in c], RED, .45, '1.2 .9'))
+            T = lambda q: (q[0], q[1] + oy); o.append(poly([T(q) for q in g['cut']], fill, EDGE, G.CUT_W))
+            for c in g['lines']: o.append(line([T(q) for q in c], RED, .3, '1.2 .9'))
             x, y = T(g['label']); o.append(badge(x, y, g['k'], 3.4))
             wmax = max(wmax, max(q[0] for q in g['cut']))
     h = dy + max(q[1] for g in D['B'] for q in g['cut'])
@@ -163,75 +162,76 @@ def lining_svg(label):
     "sheet A again: each paper piece faint, and the part between its dotted lines that is the lining, 13 to 19"
     o = []
     for g in D['A']:
-        o.append(poly([tuple(q) for q in g['cut']], PAP, MUTE, .25))
-        Ql = SHAPES[str(g['k'] + 12)]; o.append(poly(Ql, LIN, INK, .35))
-        for c in g['lines']: o.append(line(c, RED, .45, '1.2 .9'))
+        o.append(poly([tuple(q) for q in g['cut']], PAP, G.LEAD, .25))
+        Ql = SHAPES[str(g['k'] + 12)]; o.append(poly(Ql, LIN, EDGE, G.CUT_W))
+        for c in g['lines']: o.append(line(c, RED, .3, '1.2 .9'))
         cx = (min(q[0] for q in Ql) + max(q[0] for q in Ql)) / 2; cy = (min(q[1] for q in Ql) + max(q[1] for q in Ql)) / 2
-        o.append(badge(cx, cy, g['k'] + 12, 3.4)); o.append(txt(cx, min(q[1] for q in g['cut']) - 2.2, W['paper'].format(k=g['k']), 2.4, MUTE, 600))
+        o.append(badge(cx, cy, g['k'] + 12, 3.4)); o.append(txt(cx, min(q[1] for q in g['cut']) - 2.2, W['paper'].format(k=g['k']), 2.4, GREY, 400))
     w = max(q[0] for g in D['A'] for q in g['cut']); h = max(q[1] for g in D['A'] for q in g['cut'])
     return svg(f'-1 -6 {w + 2:.1f} {h + 7:.1f}', ''.join(o), label)
 
 def half_svg(label):
     "the half panel as sheet C prints it: its FOLD edge, the grain, the waist at the top"
     S = D['skirt']; m, t = 8, 9; T = lambda q: (q[0] + m, q[1] + t)
-    o = [poly([T(q) for q in HALF], PAP, INK, .35)]
-    for e in S['fin'][1:]: o.append(line([T(q) for q in e], INK, .25, '1.4 1'))
-    f0, f1 = T(S['cut'][0][0]), T(S['cut'][0][-1]); o.append(line([f0, f1], RED, .6, '2.4 1.2'))
+    o = [poly([T(q) for q in HALF], PAP, 'none', 0), line([T(q) for q in HALF], EDGE, G.CUT_W)]   # the cut edge, but not along the FOLD edge
+    for e in S['fin'][1:]: o.append(sew([T(q) for q in e]))
+    f0, f1 = T(S['cut'][0][0]), T(S['cut'][0][-1]); o.append(fold([f0, f1]))
     wy, hy = min(q[1] for q in HALF), max(q[1] for q in HALF); hx = max(q[0] for q in HALF)
-    o.append(txt(m - 2.6, t + (wy + hy) / 2, W['FOLD'], 3.6, RED, 700, 'middle', -90))
-    o.append(C.arrow((m + hx * .45, t + wy + 18), (m + hx * .45, t + hy - 18), .35, 1.6, MUTE))
+    o.append(txt(m - 2.6, t + (wy + hy) / 2, W['FOLD'], 3.6, RED, 600, 'middle', -90))
+    o.append(C.arrow((m + hx * .45, t + wy + 18), (m + hx * .45, t + hy - 18), .25, 1.4, GREY))
     o.append(txt(m + 6, t + wy - 3, W['waist'], 3.6, INK, 600, 'start') + txt(m + hx / 2, t + hy + 4.2, W['hem'], 3.6, INK, 600))
-    o.append(badge(m + hx * .62, t + (wy + hy) * .45, '1', 4))
+    o.append(badge(m + hx * .24, t + (wy + hy) * .45, '1', 4))                 # between the FOLD and the grain arrow, clear of the edge
     return svg(f'0 0 {hx + m + 4:.1f} {t + hy + 8:.1f}', ''.join(o), label)
 
 def panel_svg(label, traced=False):
     "one whole skirt panel: the half of sheet C and its mirror, with its widths and length; traced: the mirror still to draw"
     S = D['skirt']; ring_ = [q for e in S['cut'] for q in e[:-1]]; mir = lambda q: (-q[0], q[1]); m, t = 33, 9
     T = lambda q: (q[0] + m, q[1] + t); Tm = lambda q: T(mir(q))
-    o = [poly([T(q) for q in ring_], PAP, INK, .35), poly([Tm(q) for q in ring_], 'none' if traced else PAP, INK, .35 if not traced else .3)]
-    if traced: o[-1] = f'<path d="{pth([Tm(q) for q in ring_])}" fill="#fffdf9" stroke="{INK}" stroke-width=".35" stroke-dasharray="1.6 1.1"/>'
-    for e in S['fin'][1:]: o += [line([T(q) for q in e], INK, .25, '1.4 1'), line([Tm(q) for q in e], INK, .25, '1.4 1')]
-    f0, f1 = T(S['cut'][0][0]), T(S['cut'][0][-1]); o.append(line([f0, f1], RED, .5, '2.4 1.2'))
+    o = [poly([T(q) for q in ring_], PAP, 'none', 0), poly([Tm(q) for q in ring_], G.WRONG if traced else PAP, 'none', 0), line([T(q) for q in HALF], EDGE, G.CUT_W)]
+    o.append(line([Tm(q) for q in HALF], EDGE, .35, '1.6 1.1') if traced else line([Tm(q) for q in HALF], EDGE, G.CUT_W))   # traced: the half still to draw
+    for e in S['fin'][1:]: o += [sew([T(q) for q in e]), sew([Tm(q) for q in e])]
+    f0, f1 = T(S['cut'][0][0]), T(S['cut'][0][-1]); o.append(fold([f0, f1]))
     wy, hy = min(q[1] for q in ring_), max(q[1] for q in ring_)
-    o.append(txt(m, t + wy - 3, cm(NUM['sk_top']), 4.2, RED))
-    o.append(txt(m, t + hy + 4.5, cm(NUM['sk_hem']), 4.2, RED))
+    o.append(txt(m, t + wy - 3, cm(NUM['sk_top']), 4.2, RED, 600))
+    o.append(txt(m, t + hy + 4.5, cm(NUM['sk_hem']), 4.2, RED, 600))
     yw, yh = S['fin'][3][0][1], S['fin'][1][0][1]; x = m + 6
-    o.append(C.arrow((x, t + yw + .3), (x, t + yh - .3), .35, 1.6, RED)); o.append(txt(x + 2.2, t + (yw + yh) / 2, f'{cm(NUM["sk_len"])} {W["len"]}', 4.2, RED, 700, 'middle', -90))
+    o.append(C.arrow((x, t + yw + .3), (x, t + yh - .3), .25, 1.4, RED)); o.append(txt(x + 2.2, t + (yw + yh) / 2, f'{cm(NUM["sk_len"])} {W["len"]}', 4.2, RED, 600, 'middle', -90))
     o.append(txt(m - 2, t + (yw + yh) * .72, W['fold'], 3.6, RED, 600, 'middle', -90))
-    if traced: o.append(txt(m + 18, t + hy * .86, W['sheetC'], 3.4, INK, 700) + txt(m - 17, t + hy * .86, W['turned'], 3.4, MUTE, 700))
-    o.append(badge(m + 13, t + (wy + hy) * .5, '1', 4))
+    if traced: o.append(txt(m + 18, t + hy * .86, W['sheetC'], 3.4, INK, 600) + txt(m - 17, t + hy * .86, W['turned'], 3.4, GREY, 400))
+    o.append(badge(m + 15.5, t + (wy + hy) * .62, '1', 4))                     # lower, where the panel is wider: clear of the length
     return svg(f'0 0 {2 * m:.1f} {t + hy + 9:.1f}', ''.join(o), label)
 
 def layout_svg(key, label, by_side=True):
-    "fabric opened out in one layer, its length along the picture: the pieces as the program laid them"
+    """fabric opened out in one layer, its length along the picture: the pieces as the program laid them.
+    Drawn small (two_ways), so its thin lines are a little wider than the big layouts' to look the same"""
     lt = D['layouts'][key]; Fw, Ln = lt['width'], lt['length']; m, top = 4, 10; T = lambda q: (q[1] + m, q[0] + top)
-    o = [f'<rect x="{m}" y="{top}" width="{Ln:.1f}" height="{Fw}" fill="{FAB}"/>', line([(m, top), (m + Ln, top)], MUTE, .6), line([(m, top + Fw), (m + Ln, top + Fw)], MUTE, .6),
-         txt(m + 1, top - 3.4, W['sel'], 4.2, MUTE, 600, 'start'), txt(m + 1, top + Fw + 3.6, W['sel'], 4.2, MUTE, 600, 'start')]
+    o = [f'<rect x="{m}" y="{top}" width="{Ln:.1f}" height="{Fw}" fill="{LAV}" stroke="{GREY}" stroke-width=".6"/>',
+         txt(m + 1, top - 3.4, W['sel'], 4.2, GREY, 600, 'start'), txt(m + 1, top + Fw + 3.6, W['sel'], 4.2, GREY, 600, 'start')]
     for k in range(1, int(Ln // 50) + 1):
-        x = m + k * 50; o.append(line([(x, top + Fw), (x, top + Fw + 1.4)], MUTE, .5)); o.append(txt(x, top + Fw + 3.6, f'{fmt(k / 2, 1 if k % 2 else 0)} {W["m"]}', 4.2, MUTE, 600))
+        x = m + k * 50; o.append(line([(x, top + Fw), (x, top + Fw + 1.4)], GREY, .5)); o.append(txt(x, top + Fw + 3.6, f'{fmt(k / 2, 1 if k % 2 else 0)} {W["m"]}', 4.2, GREY, 600))
     downs = False
     for p_ in lt['pieces']:
         Q = [T(q) for q in p_['cut']]; d = by_side and p_['mirror']; downs |= d
-        o.append(poly(Q, PAPD if d else PAP, INK, .3))
+        o.append(poly(Q, PAPD if d else PAP, EDGE, .7))
         c = centroid(Q); o.append(badge(c[0], c[1], '1' if p_['k'] == 'S' else p_['k'], 6))
-    o.append(line([(m + Ln, top - 4), (m + Ln, top + Fw + 4)], RED, .6, '1.5 1') + txt(m + Ln + 1.5, top + Fw / 2, f'{fmt(Ln / 100, 2)} {W["m"]}', 5, RED, 700, 'start'))
+    o.append(line([(m + Ln, top - 4), (m + Ln, top + Fw + 4)], GREY, .6, '1.5 1') + txt(m + Ln + 1.5, top + Fw / 2, f'{fmt(Ln / 100, 2)} {W["m"]}', 5, INK, 600, 'start'))
     h = top + Fw + 8
-    if downs: o.append(f'<rect x="{m + Ln - 52}" y="{h - 2.6}" width="5" height="3.6" fill="{PAPD}" stroke="{INK}" stroke-width=".3"/>' + txt(m + Ln - 45.5, h - .8, W['down'], 4.2, INK, 600, 'start')); h += 4
+    if downs: o.append(f'<rect x="{m + Ln - 52}" y="{h - 2.6}" width="5" height="3.6" fill="{PAPD}" stroke="{EDGE}" stroke-width=".5"/>' + txt(m + Ln - 45.5, h - .8, W['down'], 4.2, INK, 600, 'start')); h += 4
     return svg(f'0 0 {Ln + m + 24:.1f} {h:.1f}', ''.join(o), label, 'lay')
 
 def fold_svg(label):
     "the skirt cut on the fold: the fabric folded so the selvedges meet in the middle, half panels along both folds"
     ring_ = HALF; py0 = min(q[1] for q in ring_); PL = max(q[1] for q in ring_) - py0
     Hh, Ln, m, top = 70, NUM['foldlen'], 4, 10; c0 = centroid(ring_)
-    o = [f'<rect x="{m}" y="{top}" width="{Ln:.1f}" height="{Hh}" fill="{FAB}"/>', line([(m, top + Hh / 2), (m + Ln, top + Hh / 2)], MUTE, .5)]
+    o = [f'<rect x="{m}" y="{top}" width="{Ln:.1f}" height="{Hh}" fill="{LAV}" stroke="{GREY}" stroke-width=".3"/>', line([(m, top + Hh / 2), (m + Ln, top + Hh / 2)], GREY, .3)]
     for row in (0, 1):
         for i in range(NUM['n'] // 2):
             T = lambda q, i=i, row=row: (m + i * PL + q[1] - py0, top + (q[0] if row == 0 else Hh - q[0]))
-            o.append(poly([T(q) for q in ring_], PAP, INK, .3)); c = T(c0); o.append(badge(c[0], c[1], '1', 5))
-    for yy in (top, top + Hh): o.append(line([(m, yy), (m + Ln, yy)], RED, .9, '2.4 1.2'))
-    o += [txt(m + 1, top - 3.4, W['foldcut'], 4.2, RED, 700, 'start'), txt(m + 1, top + Hh + 3.6, W['foldcut'], 4.2, RED, 700, 'start'),
-          txt(m + Ln - 2, top + Hh / 2 - 2.2, W['meet'], 3.6, MUTE, 600, 'end'),
-          line([(m + Ln, top - 4), (m + Ln, top + Hh + 4)], RED, .6, '1.5 1'), txt(m + Ln + 1.5, top + Hh / 2, f'{fmt(Ln / 100, 2)} {W["m"]}', 5, RED, 700, 'start')]
+            o.append(poly([T(q) for q in ring_], PAP, EDGE, .35)); c = T(c0); o.append(badge(c[0], c[1], '1', 5))
+    for yy in (top, top + Hh): o.append(line([(m, yy), (m + Ln, yy)], RED, .5, G.FOLD_D))
+    o += [txt(m + 1, top - 3.4, W['foldcut'], 4.2, RED, 600, 'start'), txt(m + 1, top + Hh + 3.6, W['foldcut'], 4.2, RED, 600, 'start'),
+          txt(m + Ln - 2, top + Hh / 2 - 2.2, W['meet'], 3.6, GREY, 400, 'end'),
+          line([(m + Ln, top - 4), (m + Ln, top + Hh + 4)], GREY, .3, '1.5 1'), txt(m + Ln + 1.5, top + Hh / 2, f'{fmt(Ln / 100, 2)} {W["m"]}', 5, INK, 600, 'start')]
     return svg(f'0 0 {Ln + m + 24:.1f} {top + Hh + 8:.1f}', ''.join(o), label, 'lay')
 
 def two_ways(label, l, f):
@@ -241,12 +241,12 @@ def two_ways(label, l, f):
 
 def flat_svg(label):
     "the fabric opened out in one layer, right side up, a corner turned back to show the wrong side with its interfacing"
-    w, h, x0, y0 = 110, 62, 12, 10; X, Y = x0 + w, y0 + h; k = 30
-    o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="{FAB}"/>', line([(x0, y0), (X, y0)], MUTE, .7), line([(x0, Y), (X, Y)], MUTE, .7), line([(x0, y0), (x0, Y)], INK, .9),
-         poly([(X - k, Y), (X, Y), (X, Y - k)], '#fffdf9', '#fffdf9', .1), poly([(X - k, Y), (X, Y - k), (X - k, Y - k)], WRONG, ROSE2, .35),
-         txt(x0 + 1, y0 - 3.4, W['sel'], 4, MUTE, 600, 'start'), txt(x0 + 1, Y + 3.8, W['sel'], 4, MUTE, 600, 'start'),
-         txt(x0 - 3.4, y0 + h / 2, W['cut_end'], 4, INK, 700, 'middle', -90), txt(x0 + (w - k) / 2, y0 + h / 2 - 3, W['right'], 5.2, RED),
-         txt(x0 + (w - k) / 2, y0 + h / 2 + 3.6, W['flat'], 3.8, RED, 600), txt(X - k * .66, Y - k * .7, W['wrong'][0], 3.2, INK, 700), txt(X - k * .66, Y - k * .7 + 3.8, W['wrong'][1], 2.8, INK, 600)]
+    w, h, x0, y0 = 110, 62, 12, 10; X, Y = x0 + w, y0 + h; k = 36
+    o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="{FAB}"/>', line([(x0, y0), (X, y0)], GREY, .3), line([(x0, Y), (X - k, Y)], GREY, .3), line([(x0, y0), (x0, Y)], EDGE, G.CUT_W),
+         poly([(X - k, Y), (X, Y), (X, Y - k)], '#fffdf9', '#fffdf9', .1), poly([(X - k, Y), (X, Y - k), (X - k, Y - k)], WRONG, EDGE, .3),
+         txt(x0 + 1, y0 - 3.4, W['sel'], 4, GREY, 600, 'start'), txt(x0 + 1, Y + 3.8, W['sel'], 4, GREY, 600, 'start'),
+         txt(x0 - 3.4, y0 + h / 2, W['cut_end'], 4, GREY, 600, 'middle', -90), txt(x0 + (w - k) / 2, y0 + h / 2 - 3, W['right'], 5.2, INK, 600),
+         txt(x0 + (w - k) / 2, y0 + h / 2 + 3.6, W['flat'], 3.8, GREY, 400), txt(X - k + 1.6, Y - k + 3.4, W['wrong'][0], 3.2, INK, 600, 'start'), txt(X - k + 1.6, Y - k + 7.2, W['wrong'][1], 2.8, GREY, 400, 'start')]   # near the flap's top, where it is widest
     return svg(f'0 0 {w + x0 + 6} {h + y0 + 9}', ''.join(o), label)
 
 def open_svg(lt, label, words, down=True):
@@ -256,38 +256,39 @@ def open_svg(lt, label, words, down=True):
     Fw, Ln = lt['width'], lt['length']; s = 1.3 if down else 2.3; r = 3.4 * s; o = []; step = 10 if Ln <= 120 else 50
     if down: m, y0 = 17 * s, 14 * s; T = lambda q: (q[0] + m, q[1] + y0); A0, A1, B0, B1 = (m, y0), (m, y0 + Ln), (m + Fw, y0), (m + Fw, y0 + Ln)
     else: m, y0 = 9 * s, 9 * s; T = lambda q: (q[1] + m, Fw - q[0] + y0); A0, A1, B0, B1 = (m, y0 + Fw), (m + Ln, y0 + Fw), (m, y0), (m + Ln, y0)
-    X0, Y0 = T((Fw, 0)); X1, Y1 = T((0, Ln))
-    o.append(f'<rect x="{min(X0, X1):.2f}" y="{min(Y0, Y1):.2f}" width="{abs(X1 - X0):.2f}" height="{abs(Y1 - Y0):.2f}" fill="{FAB}"/>')
-    o.append(line([B0, B1], MUTE, .6) + line([A0, A1], RED, .9) + line([T((0, 0)), T((Fw, 0))], INK, .9))
+    X0, Y0 = T((Fw, 0)); X1, Y1 = T((0, Ln)); lw = .19 * s                     # lw: the thin grey lines, as guidekit's lay_svg draws them
+    o.append(f'<rect x="{min(X0, X1):.2f}" y="{min(Y0, Y1):.2f}" width="{abs(X1 - X0):.2f}" height="{abs(Y1 - Y0):.2f}" fill="{LAV}" stroke="{GREY}" stroke-width="{lw:.2f}"/>')
+    o.append(line([A0, A1], RED, .25 * s) + line([T((0, 0)), T((Fw, 0))], EDGE, .38 * s))
     for c in range(0, int(Ln) + 1, 10):
         big = c % step == 0; a = T((0, c))
         if down:
-            o.append(line([a, (a[0] - (2.4 if big else 1.4) * s, a[1])], INK, .3 * s))
-            if big: o.append(txt(a[0] - 3 * s, a[1], str(c), 2.9 * s, INK, 700, 'end'))
+            o.append(line([a, (a[0] - (2.4 if big else 1.4) * s, a[1])], GREY, lw))
+            if big: o.append(txt(a[0] - 3 * s, a[1], str(c), 2.9 * s, GREY, 600, 'end'))
         else:
-            o.append(line([a, (a[0], a[1] + (2.4 if big else 1.4) * s)], INK, .3 * s))
-            if big: o.append(txt(a[0], a[1] + 4.4 * s, str(c), 2.9 * s, INK, 700))
+            o.append(line([a, (a[0], a[1] + (2.4 if big else 1.4) * s)], GREY, lw))
+            if big: o.append(txt(a[0], a[1] + 4.4 * s, str(c), 2.9 * s, GREY, 600))
+    ends = lambda P, d: ''.join(line([(x - d[0], y - d[1]), (x + d[0], y + d[1])], GREY, lw) for x, y in P)   # the short ends of a measurement
     if down:
-        o.append(txt(m - 13.5 * s, y0 + Ln / 2, W['selA'], 3.4 * s, RED, 700, 'middle', -90) + txt(m + Fw + 3.4 * s, y0 + Ln / 2, W['selB'], 3.2 * s, MUTE, 600, 'middle', 90))
-        o.append(txt(m + Fw / 2, y0 - 3.4 * s, W['cut_end'], 3.4 * s, INK, 700) + txt(1, y0 - 8.6 * s, G.K['ruler'], 2.4 * s, MUTE, 600, 'start'))
-        yb = y0 + Ln + 4 * s; o.append(C.arrow((m, yb), (m + Fw, yb), .4 * s, 1.8 * s, RED))
-        o.append(txt(m + Fw / 2, yb + 4 * s, f'{fmt(Fw, 0)} cm, {W["one"]}', 3.6 * s, RED, 700) + txt(m + Fw / 2, yb + 8.4 * s, f'{fmt(Ln / 100, 2)} m {W["long"]}: {words["buy"]}', 3.2 * s, RED, 600))
+        o.append(txt(m - 13.5 * s, y0 + Ln / 2, W['selA'], 3.4 * s, RED, 600, 'middle', -90) + txt(m + Fw + 3.4 * s, y0 + Ln / 2, W['selB'], 3.2 * s, GREY, 600, 'middle', 90))
+        o.append(txt(m + Fw / 2, y0 - 3.4 * s, W['cut_end'], 3.4 * s, GREY, 600) + txt(1, y0 - 8.6 * s, G.K['ruler'], 2.4 * s, GREY, 400, 'start'))
+        yb = y0 + Ln + 4 * s; o.append(C.arrow((m, yb), (m + Fw, yb), lw, 1.25 * s, GREY) + ends([(m, yb), (m + Fw, yb)], (0, 1.7 * s)))
+        o.append(txt(m + Fw / 2, yb + 4 * s, f'{fmt(Fw, 0)} cm, {W["one"]}', 3.6 * s, INK, 600) + txt(m + Fw / 2, yb + 8.4 * s, f'{fmt(Ln / 100, 2)} m {W["long"]}: {words["buy"]}', 3.2 * s, GREY, 400))
         yl = yb + 12.6 * s; vb = (m + Fw + 7 * s, yl + 4 * s)
     else:
-        o.append(txt(m, y0 - 3.4 * s, W['selB'], 3.2 * s, MUTE, 600, 'start') + txt(m - 3 * s, y0 + Fw / 2, W['cut_end'], 3.2 * s, INK, 700, 'middle', -90))
-        yA = y0 + Fw + 9.4 * s; o.append(txt(m, yA, W['selA'], 3.4 * s, RED, 700, 'start') + txt(m + Ln, yA, G.K['ruler'], 2.6 * s, MUTE, 600, 'end'))
-        yb = yA + 5 * s; o.append(C.arrow((m, yb), (m + Ln, yb), .4 * s, 1.8 * s, RED))
-        o.append(txt(m + Ln / 2, yb + 4 * s, f'{fmt(Ln / 100, 2)} m {W["long"]}: {words["buy"]}', 3.6 * s, RED, 700))
-        xr = m + Ln + 4 * s; o.append(C.arrow((xr, y0), (xr, y0 + Fw), .4 * s, 1.8 * s, RED))
-        o.append(txt(xr + 2.4 * s, y0 + Fw / 2 - 2.6 * s, f'{fmt(Fw, 0)} cm', 3.6 * s, RED, 700, 'start') + txt(xr + 2.4 * s, y0 + Fw / 2 + 2 * s, W['one'], 3 * s, RED, 600, 'start'))
+        o.append(txt(m, y0 - 3.4 * s, W['selB'], 3.2 * s, GREY, 600, 'start') + txt(m - 3 * s, y0 + Fw / 2, W['cut_end'], 3.2 * s, GREY, 600, 'middle', -90))
+        yA = y0 + Fw + 9.4 * s; o.append(txt(m, yA, W['selA'], 3.4 * s, RED, 600, 'start') + txt(m + Ln, yA, G.K['ruler'], 2.6 * s, GREY, 400, 'end'))
+        yb = yA + 5 * s; o.append(C.arrow((m, yb), (m + Ln, yb), lw, 1.25 * s, GREY) + ends([(m, yb), (m + Ln, yb)], (0, 1.7 * s)))
+        o.append(txt(m + Ln / 2, yb + 4 * s, f'{fmt(Ln / 100, 2)} m {W["long"]}: {words["buy"]}', 3.6 * s, INK, 600))
+        xr = m + Ln + 4 * s; o.append(C.arrow((xr, y0), (xr, y0 + Fw), lw, 1.25 * s, GREY) + ends([(xr, y0), (xr, y0 + Fw)], (1.7 * s, 0)))
+        o.append(txt(xr + 2.4 * s, y0 + Fw / 2 - 2.6 * s, f'{fmt(Fw, 0)} cm', 3.6 * s, INK, 600, 'start') + txt(xr + 2.4 * s, y0 + Fw / 2 + 2 * s, W['one'], 3 * s, GREY, 400, 'start'))
         yl = yb + 8.4 * s; vb = (xr + 2.4 * s + max(len(f'{fmt(Fw, 0)} cm') * 3.6, len(W['one']) * 3) * s * .58 + 2, yl + 4 * s)
     downs = False
     for p_ in lt['pieces']:
         Q = [T(q) for q in p_['cut']]; d = p_['mirror'] and p_['k'] not in lt.get('both', ()); downs |= bool(d)
-        o.append(poly(Q, PAPD if d else PAP, INK, .3))
-        o.append(C.arrow(T(p_['grain'][0]), T(p_['grain'][1]), .25 * s, 1.2 * s, MUTE))
+        o.append(poly(Q, PAPD if d else PAP, EDGE, .23 * s))
+        o.append(C.arrow(T(p_['grain'][0]), T(p_['grain'][1]), .17 * s, .92 * s, GREY))
         c = T(p_['c']); o.append(badge(c[0], c[1], p_['k'], r))
-    if downs: o.append(f'<rect x="{m:.2f}" y="{yl - 1.6 * s:.2f}" width="{4 * s:.2f}" height="{3 * s:.2f}" fill="{PAPD}" stroke="{INK}" stroke-width=".3"/>' + txt(m + 5.4 * s, yl, W['down'], 3 * s, INK, 600, 'start'))
+    if downs: o.append(f'<rect x="{m:.2f}" y="{yl - 1.6 * s:.2f}" width="{4 * s:.2f}" height="{3 * s:.2f}" fill="{PAPD}" stroke="{EDGE}" stroke-width="{.23 * s:.2f}"/>' + txt(m + 5.4 * s, yl, W['down'], 3 * s, INK, 600, 'start'))
     return svg(f'0 0 {vb[0]:.1f} {vb[1]:.1f}', ''.join(o), label, 'lay')
 
 # ---------- where each piece goes: the tables
@@ -979,7 +980,7 @@ CSS = C.CSS + G.CSS + '''
 .covart{grid-template-columns:minmax(0,1fr)}
 .txt a{color:var(--red);font-weight:600}
 .cover2 figcaption a{color:inherit}
-.way{margin:0}.way+.way{margin-top:.5em}.way figcaption{font-weight:700;color:var(--red)}
+.way{margin:0}.way+.way{margin-top:.5em}.way figcaption{font-weight:600;color:#333}
 .lays .way svg.lay{max-height:calc((100dvh - 480px) / 2);min-width:0}
 .where.full .lay-wrap{margin-top:.4em}.where.full .txt{margin-top:.6em}
 @media(min-width:821px){.lays.where.full svg.lay{max-height:calc(100dvh - 330px)}}'''

@@ -20,7 +20,8 @@ SHOP, ETSY = 'https://dressmakingamore.com/products/gabbiepattern', 'https://www
 YT = '_cR_8Yp6JNU'                                                       # her jacket video, played on the cover by YouTube
 V1, V2 = f'https://www.youtube.com/watch?v={YT}', 'https://www.youtube.com/watch?v=qPYRFKWhl5o'
 LEVEL = 4                                                                # the jacket; the skirt alone is 2 (the cover note says so)
-INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE, LIN, VLI = G.INK, G.PAP, G.ROSE, G.ROSE2, G.FAB, G.RED, G.CREAM, G.MUTE, G.FACE, '#fffdf9', '#efe3b8'
+INK, PAP, ROSE, ROSE2, FAB, RED, FACE, LIN, VLI = G.INK, G.PAP, G.ROSE, '#a8a2a0', G.FAB, G.RED, G.FACE, G.LINING, G.VLINE   # the light style (guidekit.py)
+EDGE, sew, fold, badge = G.EDGE, G.sew, G.fold, G.badge                 # pale fills, thin lines, numbers in a thin ring
 W = {'en': dict(front='Front', back='Back', fold='fold', long='long', buy='buy {x}', half=('{w} cm', 'folded in half')),
      'it': dict(front='Davanti', back='Dietro', fold='piega', long='di lunghezza', buy='compra {x}', half=('{w} cm', 'piegata a metà')),
      'de': dict(front='Vorn', back='Hinten', fold='Bruch', long='lang', buy='kauf {x}', half=('{w} cm,', 'zur Hälfte gefaltet'))}[L]
@@ -32,8 +33,31 @@ SHEET = {g['k']: g['cut'] for n in D['sheets'] for g in D['sheets'][n]}  # each 
 LINING = {k: p['lining'] for k, p in PC.items() if p['lining']}          # the lining part of a piece, between its dotted lines
 
 # ---------- pictures, in cm
-def badge(x, y, k, r=3.2):
-    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{RED}"/>' + txt(x, y + .1, str(k), r * (1.3 if len(str(k)) == 1 else 1.0), CREAM)
+def far(p, R):
+    "how far the point p is from the cut edge R"
+    out = []
+    for a, b in zip(R, R[1:] + R[:1]):
+        dx, dy = b[0] - a[0], b[1] - a[1]; t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1e-12)))
+        out.append(math.dist(p, (a[0] + t * dx, a[1] + t * dy)))
+    return min(out)
+
+def shift(Q, R, d):
+    "the sewing line Q of the piece R, moved d cm further into the piece (d < 0: towards its cut edge)"
+    N = []
+    for i in range(len(Q)):
+        a, b = Q[max(i - 1, 0)], Q[min(i + 1, len(Q) - 1)]; tx, ty = b[0] - a[0], b[1] - a[1]; n = math.hypot(tx, ty) or 1
+        N.append((-ty / n, tx / n))
+    j = (len(Q) - 1) // 2; a, b = Q[j], Q[j + 1]; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); u = N[j]    # into the piece: away from the cut edge
+    sg = 1 if far((m[0] + u[0] * .3, m[1] + u[1] * .3), R) >= far((m[0] - u[0] * .3, m[1] - u[1] * .3), R) else -1
+    return [(q[0] + sg * d * u[0], q[1] + sg * d * u[1]) for q, u in zip(Q, N)]
+
+def cut_edge(Q, folds, sw=G.CUT_W):
+    """a piece's cut edge, left open where it lies on its fold (one straight edge in every piece here), so the fold
+    shows alone as a thin red dashed line"""
+    Q = [tuple(q) for q in Q]; n = len(Q)
+    on = lambda a, b: any(min(math.dist(a, F[0]) + math.dist(b, F[-1]), math.dist(a, F[-1]) + math.dist(b, F[0])) < .05 for F in folds)
+    k = next((i for i in range(n) if on(Q[i], Q[(i + 1) % n])), None)
+    return poly(Q, 'none', EDGE, sw) if k is None else line(Q[k + 1:] + Q[:k + 1], EDGE, sw)
 
 def split_views(V, cut_x):
     "the front view's lines and texts, then the back's"
@@ -44,14 +68,14 @@ def view_body(lines, texts, dx=0, dy=0, nums=True, fill=ROSE):
     o = []; T = lambda P: [(q[0] + dx, q[1] + dy) for q in P]
     for l in lines:
         w = l['w']
-        if l['fill']: o.append(poly(T(l['p']), fill, INK, .45))
-        elif w >= 1.2: o.append(line(T(l['p']), INK, 1.0))                   # the zip
-        elif l.get('dash'): o.append(line(T(l['p']), ROSE2, .35, '1.2 .9'))  # the hem, topstitched
-        elif w >= .6: o.append(line(T(l['p']), ROSE2, .45))                  # the front edges
-        else: o.append(line(T(l['p']), ROSE2, .4 if w > .4 else .3))        # seams
+        if l['fill']: o.append(poly(T(l['p']), fill, EDGE, .35))
+        elif w >= 1.2: o.append(line(T(l['p']), EDGE, .5))                   # the zip
+        elif l.get('dash'): o.append(sew(T(l['p']), False, .25))              # the hem, topstitched
+        elif w >= .6: o.append(line(T(l['p']), EDGE, .3))                    # the front edges
+        else: o.append(line(T(l['p']), ROSE2, .3 if w > .4 else .22))        # seams
     for t in texts:
-        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'] + dx, t['y'] + dy + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.6, RED))
-        elif nums: o.append(badge(t['x'] + dx, t['y'] + dy, t['t'], 2.5))
+        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'] + dx, t['y'] + dy + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.6, INK, 600))
+        elif nums: o.append(badge(t['x'] + dx, t['y'] + dy, t['t'], 2.6))
     return ''.join(o)
 
 def views_svg(which, label, cls='pic'):
@@ -78,18 +102,19 @@ def pieces_svg(names, label):
     for n in names:
         sh = D['sheets'][n]
         for g in sh:
-            T = lambda q: (q[0] + ox, q[1]); o.append(poly([T(q) for q in g['cut']], VLI if g['k'] in ('10', '11') else PAP, INK, .3))
-            for e in g['fold']: o.append(line([T(q) for q in e], RED, .7, '2.4 1.2'))
-            for c in g['lines']: o.append(line([T(q) for q in c], RED, .5, '1.2 .9'))
+            T = lambda q: (q[0] + ox, q[1]); Q = [T(q) for q in g['cut']]; F = [[T(q) for q in e] for e in g['fold']]
+            o.append(poly(Q, VLI if g['k'] in ('10', '11') else PAP, 'none', 0) + cut_edge(Q, F) + ''.join(fold(e) for e in F))
+            for c in g['lines']: o.append(line([T(q) for q in c], RED, .3, '1.2 .9'))
             x, y = T(g['label']); o.append(badge(x, y, g['k'], 3.6))
             hmax = max(hmax, max(q[1] for q in g['cut']))
         ox += max(q[0] for g in sh for q in g['cut']) + 5
     return svg(f'-1 -1 {ox - 3:.1f} {hmax + 2:.1f}', ''.join(o), label)
 
-def step_svg(rows, label):
-    """the pieces a sewing step names, each with its number, and the seams it sews in red.
-    rows: lists of (piece, how, edges): how has m (mirrored), o (opened out on its fold), l (lining), i (interfacing), z (the zip),
-    Z (its centre back marked only down to the zip notch, where the zip strip goes)"""
+def step_svg(rows, label, band=None):
+    """the pieces a sewing step names, each with its number, and the seams it sews as blue dashed sewing lines (the named
+    edges are the sewing lines, inside the cut edge). rows: lists of (piece, how, edges): how has m (mirrored), o (opened
+    out on its fold), l (lining), i (interfacing), z (the zip), Z (its centre back marked only down to the zip notch, where
+    the zip strip goes). band: half its width in cm, for a step that lays tape or a strip along those lines, not a seam"""
     o = []; y = 0; wmax = 0
     for row in rows:
         items = []
@@ -104,21 +129,24 @@ def step_svg(rows, label):
         for k, how, hl, pc, ring, fs, x0, a0, a1, b0, b1 in items:   # x0: this piece's own fold line
             dx, dy = x - a0, y - b0; T = lambda q, f: (f(q)[0] + dx, f(q)[1] + dy)
             fill = LIN if 'l' in how else VLI if 'i' in how or k in ('10', '11') else FAB
-            for f in fs: o.append(poly([T(q, f) for q in ring], fill, INK if 'l' not in how else MUTE, .35))
-            if 'l' in how: o[-len(fs):] = [s.replace('stroke-width="0.35"', 'stroke-width="0.35" stroke-dasharray="1.6 1"') for s in o[-len(fs):]]
+            for f in fs: o.append(poly([T(q, f) for q in ring], fill, EDGE, .4))
             if 'o' in how:
-                fx = x0 + dx; o.append(line([(fx, min(q[1] for q in ring) + dy - .5), (fx, max(q[1] for q in ring) + dy + .5)], MUTE, .4, '1.6 1'))
+                fx = x0 + dx; o.append(fold([(fx, min(q[1] for q in ring) + dy - .5), (fx, max(q[1] for q in ring) + dy + .5)]))
             ylo = max(q[1] for q in ring) + .01; yhi = min(q[1] for q in ring) - .01   # a lining is shorter: its seams stop at its own top and hem
             zy = min(pc['notches'], key=lambda q: q[0])[1] + .01 if 'Z' in how else ylo   # the zip notch: the one on the centre back
             for e in pc['edges']:
                 if e['l'] in hl:
-                    for f in fs: o.append(line([T(q, f) for q in e['p'] if yhi <= q[1] <= (zy if e['l'] == 'cb' else ylo)], RED, 1.1))
-            if 'z' in how:                                             # the zip, from the waist down to its notch
+                    for f in fs:
+                        Q = [T(q, f) for q in e['p'] if yhi <= q[1] <= (zy if e['l'] == 'cb' else ylo)]; R = [T(q, f) for q in ring]
+                        if len(Q) < 2: continue
+                        if band: A, B = shift(Q, R, -band), shift(Q, R, band); o.append(poly(A + B[::-1], VLI, '#c9b98c', .2))
+                        else: o.append(sew(Q))
+            if 'z' in how:                                             # the zip, from the waist down to its notch, beside its sewing line
                 cbe = next(e['p'] for e in pc['edges'] if e['l'] == 'cb'); zn = min(pc['notches'], key=lambda q: q[0])
                 zp = [q for q in cbe if q[1] <= zn[1] + .01]
                 for f in fs:
-                    Z = [T(q, f) for q in zp] + [T(zn, f)]; o.append(line(sorted(Z, key=lambda q: q[1]), INK, 1.6))
-                    q = T(zn, f); o.append(line([(q[0] - 2, q[1]), (q[0] + 2, q[1])], INK, .6))
+                    R = [T(q, f) for q in ring]; Z = shift(sorted([T(q, f) for q in zp] + [T(zn, f)], key=lambda q: q[1]), R, -.55)
+                    o.append(line(Z, EDGE, .5)); q = Z[-1]; o.append(line([(q[0] - 1.6, q[1]), (q[0] + 1.6, q[1])], EDGE, .35))
             lx, ly = pc['label']; y0r, y1r = min(q[1] for q in ring), max(q[1] for q in ring)
             cy = ly + (4 if 'o' in how else 3)                          # the number stays inside its piece, in the middle of a narrow one
             cy = (y0r + y1r) / 2 if y1r - y0r < 9 else min(max(cy, y0r + 4), y1r - 4)
@@ -178,6 +206,7 @@ STEPS = {   # the picture of each sewing step: the pieces it names, and the seam
  's13': [[('7', '', ['hem']), ('6', 'o', ['hem']), ('7', 'm', ['hem'])]],
  's14': [[('7', '', ['side']), ('6', 'o', ['side']), ('7', 'm', ['side'])], [('7', 'l', ['side']), ('6', 'lo', ['side']), ('7', 'ml', ['side'])]]}
 
+BAND = {'j2': .65, 's3': .65, 's2': 1.4}   # steps that lay stay tape over the sewing line, or strips along the edges: a pale band there, not a seam
 a_ = lambda u, t: f'<a href="{u}" target="_blank" rel="noopener">{t}</a>'
 X = {
  'en': dict(title='Gabbie jacket and Jennie skirt in my size', desc='My own patterns for a short lined jacket with a two-piece sleeve and a short A-line skirt, drafted from Dressmaking Amóre’s videos: the PDFs, the fabric, where each piece goes, and every sewing step for a beginner. It reads itself aloud.',
@@ -924,7 +953,7 @@ def slides():
     S += [where(sid, key, t[tk], zs=zs, js=mm(B['jacket140'] + B['skirt140'])) for sid, key, tk in LAYS]
     S.append(slide('mark', t['mark']))
     k = dict(be=cm(n['back_ease']), ce=cm(n['cap_ease']), hj=cm(n['hem_j']), hs=cm(n['hem_s']), tp=cm(TOP), cb=cm(n['sa_cb']), strip=cm(n['strip']))
-    for i in JS + SS: S.append(slide(i, fill(t[i], **k), step_svg(STEPS[i], t[i]['h']) if STEPS[i] else None))
+    for i in JS + SS: S.append(slide(i, fill(t[i], **k), step_svg(STEPS[i], t[i]['h'], BAND.get(i)) if STEPS[i] else None))
     return S
 
 CSS = C.CSS + G.CSS + '''

@@ -7,7 +7,14 @@ import math, json
 import cutting as C
 from cutting import esc, fmt, txt, svg, ds, line, poly, L
 
-INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = '#2a1518', '#fffaf0', '#e9c6cc', '#a5545d', '#ead2d4', '#7c1220', '#fff4ea', '#8a5a60', '#f3e3cf'
+# The light style, asked for on 28 December 2026 for every presentation ("more minimal and clear"): a white ground, pale fills,
+# thin lines, few colours, plain text labels with no boxes, piece numbers as a number in a thin ring. In every picture:
+#   the cut edge: EDGE, the thickest line;  the sewing line: SEW, thin and dashed (sew());  a fold: RED, thin and dashed (FOLD_D);
+#   a measurement: a thin RED double arrow with plain text (dim());  a label: a dark first line and a grey second line,
+#   joined to the drawing by a thin grey dashed leader (label());  the right side FAB, the wrong side WRONG, a layout's fabric LAV.
+INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = '#333333', '#fffdf8', '#f2e9dd', '#6e6e6e', '#f2e9dd', '#7c1220', '#ffffff', '#8d8d8d', '#f6efdc'
+EDGE, GREY, LEAD, SEW, WRONG, LAV, LINING, VLINE = '#4b4b4b', '#8d8d8d', '#bdbdbd', '#3c6db4', '#faf7f2', '#ece7f4', '#eef1f7', '#f6efcf'
+CUT_W, SEW_W, FOLD_W, SEW_D, FOLD_D, LEAD_D = .5, .3, .4, '1.2 .8', '2.4 1.4', '.9 .7'
 
 K = {'en': dict(level='Level', of='{n} of 5', names=['very easy', 'easy', 'medium', 'harder', 'hard'], draw='My drawing of the pattern', real='The real one: {who}',
                 lies=dict(fold='on the fold, top towards the cut end', flip='top away from the cut end', up='top towards the cut end', foldflip='on the fold, top away from the cut end', strip='along the selvedge', foldany='on the fold', any='either way up'),
@@ -80,30 +87,71 @@ def pieces_slide(sid, t, rows, pic):
 
 
 def badge(x, y, k, r=3.2):
-    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{RED}"/>' + txt(x, y + .1, str(k), r * 1.3, CREAM)
+    "a piece number: the number in a thin ring, no filled circle"
+    k = str(k)
+    return (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r * .92:.2f}" fill="#fff" fill-opacity=".72" stroke="{RED}" stroke-width="{max(.14, r * .075):.2f}"/>'
+            + txt(x, y + .08 * r, k, r * (1.05 if len(k) > 1 else 1.2), RED, 700))
+num = badge
+
+
+def sew(Q, dots=True, sw=SEW_W):
+    "a sewing line: thin, blue and dashed, with a small dot at each end"
+    o = line(Q, SEW, sw, SEW_D)
+    if dots: o += ''.join(f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{sw * 1.5:.2f}" fill="{SEW}"/>' for p in (Q[0], Q[-1]))
+    return o
+
+
+def fold(Q, sw=FOLD_W):
+    "a fold: thin, red and dashed"
+    return line(Q, RED, sw, FOLD_D)
+
+
+def label(x, y, a, b='', fs=3.4, anchor='start', to=None, col=INK):
+    """a plain label: a dark first line, a grey second line under it, no box; to=(x, y): a thin grey dashed leader from the
+    label's side to that point of the drawing"""
+    o = txt(x, y, a, fs, col, 600, anchor) + (txt(x, y + fs * 1.2, b, fs * .86, GREY, 400, anchor) if b else '')
+    if to:
+        gx = x - fs * .6 if anchor == 'start' else x + fs * .6 if anchor == 'end' else x
+        gy = y if anchor != 'middle' else (y - fs * .9 if to[1] < y else y + fs * (2.2 if b else 1))
+        o = line([(gx, gy), to], LEAD, max(.15, fs * .055), LEAD_D) + f'<circle cx="{to[0]:.2f}" cy="{to[1]:.2f}" r="{fs * .12:.2f}" fill="{GREY}"/>' + o
+    return o
+
+
+def dim(a, b, t, sub='', fs=3.4, side=1, col=RED):
+    """a measurement: a thin double arrow from a to b, its text written plainly beside the middle (side 1: below or right,
+    -1: above or left), a grey second line under it"""
+    o = C.arrow(a, b, max(.16, fs * .07), fs * .42, col)
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; horiz = abs(b[0] - a[0]) >= abs(b[1] - a[1])
+    if horiz:
+        y = my + side * fs * 1.05; return o + txt(mx, y, t, fs, col, 600) + (txt(mx, y + side * fs * 1.05 if side > 0 else y - fs * 1.05, sub, fs * .86, GREY, 400) if sub else '')
+    x = mx + side * fs * .55; an = 'start' if side > 0 else 'end'
+    return o + txt(x, my - (fs * .55 if sub else 0), t, fs, col, 600, an) + (txt(x, my + fs * .6, sub, fs * .86, GREY, 400, an) if sub else '')
 
 
 def lay_svg(lt, label, words, faced=(), cls='lay'):
     """the fabric folded in two, its length along the picture: the selvedges above with a ruler in cm from the cut end,
     the fold below, every piece with its number, and the length and the width measured"""
     Fw, Ln = lt['folded'], lt['length']; m, y0 = 6, 20; T = lambda q: (q[1] + m, Fw - q[0] + y0)
-    o = [f'<rect x="{m}" y="{y0}" width="{Ln:.1f}" height="{Fw}" fill="{FAB}"/>', line([(m, y0), (m + Ln, y0)], MUTE, .6), line([(m, y0 + Fw), (m + Ln, y0 + Fw)], RED, .9, '2.4 1.2'),
-         line([(m, y0), (m, y0 + Fw)], INK, .9), txt(m - 2.2, y0 + Fw / 2, K['cut_end'], 3.4, INK, 700, 'middle', -90),
-         txt(m + Ln / 2, y0 + Fw + 3.6, words['fold'], 4.2, RED, 700)]
+    o = [f'<rect x="{m}" y="{y0}" width="{Ln:.1f}" height="{Fw}" fill="{LAV}" stroke="{GREY}" stroke-width=".25"/>',
+         line([(m, y0 + Fw), (m + Ln, y0 + Fw)], RED, .5, FOLD_D),
+         line([(m, y0), (m, y0 + Fw)], EDGE, .5), txt(m - 2.2, y0 + Fw / 2, K['cut_end'], 3.2, GREY, 600, 'middle', -90),
+         txt(m + Ln / 2, y0 + Fw + 3.6, words['fold'], 3.8, RED, 600)]
     for c in range(0, int(Ln) + 1, 10):
-        big = c % 50 == 0; o.append(line([(m + c, y0), (m + c, y0 - (3.2 if big else 1.8))], INK, .35))
-        if big: o.append(txt(m + c, y0 - 5.6, str(c), 3.6, INK, 700))
-    o.append(txt(m, y0 - 11.5, K['ruler'], 3.2, MUTE, 600, 'start'))
+        big = c % 50 == 0; o.append(line([(m + c, y0), (m + c, y0 - (2.6 if big else 1.4))], GREY, .25))
+        if big: o.append(txt(m + c, y0 - 5, str(c), 3.3, GREY, 600))
+    o.append(txt(m, y0 - 11, K['ruler'], 3.1, GREY, 400, 'start'))
     for p_ in lt['pieces']:
-        Q = [T(q) for q in p_['cut']]; o.append(poly(Q, FACE if p_['k'] in faced else PAP, INK, .3))
-        a, b = T(p_['grain'][0]), T(p_['grain'][1]); o.append(C.arrow(a, b, .3, 1.4, MUTE))
+        Q = [T(q) for q in p_['cut']]; o.append(poly(Q, FACE if p_['k'] in faced else PAP, EDGE, .3))
+        a, b = T(p_['grain'][0]), T(p_['grain'][1]); o.append(C.arrow(a, b, .22, 1.2, GREY))
         c = T(p_['c']); o.append(badge(c[0], c[1], p_['k'], 3.6 if Fw > 50 else 3.0))
-    yb = y0 + Fw + 10; o.append(C.arrow((m, yb), (m + Ln, yb), .5, 2.2, RED))
-    o.append(txt(m + Ln / 2, yb + 5, f'{fmt(Ln / 100, 2)} m {words["long"]}', 5, RED) + txt(m + Ln / 2, yb + 10.5, words['buy'], 4.2, RED, 600))
-    xr = m + Ln + 5; o.append(C.arrow((xr, y0), (xr, y0 + Fw), .5, 2.2, RED))
+    yb = y0 + Fw + 10; o.append(C.arrow((m, yb), (m + Ln, yb), .25, 1.6, GREY))
+    for x in (m, m + Ln): o.append(line([(x, yb - 2.2), (x, yb + 2.2)], GREY, .25))
+    o.append(txt(m + Ln / 2, yb + 5, f'{fmt(Ln / 100, 2)} m {words["long"]}', 4.4, INK, 600) + txt(m + Ln / 2, yb + 10, words['buy'], 3.8, GREY, 400))
+    xr = m + Ln + 5; o.append(C.arrow((xr, y0), (xr, y0 + Fw), .25, 1.6, GREY))
+    for y in (y0, y0 + Fw): o.append(line([(xr - 2.2, y), (xr + 2.2, y)], GREY, .25))
     a_, b_ = words['half']
-    o.append(txt(xr + 3, y0 + Fw / 2 - 5, f'{fmt(Fw, 0)} cm', 5, RED, 700, 'start') + txt(xr + 3, y0 + Fw / 2 + .5, a_, 3.8, RED, 600, 'start') + txt(xr + 3, y0 + Fw / 2 + 5, b_, 3.8, RED, 600, 'start'))
-    wr = 3 + max(len(f'{fmt(Fw, 0)} cm') * 5, len(a_) * 3.8, len(b_) * 3.8) * .56
+    o.append(txt(xr + 3, y0 + Fw / 2 - 5, f'{fmt(Fw, 0)} cm', 4.4, INK, 600, 'start') + txt(xr + 3, y0 + Fw / 2 + .5, a_, 3.6, GREY, 400, 'start') + txt(xr + 3, y0 + Fw / 2 + 5, b_, 3.6, GREY, 400, 'start'))
+    wr = 3 + max(len(f'{fmt(Fw, 0)} cm') * 5, len(a_) * 3.8, len(b_) * 3.8) * .56          # as before the light style, so the picture keeps its size
     return svg(f'0 0 {math.ceil(xr + wr + 2)} {Fw + y0 + 27}', ''.join(o), label, cls)
 
 
@@ -214,7 +262,7 @@ def words_slide(sid, t):
 
 CSS = '''
 .cover2 .side{padding:clamp(24px,3.6vw,56px);gap:1em}.cover2 h1{font-size:clamp(30px,2.1em,58px);overflow-wrap:anywhere;hyphens:auto}.cover2 .lead{font-size:1.06em}.cover2 .level{font-size:.94em;margin-top:.8em}.cover2 .how{font-size:.86em}
-.cover2 .covart.two-up{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:stretch}
+section.cover2{background:var(--page)}.cover2 .covart.two-up{grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:stretch}
 .cover2 figure{display:flex;flex-direction:column;gap:10px;min-height:0;justify-content:center}
 .cover2 figure svg.cov{max-height:calc(100dvh - 230px)}
 .cover2 figcaption{font-weight:600;color:var(--red);text-align:center;font-size:.8em}
@@ -228,7 +276,7 @@ CSS = '''
 .kvs{display:grid;gap:.45em;margin-top:.8em}
 .kv{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:.9em;align-items:baseline}.kv b{color:var(--red)}
 .fab .tab{margin-top:.8em}.amt td:not(:first-child),.amt th:not(:first-child){text-align:right}
-.pn{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;background:var(--red);color:#fff4ea;font-weight:700}
+.pn{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;border:1.5px solid var(--red);color:var(--red);font-weight:700}
 .pcs .txt.small table{font-size:.86em}
 .where .wtop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.4em;align-items:center;margin-top:.4em}.where .wtop .txt{margin-top:0}.where .tab{margin-top:.6em}.where table{font-size:.82em}.where td{white-space:nowrap}.where td,.where th{padding:.2em .6em}.where .pn{min-width:1.4em;height:1.4em;font-size:.9em}.where .txt li{font-size:.92em}
 @media(min-width:821px){.lays.where svg.lay{min-width:0;max-height:max(calc(100dvh - 400px),330px)}}

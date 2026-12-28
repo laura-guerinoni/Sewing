@@ -16,7 +16,8 @@ esc = lambda t: html.escape(t, quote=True)
 P = {'en': '', 'it': 'it/', 'de': 'de/'}; N = {'en': 'English', 'it': 'Italiano', 'de': 'Deutsch'}; up = '' if L == 'en' else '../'
 URL = 'https://laura-guerinoni.github.io/Sewing/dress/cut/'
 LT = json.load(open(os.path.join(H, 'dress', 'cut_layouts.json')))
-NI, NI2, WR, EDGE, INK, PAP, FOAM, FOAME, RED = '#8a67a6', '#6c4a8a', '#dccdea', '#3a2550', '#2a1518', '#fffaf0', '#f3e3b5', '#a98a43', '#7c1220'
+NI, NI2, WR, EDGE, INK, PAP, FOAM, FOAME, RED = '#ddd4ee', '#8b7aa8', '#ece7f4', '#4b4b4b', '#333333', '#fffdf8', '#f7efd6', '#b59a5c', '#7c1220'   # the light style: see guidekit.py
+GREY, FOLD_D = '#8d8d8d', '2.4 1.4'
 def fmt(v, d=1, lang=None): t = f'{v:.{d}f}'; return t if (lang or L) == 'en' else t.replace('.', ',')
 def metres(cm): return math.ceil(cm * 1.1 / 10 - 1e-9) / 10     # the layout and 10% for washing and straightening the ends, up to the next 10 cm
 LEN = {k: LT[k]['length'] for k in LT if 'length' in LT[k]}
@@ -53,19 +54,20 @@ def turn(Fw): return lambda q: (q[1], Fw - q[0])          # the layout (x across
 def piece(pc, T, num=True, grain=True):
     E = [[T(q) for q in e] for e in pc['cut']]; o = [poly(flat(E), PAP)]
     for e, l in zip(E, pc['lab']):
-        if l == 'f': o.append(line(e, NI2, .9, '2.4 1.2'))
-    if grain: o.append(arrow(T(pc['grain'][0]), T(pc['grain'][1]), .35, 1.6, '#8a5a60'))
+        if l == 'f': o.append(line(e, RED, .45, FOLD_D))
+    if grain: o.append(arrow(T(pc['grain'][0]), T(pc['grain'][1]), .22, 1.2, GREY))
     if num: o.append(numb(T(pc['c']), pc['k']))
     return ''.join(o)
 
 def numb(c, k):
-    "the piece number in a red circle"
+    "the piece number in a thin red ring"
     z = 7 if k >= 7 else 5.5; k = str(k)
-    return f'<circle cx="{c[0]:.2f}" cy="{c[1]:.2f}" r="{z * .72:.2f}" fill="{RED}"/>' + txt(c[0], c[1] + .1, k, z * (.82 if len(k) > 1 else 1), '#fff4ea')
+    return (f'<circle cx="{c[0]:.2f}" cy="{c[1]:.2f}" r="{z * .66:.2f}" fill="#fff" fill-opacity=".72" stroke="{RED}" stroke-width="{z * .05:.2f}"/>'
+            + txt(c[0], c[1] + .1, k, z * (.72 if len(k) > 1 else .86), RED))
 def fabric(x0, y0, w, h, sel=None):
     "folded fabric: the wrong side shows, the selvedges above, the fold below"
-    o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="{WR}"/>', line([(x0, y0), (x0 + w, y0)], NI2, .6), line([(x0, y0 + h), (x0 + w, y0 + h)], NI2, .9, '2.4 1.2'),
-         txt(x0 + 1, y0 - 3.2, sel or W['sel'], 4.2, NI2, 600, 'start'), txt(x0 + 1, y0 + h + 3.4, W['fold'], 4.2, NI2, 600, 'start')]
+    o = [f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" fill="{WR}" stroke="{GREY}" stroke-width=".25"/>', line([(x0, y0 + h), (x0 + w, y0 + h)], RED, .5, FOLD_D),
+         txt(x0 + 1, y0 - 3.2, sel or W['sel'], 3.8, GREY, 400, 'start'), txt(x0 + 1, y0 + h + 3.4, W['fold'], 3.8, RED, 600, 'start')]
     return ''.join(o)
 def svg(vb, body, label, cls='pic'): return f'<svg class="{cls}" viewBox="{vb}" role="img" aria-label="{esc(label)}" font-family="Figtree,Arial,sans-serif">{body}</svg>'
 
@@ -78,21 +80,21 @@ def layout_svg(key, label, card=False, nums=False):
             dy = r * (Fw + 8); x_from = r * half
             T = lambda q, dy=dy, x_from=x_from: (T0(q)[0] - x_from, T0(q)[1] + dy)
             body = f'<rect x="0" y="{dy}" width="{half}" height="{Fw}" fill="{WR}"/>' + ''.join(piece(pc, T, num=nums, grain=False) for pc in lt['pieces'])
-            rows.append(f'<clipPath id="r{key}{r}"><rect x="0" y="{dy}" width="{half}" height="{Fw}"/></clipPath><g clip-path="url(#r{key}{r})">{body}</g>' + line([(0, dy + Fw), (half, dy + Fw)], NI2, .9, '2.4 1.2'))
+            rows.append(f'<clipPath id="r{key}{r}"><rect x="0" y="{dy}" width="{half}" height="{Fw}"/></clipPath><g clip-path="url(#r{key}{r})">{body}</g>' + line([(0, dy + Fw), (half, dy + Fw)], RED, .6, FOLD_D))
         return svg(f'-2 -2 {half + 4} {2 * Fw + 12}', ''.join(rows), label, 'cardpic')
     m = 4; y0 = 10; T = lambda q: (T0(q)[0] + m, T0(q)[1] + y0)
     body = fabric(m, y0, Ln, Fw, sel=W['sel2']) + ''.join(piece(pc, T) for pc in lt['pieces'])
     body += ''.join(poly([T(q) for q in s_['pts']], NI, NI2, .3) for s_ in lt.get('strips', []))
     # the length, along the fold: what you buy
-    yb = y0 + Fw + 9; body += arrow((m, yb), (m + Ln, yb), .5, 2.2, RED)
-    for x in (m, m + Ln): body += line([(x, yb - 3), (x, yb + 3)], RED, .4)
-    body += txt(m + Ln / 2, yb + 5, f'{fmt(Ln / 100, 2)} {W["m"]} {W["long"]}', 5, RED) + txt(m + Ln / 2, yb + 10.5, W['buy'].format(x=mm(metres(Ln))), 4.2, RED, 600)
+    yb = y0 + Fw + 9; body += arrow((m, yb), (m + Ln, yb), .25, 1.6, GREY)
+    for x in (m, m + Ln): body += line([(x, yb - 2.2), (x, yb + 2.2)], GREY, .25)
+    body += txt(m + Ln / 2, yb + 5, f'{fmt(Ln / 100, 2)} {W["m"]} {W["long"]}', 4.4, INK, 600) + txt(m + Ln / 2, yb + 10, W['buy'].format(x=mm(metres(Ln))), 3.8, GREY, 400)
     # the width, from the fold to the selvedges: the fabric folded in half
-    xr = m + Ln + 5; body += arrow((xr, y0), (xr, y0 + Fw), .5, 2.2, RED)
-    for y in (y0, y0 + Fw): body += line([(xr - 3, y), (xr + 3, y)], RED, .4)
+    xr = m + Ln + 5; body += arrow((xr, y0), (xr, y0 + Fw), .25, 1.6, GREY)
+    for y in (y0, y0 + Fw): body += line([(xr - 2.2, y), (xr + 2.2, y)], GREY, .25)
     a, b = W['half']; a = a.format(w=fmt(lt['width'], 0))
-    body += txt(xr + 3, y0 + Fw / 2 - 5, f'{fmt(Fw, 0)} cm', 5, RED, 700, 'start') + txt(xr + 3, y0 + Fw / 2 + .5, a, 3.8, RED, 600, 'start') + txt(xr + 3, y0 + Fw / 2 + 5, b, 3.8, RED, 600, 'start')
-    wr = 3 + max(len(f'{fmt(Fw, 0)} cm') * 5, len(a) * 3.8, len(b) * 3.8) * .56
+    body += txt(xr + 3, y0 + Fw / 2 - 5, f'{fmt(Fw, 0)} cm', 4.4, INK, 600, 'start') + txt(xr + 3, y0 + Fw / 2 + .5, a, 3.6, GREY, 400, 'start') + txt(xr + 3, y0 + Fw / 2 + 5, b, 3.6, GREY, 400, 'start')
+    wr = 3 + max(len(f'{fmt(Fw, 0)} cm') * 5, len(a) * 3.8, len(b) * 3.8) * .56          # as before the light style, so the picture keeps its size
     return svg(f'0 0 {math.ceil(xr + wr + 2)} {Fw + y0 + 27}', body, label, 'lay')
 
 def find(k, key='dress140'): return next(pc for pc in LT[key]['pieces'] if pc['k'] == k)
@@ -106,8 +108,8 @@ def fold_svg():
     "folded fabric, one corner turned back to show the right side inside"
     w, h = 100, 64; o = fabric(6, 10, w, h)
     a, b, c, f = (6 + w - 30, 10), (6 + w, 10), (6 + w, 40), (6 + w - 30, 40)
-    o += poly([a, b, c], NI, NI2, .3) + poly([a, c, f], NI2, NI2, .3)          # under the corner, and the corner turned back
-    o += txt(6 + w - 12, 21, W['right'], 4.2, '#fff4ea') + txt(6 + 34, 10 + h / 2, W['wrong'], 5.5, NI2)
+    o += poly([a, b, c], '#fff', GREY, .25) + poly([a, c, f], NI, EDGE, .35)      # under the corner, and the corner turned back
+    o += txt(6 + w - 12, 21, W['right'], 3.8, INK, 600) + txt(6 + 34, 10 + h / 2, W['wrong'], 4.4, INK, 600)
     return svg(f'0 0 {w + 12} {h + 20}', o, f'{W["wrong"]}, {W["right"]}, {W["fold"]}, {W["sel"]}')
 
 def grain_svg():
@@ -115,8 +117,8 @@ def grain_svg():
     pc = find(10); T, pw, ph = norm(pc); fw, fh = pw + 16, ph + 26; A = moved(T, 14, 10 + fh - ph - 5)
     o = fabric(6, 10, fw, fh) + piece(pc, A)
     a, b = A(pc['grain'][0]), A(pc['grain'][1])
-    for p_ in (a, b): o += arrow((p_[0], 10.3), (p_[0], p_[1] - .5), .4, 1.6, RED)
-    o += txt((a[0] + b[0]) / 2, 10 + (a[1] - 10) * .4, W['same'], 4.6, RED)
+    for p_ in (a, b): o += arrow((p_[0], 10.3), (p_[0], p_[1] - .5), .25, 1.3, RED)
+    o += txt((a[0] + b[0]) / 2, 10 + (a[1] - 10) * .4, W['same'], 4, RED, 600)
     return svg(f'0 0 {fw + 12} {fh + 20}', o, W['same'])
 
 def onfold_svg():
@@ -125,10 +127,10 @@ def onfold_svg():
     o = fabric(6, 10, fw, fh) + piece(pc, A)
     x0 = fw + 22; mid = 10 + ph                                          # opened: the piece and its mirror across the fold
     B = moved(T, x0, 10); C = lambda q: (B(q)[0], 2 * mid - B(q)[1])
-    for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, NI2, .35)
+    for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, EDGE, .35)
     o += numb(B(pc['c']), 3)
-    o += line([(x0 - 2, mid), (x0 + pw + 2, mid)], NI2, .6, '2.4 1.2') + txt(x0 + pw / 2, mid + ph + 5, W['open'], 4.5, NI2)
-    o += arrow((fw + 9, 10 + fh / 2), (fw + 17, 10 + fh / 2), .5, 1.8, RED)
+    o += line([(x0 - 2, mid), (x0 + pw + 2, mid)], RED, .45, FOLD_D) + txt(x0 + pw / 2, mid + ph + 5, W['open'], 4, INK, 600)
+    o += arrow((fw + 9, 10 + fh / 2), (fw + 17, 10 + fh / 2), .25, 1.3, GREY)
     return svg(f'0 0 {x0 + pw + 6} {max(fh, 2 * ph) + 22}', o, W['open'])
 
 def two_svg():
@@ -136,8 +138,8 @@ def two_svg():
     pc = find(4); T, pw, ph = norm(pc); fw, fh = pw + 12, ph + 14; A = moved(T, 12, 10 + (fh - ph) / 2)
     o = fabric(6, 10, fw, fh) + piece(pc, A)
     x0 = fw + 22; B = moved(T, x0, 10 + (fh - ph) / 2); C = lambda q: (2 * x0 + 2 * pw + 6 - B(q)[0], B(q)[1])
-    for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, NI2, .35) + numb(F(pc['c']), 4)
-    o += arrow((fw + 9, 10 + fh / 2), (fw + 17, 10 + fh / 2), .5, 1.8, RED) + txt(x0 + pw + 3, 10 + fh + 5, W['cut2'], 4.5, NI2)
+    for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, EDGE, .35) + numb(F(pc['c']), 4)
+    o += arrow((fw + 9, 10 + fh / 2), (fw + 17, 10 + fh / 2), .25, 1.3, GREY) + txt(x0 + pw + 3, 10 + fh + 5, W['cut2'], 4, INK, 600)
     return svg(f'0 0 {x0 + 2 * pw + 12} {fh + 20}', o, W['cut2'])
 
 def god_svg():
@@ -147,7 +149,7 @@ def god_svg():
     T = moved(T0, 6, 10); o = fabric(6, 10, x1, Fw)
     for pc in gs:
         o += piece(pc, T); Q = [T(q) for q in flat(pc['cut'])]
-        o += txt((min(q[0] for q in Q) + max(q[0] for q in Q)) / 2, T(pc['c'])[1] - 7.6, W['x2'], 6, RED)
+        o += txt((min(q[0] for q in Q) + max(q[0] for q in Q)) / 2, T(pc['c'])[1] - 7.6, W['x2'], 5, RED, 600)
     return svg(f'0 0 {x1 + 12} {Fw + 20}', o, W['x2'])
 
 def bias_svg():
@@ -155,9 +157,9 @@ def bias_svg():
     fw, fh = 84, 46; o = fabric(6, 10, fw, fh); c = math.sqrt(.5)
     def band(x, w, l, col):
         p0 = (x, 10 + fh - 3); p1 = (p0[0] + l * c, p0[1] - l * c); n = (w * c, w * c)
-        return poly([(p0[0] - n[0], p0[1] - n[1]), (p1[0] - n[0], p1[1] - n[1]), p1, p0], col, NI2, .3), p1
-    a, e1 = band(18, 4, 50, NI); b, _ = band(30, 3, 28, NI2); d, e2 = band(36, 3, 28, NI2)
-    o += a + b + d + txt(e1[0] + 2.5, e1[1], W['straps'], 4.4, INK, 700, 'start') + txt(e2[0] + 2.5, e2[1], W['edge'], 4.4, INK, 700, 'start')
+        return poly([(p0[0] - n[0], p0[1] - n[1]), (p1[0] - n[0], p1[1] - n[1]), p1, p0], col, EDGE, .3), p1
+    a, e1 = band(18, 4, 50, PAP); b, _ = band(30, 3, 28, NI); d, e2 = band(36, 3, 28, NI)
+    o += a + b + d + txt(e1[0] + 2.5, e1[1], W['straps'], 4, INK, 600, 'start') + txt(e2[0] + 2.5, e2[1], W['edge'], 4, INK, 600, 'start')
     return svg(f'0 0 {fw + 12} {fh + 20}', o, W['bias'])
 
 def foam_svg():
@@ -167,10 +169,10 @@ def foam_svg():
         E = LT['foam'][k]['cut']; Q = flat(E); x0, y0 = min(q[0] for q in Q), min(q[1] for q in Q); h = max(q[1] for q in Q) - y0
         fx = next(e for e, l in zip(E, LT['foam'][k]['lab']) if l == 'f')[0][0]
         A = lambda q: (q[0] - x0 + 8, q[1] - y0 + y); f = A((fx, 0))[0]; B = lambda q: (2 * f - A(q)[0], A(q)[1])
-        o += poly([A(q) for q in Q], PAP) + f'<path d="{pth([B(q) for q in Q])}" fill="none" stroke="{NI2}" stroke-width=".45" stroke-dasharray="1.6 1"/>'
-        o += txt((min(A(q)[0] for q in Q) + f) / 2, y + h / 2, k, 7, FOAME) + line([(f, y - 2), (f, y + h + 2)], NI2, .7, '2.4 1.2')
+        o += poly([A(q) for q in Q], PAP) + f'<path d="{pth([B(q) for q in Q])}" fill="none" stroke="{GREY}" stroke-width=".3" stroke-dasharray="1.6 1"/>'
+        o += txt((min(A(q)[0] for q in Q) + f) / 2, y + h / 2, k, 6, FOAME, 600) + line([(f, y - 2), (f, y + h + 2)], RED, .45, FOLD_D)
         wmax = max(wmax, 2 * f - 8); y += h + 6
-    return svg(f'0 0 {wmax + 12} {y + 2}', f'<rect x="2" y="2" width="{wmax + 8}" height="{y - 2}" rx="2" fill="{FOAM}" stroke="{FOAME}" stroke-width=".4"/>' + o, 'a, b')
+    return svg(f'0 0 {wmax + 12} {y + 2}', f'<rect x="2" y="2" width="{wmax + 8}" height="{y - 2}" rx="2" fill="{FOAM}" stroke="{FOAME}" stroke-width=".25"/>' + o, 'a, b')
 
 def dress_svg(nums=False, cls='cov'):
     "the finished dress from the front, in lilac (the map of the dress study); nums: the piece numbers on it"
@@ -186,19 +188,20 @@ def dress_svg(nums=False, cls='cov'):
                 a, b, x, y = map(float, t[i + 1:i + 5]); o += [((1 - u) ** 2 * cur[0] + 2 * (1 - u) * u * a + u * u * x, (1 - u) ** 2 * cur[1] + 2 * (1 - u) * u * b + u * u * y) for u in (k / 12 for k in range(1, 13))]; cur = (x, y); i += 5
             else: i += 1
         return o
-    parts = [(SK7, NI), (SK8, NI), (mi(SK8), NI), (SK9, NI), (mi(SK9), NI)] + [(g, NI2) for g in GO] + [(mi(g), NI2) for g in GO] + \
+    parts = [(SK7, NI), (SK8, NI), (mi(SK8), NI), (SK9, NI), (mi(SK9), NI)] + [(g, WR) for g in GO] + [(mi(g), WR) for g in GO] + \
             [(P4, NI), (mi(P4), NI), (q('M180 152Q210 138 240 152L232 196L188 196Z'), NI), (q('M150 112Q180 98 210 112Q240 98 270 112Q268 146 240 152Q210 138 180 152Q152 146 150 112Z'), NI),
              (q('M158 78Q210 96 262 78L270 112Q240 98 210 112Q180 98 150 112Z'), NI)]
-    o = ''.join(poly([(x / 10, y / 10) for x, y in Q], c, '#fff', .3) for Q, c in parts)
-    for x in (158, 262): o += line([(x / 10, 7.8), ((x + (6 if x < 210 else -6)) / 10, 1.2)], EDGE, .45)
+    o = ''.join(poly([(x / 10, y / 10) for x, y in Q], c, NI2, .12) for Q, c in parts)
+    for x in (158, 262): o += line([(x / 10, 7.8), ((x + (6 if x < 210 else -6)) / 10, 1.2)], EDGE, .2)
     if nums:                                                      # where each piece shows, both sides of the dress
         at = [('1', 210, 99), ('2', 210, 128), ('3', 210, 172), ('4', 257, 165), ('7', 210, 330), ('8', 275, 330), ('9', 323, 330),
               ('13', 260, 430), ('13', 329, 418), ('13', 376, 393)]
         o += ''.join(numb2(x / 10, y / 10, k) + (numb2((420 - x) / 10, y / 10, k) if x != 210 else '') for k, x, y in at)
     return svg('1 0 40 47.5', o, 'Colette', cls)
 def numb2(x, y, k, r=1.1):
-    "a small piece number in a red circle"
-    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{RED}"/>' + txt(x, y + .05, k, r * (1.15 if len(k) > 1 else 1.3), '#fff4ea')
+    "a small piece number in a thin red ring"
+    return (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r * .92:.2f}" fill="#fff" fill-opacity=".72" stroke="{RED}" stroke-width="{r * .075:.2f}"/>'
+            + txt(x, y + .05, k, r * (1.05 if len(k) > 1 else 1.2), RED))
 
 # ---------- the words
 LEVEL = 4                                                                   # of 5: the foam cup, the thin bias straps, 10 godets
@@ -589,7 +592,7 @@ def lay_pic(key, label):
         a, b = T(((P[0][0] + P[3][0]) / 2, (P[0][1] + P[3][1]) / 2)), T(((P[1][0] + P[2][0]) / 2, (P[1][1] + P[2][1]) / 2))   # the two ends of the strip
         at = [(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f) for f in (.5, .3, .7, .18, .82)]
         c = max(at, key=lambda q: min([math.dist(q, c_) - r_ - r for c_, r_ in taken] + [99]))
-        taken.append((c, r)); o += poly([T(q) for q in P], NI, NI2, .3) + G.badge(c[0], c[1], let, r)
+        taken.append((c, r)); o += poly([T(q) for q in P], NI, EDGE, .3) + G.badge(c[0], c[1], let, r)
     return lt, G.lay_svg(lt, label, words).replace('</svg>', o + '</svg>')
 
 def where(sid, key, t, **k):
@@ -632,9 +635,9 @@ def pieces_svg(rows, label, r=3):
         x = 2 + (wmax - sum(ws) - 5 * (len(ws) - 1)) / 2
         for (k, E, lab, gr), w in zip(ps, ws):
             M = lambda q, x=x: (q[0] + x, q[1] + y0); foam = k in ('a', 'b'); Q = [M(q) for q in flat(E)]
-            o.append(poly(Q, FOAM if foam else G.PAP, FOAME if foam else G.INK, .3))
-            o += [line([M(q) for q in e], G.RED, .7, '2.4 1.2') for e, l in zip(E, lab) if l == 'f']
-            if gr: o.append(arrow(M(gr[0]), M(gr[1]), .3, 1.4, G.MUTE))
+            o.append(poly(Q, FOAM if foam else G.PAP, FOAME if foam else G.EDGE, .35))
+            o += [line([M(q) for q in e], G.RED, .45, FOLD_D) for e, l in zip(E, lab) if l == 'f']
+            if gr: o.append(arrow(M(gr[0]), M(gr[1]), .22, 1.2, GREY))
             c = G.centroid(Q)
             if gr and math.dist(*gr) < 5 * r:                                     # a short arrow: the number beside it, inside the piece
                 ax = M(gr[0])[0]
@@ -652,9 +655,9 @@ def onfold_all_svg():
     for k, pc, T, pw, ph in P_:
         o += piece(pc, moved(T, x, y0 + fh - ph))
         B = moved(T, x, mid - ph); C = lambda q, B=B: (B(q)[0], 2 * mid - B(q)[1])
-        for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, NI2, .35)
-        o += line([(x - 1.5, mid), (x + pw + 1.5, mid)], NI2, .6, '2.4 1.2') + numb(B(pc['c']), k); x += pw + 4
-    o += arrow((6 + fw / 2, y0 + fh + 3), (6 + fw / 2, y0 + fh + 12), .5, 1.8, RED) + txt(6 + fw / 2, mid + hm + 6, W['open'], 4.5, NI2)
+        for F in (B, C): o += poly(flat([[F(q) for q in e] for e in pc['cut']]), WR, EDGE, .35)
+        o += line([(x - 1.5, mid), (x + pw + 1.5, mid)], RED, .45, FOLD_D) + numb(B(pc['c']), k); x += pw + 4
+    o += arrow((6 + fw / 2, y0 + fh + 3), (6 + fw / 2, y0 + fh + 12), .25, 1.3, GREY) + txt(6 + fw / 2, mid + hm + 6, W['open'], 4, INK, 600)
     return svg(f'0 0 {fw + 12:.1f} {mid + hm + 10:.1f}', o, W['open'])
 
 def pairs_svg():
@@ -668,9 +671,9 @@ def pairs_svg():
         x = 4 + (wmax - rw) / 2
         for (k, E, lab, gr), w in zip(ps, ws):
             for F in (lambda q, x=x: (q[0] + x, q[1] + y0), lambda q, x=x, w=w: (x + 2 * w + 2 - q[0], q[1] + y0)):   # the piece, and its mirror image
-                Q = [F(q) for q in flat(E)]; o += poly(Q, WR, NI2, .35) + arrow(F(gr[0]), F(gr[1]), .35, 1.6, '#8a5a60') + numb(G.centroid(Q), int(k))
+                Q = [F(q) for q in flat(E)]; o += poly(Q, WR, EDGE, .35) + arrow(F(gr[0]), F(gr[1]), .22, 1.2, GREY) + numb(G.centroid(Q), int(k))
             x += 2 * w + 2 + 7
-    o += txt(4 + wmax / 2, y + 1, W['cut2'], 4.5, NI2)
+    o += txt(4 + wmax / 2, y + 1, W['cut2'], 4.5, INK, 600)
     return svg(f'0 0 {wmax + 8:.1f} {y + 5:.1f}', o, W['cut2'])
 
 def fab_slide(sid, t, rows, buy, extra):

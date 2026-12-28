@@ -18,7 +18,8 @@ URL = 'https://laura-guerinoni.github.io/Sewing/chantelle/'
 PDF = 'chantelle-dress-my-size.pdf'                                   # in chantelle/, made by the private pattern script
 V1_ID = 'I2J_P8_sbYI'
 SHOP, V1, V2 = 'https://dressmakingamore.com/products/chantellepattern', f'https://www.youtube.com/watch?v={V1_ID}', 'https://www.youtube.com/watch?v=_SFhPVmcvLQ'
-INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = G.INK, G.PAP, G.ROSE, G.ROSE2, G.FAB, G.RED, G.CREAM, G.MUTE, G.FACE
+INK, PAP, ROSE, ROSE2, FAB, RED, FACE = G.INK, G.PAP, G.ROSE, '#a8a2a0', G.FAB, G.RED, G.FACE   # the light style (guidekit.py)
+EDGE, VLINE, fold = G.EDGE, G.VLINE, G.fold                          # pale fills, thin lines
 LEVEL = 3
 LAY = ('fabric140', 'fabric150')     # the one-way layouts are longer (180.5 and 165 cm against 179 and 141), so the normal ones are drawn
 W = {'en': dict(front='Front', back='Back', fold='fold', long='long', buy='buy {x}', half=('{w} cm', 'folded in half')),
@@ -58,16 +59,16 @@ def dress_svg(label, cls='pic', nums=True):
     for l in V['lines']:
         w = l['w']
         if l['fill']:
-            o.append(poly(l['p'], ROSE, INK, .45))                             # the dress and its sleeves
+            o.append(poly(l['p'], ROSE, EDGE, .35))                            # the dress and its sleeves
             ys = [q[1] for q in l['p']]
             if max(ys) - min(ys) < 30: sleeves.append(G.centroid([tuple(q) for q in l['p']]))
-        elif w >= 1.2: o.append(line(l['p'], INK, 1.0))                        # the zip
-        elif w >= .6: o.append(line(l['p'], INK, .45))                         # the sleeve bands
-        else: o.append(line(l['p'], ROSE2, .4 if w > .4 else .3))             # seams and gathers
+        elif w >= 1.2: o.append(line(l['p'], EDGE, .5))                        # the zip
+        elif w >= .6: o.append(line(l['p'], EDGE, .3))                         # the sleeve bands
+        else: o.append(line(l['p'], ROSE2, .3 if w > .4 else .22))            # seams and gathers
     for t in V['texts']:
-        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.6, RED))
-        elif nums: o.append(G.badge(t['x'], t['y'] - 1.1, t['t'], 2.3))
-    if nums: o += [G.badge(x, y + .4, '5', 2.3) for x, y in sleeves]
+        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.6, INK, 600))
+        elif nums: o.append(G.badge(t['x'], t['y'] - 1.1, t['t'], 2.7))
+    if nums: o += [G.badge(x, y + .4, '5', 2.7) for x, y in sleeves]
     Q = [q for l in V['lines'] for q in l['p']]; x0, x1 = min(q[0] for q in Q) - 1, max(q[0] for q in Q) + 1; y0, y1 = min(q[1] for q in Q) - 1, max(q[1] for q in Q) + 7
     return svg(f'{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}', ''.join(o), label, cls)
 
@@ -76,13 +77,21 @@ def pieces_svg(label):
     o = []; dx = max(q[0] for g in D['A'] for q in g['cut']) + 5; hmax = 0
     for sheet, ox in ((D['A'], 0), (D['B'], dx)):
         for g in sheet:
-            T = lambda q: (q[0] + ox, q[1]); o.append(poly([T(q) for q in g['cut']], FACE if g['k'] in ('6', '7') else PAP, INK, .3))
-            for e in g['fold']: o.append(line([T(q) for q in e], RED, .7, '2.4 1.2'))
-            for c in g['lines']: o.append(line([T(q) for q in c], RED, .5, '1.2 .9'))
+            T = lambda q: (q[0] + ox, q[1]); Q = [T(q) for q in g['cut']]; F = [[T(q) for q in e] for e in g['fold']]
+            o.append(poly(Q, FACE if g['k'] in ('6', '7') else PAP, 'none', 0) + cut_edge(Q, F) + ''.join(fold(e) for e in F))
+            for c in g['lines']: o.append(line([T(q) for q in c], RED, .3, '1.2 .9'))
             x, y = T(g['label']); o.append(badge(x, y, g['k'], 3.6))
             hmax = max(hmax, max(q[1] for q in g['cut']))
     wmax = dx + max(q[0] for g in D['B'] for q in g['cut'])
     return svg(f'-1 -1 {wmax + 2:.1f} {hmax + 2:.1f}', ''.join(o), label)
+
+def cut_edge(Q, folds, sw=G.CUT_W):
+    """a piece's cut edge, left open where it lies on its fold (one straight edge in every piece here), so the fold
+    shows alone as a thin red dashed line"""
+    Q = [tuple(q) for q in Q]; n = len(Q)
+    on = lambda a, b: any(min(math.dist(a, F[0]) + math.dist(b, F[-1]), math.dist(a, F[-1]) + math.dist(b, F[0])) < .05 for F in folds)
+    k = next((i for i in range(n) if on(Q[i], Q[(i + 1) % n])), None)
+    return poly(Q, 'none', EDGE, sw) if k is None else line(Q[k + 1:] + Q[:k + 1], EDGE, sw)
 
 def below(Q, yc):
     "the part of an outline below the line y = yc"
@@ -97,10 +106,10 @@ def fuse_svg(label):
     o = []; ox = 0; hmax = 0
     for k in ('6', '7', '5'):
         g = SH[k]; Q = [tuple(q) for q in g['cut']]; x0, y0, x1, y1 = G.bbox(Q); T = lambda q, ox=ox, x0=x0, y0=y0: (q[0] - x0 + ox, q[1] - y0)
-        o.append(poly([T(q) for q in Q], FACE if k in ('6', '7') else PAP, INK, .3))
-        for e in g['fold']: o.append(line([T(q) for q in e], RED, .7, '2.4 1.2'))
+        P = [T(q) for q in Q]; F = [[T(q) for q in e] for e in g['fold']]
+        o.append(poly(P, VLINE if k in ('6', '7') else PAP, 'none', 0) + cut_edge(P, F) + ''.join(fold(e) for e in F))   # 6 and 7: interfacing on them
         if k == '5':
-            S = below(Q, y1 - NUM['strip'][0]); o.append(poly([T(q) for q in S], FACE, INK, .3))
+            S = below(Q, y1 - NUM['strip'][0]); o.append(poly([T(q) for q in S], VLINE, EDGE, .3))
             cx, cy = T(G.centroid(S)); o.append(badge(cx, cy, 's', 1.8))
         x, y = T(g['label']); o.append(badge(x, y, k, 3.2))
         hmax = max(hmax, y1 - y0); ox += x1 - x0 + 6

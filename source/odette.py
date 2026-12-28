@@ -21,8 +21,9 @@ YT = 'NmyzhMTc-9w'                                                       # her v
 VID = f'https://www.youtube.com/watch?v={YT}'
 SHOP = 'https://dressmakingamore.com/products/odettepattern'
 INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = G.INK, G.PAP, G.ROSE, G.ROSE2, G.FAB, G.RED, G.CREAM, G.MUTE, G.FACE
-LIN, VLI = '#fffdf9', '#efe3b8'                                          # lining and interfacing, as in the Gabbie guide
-BLUE, BLUE2, STRAP = '#d3dfec', '#7d8fa6', '#a9bbd0'                     # the dress in the video is pale blue satin
+LIN, VLI = G.LINING, G.VLINE                                            # lining and interfacing: the light style (guidekit.py)
+BLUE, BLUE2, STRAP = '#dee7f1', '#9eaec2', '#b4c4d7'                     # the dress in the video is pale blue satin, drawn paler
+EDGE, GREY = G.EDGE, G.GREY
 LAY = ('oneway140', 'oneway150')                                         # every piece the same way up: satin changes colour upside down
 CF = 45.5                                                                # the centre front, in the pieces' own frame (the centre back is 0)
 W = {'en': dict(front='Front', back='Back', fold='fold', long='long', buy='buy {x}', half=('{w} cm', 'folded in half'), pf='pleat fold line', mid='middle line or seam',
@@ -42,17 +43,47 @@ LEN_ = lambda k: f'{fmt(NUM["length"][k] / 100, 2)} m'
 badge = G.badge
 
 # ---------- pictures, in cm
+def unit(w, h):
+    "how thick lines are in a picture w by h: 1 when it shows at 3.6 px a unit, as the kit's lines are made for (at most 561 by 418 px at 1280 by 800)"
+    return 3.6 / min(561 / w, 418 / h)
+
+def sew(Q, u=1, dots=True):
+    "a sewing line (guidekit.py), its width and dashes times u"
+    return G.sew(Q, dots, G.SEW_W * u).replace(f'"{G.SEW_D}"', f'"{1.2 * u:.2f} {.8 * u:.2f}"')
+
+def fold(Q, u=1):
+    "a fold (guidekit.py), its width and dashes times u"
+    return line(Q, RED, G.FOLD_W * u, f'{2.4 * u:.2f} {1.4 * u:.2f}')
+
+def seams(segs, u=1, under=None):
+    "sewing lines: the ones that meet end to end joined into one, with a dot only at its two ends; under: a colour to hide the outline below"
+    segs = [list(map(tuple, q)) for q in segs]; o = []
+    near = lambda a, b: math.dist(a, b) < .3
+    while segs:
+        c = segs.pop(0); grow = True
+        while grow:
+            grow = False
+            for i, q in enumerate(segs):
+                if near(c[-1], q[0]): c = c + q[1:]
+                elif near(c[-1], q[-1]): c = c + q[::-1][1:]
+                elif near(c[0], q[-1]): c = q[:-1] + c
+                elif near(c[0], q[0]): c = q[::-1][:-1] + c
+                else: continue
+                segs.pop(i); grow = True; break
+        o.append((line(c, under, G.CUT_W * u * 1.8) if under else '') + sew(c, u))
+    return ''.join(o)
+
 def dress_svg(label, cls='pic', nums=True):
     "the dress, front and back, as page 2 of the PDF draws it, each piece with its number"
     V = D['views']; o = []
     for l in V['lines']:
         w = l['w']
-        if l['fill']: o.append(poly(l['p'], BLUE, INK, .45))                   # the dress
-        elif w == .9: o.append(line(l['p'], STRAP, .9))                         # the straps, drawn first: the dress covers their ends
-        elif w >= 1.2: o.append(line(l['p'], INK, .9))                          # the zip
-        else: o.append(line(l['p'], BLUE2, .45 if w >= .45 else .3))            # seams and pleats
+        if l['fill']: o.append(poly(l['p'], BLUE, EDGE, .35))                  # the dress
+        elif w == .9: o.append(line(l['p'], STRAP, .8))                         # the straps, drawn first: the dress covers their ends
+        elif w >= 1.2: o.append(line(l['p'], EDGE, .5))                         # the zip
+        else: o.append(line(l['p'], BLUE2, .3 if w >= .45 else .2))             # seams and pleats
     for t in V['texts']:
-        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.6, RED))
+        if t['t'] in ('Front', 'Back'): o.append(txt(t['x'], t['y'] + 3.2, W['front' if t['t'] == 'Front' else 'back'], 4.6, INK, 600))
         elif nums: o.append(badge(t['x'], t['y'] - .3, t['t'], 3.4))
     Q = [q for l in V['lines'] for q in l['p']]; x0, x1 = min(q[0] for q in Q) - 1, max(q[0] for q in Q) + 1; y0, y1 = min(q[1] for q in Q) - 1, max(q[1] for q in Q) + 7
     return svg(f'{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}', ''.join(o), label, cls)
@@ -61,16 +92,16 @@ def stack(blocks, label, gap=6):
     "blocks of (svg body, width, height, caption) one under the other, centred"
     wmax = max(b[1] for b in blocks); o = []; y = 0
     for body, w, h, cap in blocks:
-        if cap: o.append(txt(wmax / 2, y + 1.6, cap, 3.4, RED, 700)); y += 5
+        if cap: o.append(txt(wmax / 2, y + 1.6, cap, 3.4, INK, 600)); y += 5
         o.append(f'<g transform="translate({(wmax - w) / 2:.2f} {y:.2f})">{body}</g>'); y += h + gap
     return svg(f'-2 -2 {wmax + 4:.1f} {y - gap + 4:.1f}', ''.join(o), label)
 
 def fold_x(pc): e = next(e['p'] for e in pc['edges'] if e['l'] == 'fold'); return sum(q[0] for q in e) / len(e)
 
-def rows_block(rows):
-    """the pieces a sewing step names, side by side, each with its number, and the seams it sews in red: (body, w, h).
+def rows_block(rows, u=1):
+    """the pieces a sewing step names, side by side, each with its number, and the seams it sews as sewing lines: (body, w, h).
     rows: lists of (piece, how, edges): how has m (mirrored), o (opened out on its fold), l (lining), i (interfacing),
-    p (its pleat lines), z (the zip, down to its notch), B (the centre back marked only below the zip notch)"""
+    p (its pleat lines), z (the zip, down to its notch), B (the centre back marked only below the zip notch). u: how thick lines are"""
     o = []; y = 0; wmax = 0
     for row in rows:
         items = []
@@ -84,27 +115,30 @@ def rows_block(rows):
         for k, how, hl, pc, ring, fs, a0, a1, b0, b1 in items:
             dx, dy = x - a0, y - b0; T = lambda q, f: (f(q)[0] + dx, f(q)[1] + dy)
             fill = LIN if 'l' in how else VLI if 'i' in how or k == '9' else FAB
-            for f in fs:
-                s_ = poly([T(q, f) for q in ring], fill, MUTE if 'l' in how else INK, .35)
-                o.append(s_.replace('stroke-width="0.35"', 'stroke-width="0.35" stroke-dasharray="1.6 1"') if 'l' in how else s_)
+            for f in fs: o.append(poly([T(q, f) for q in ring], fill, EDGE, G.CUT_W * u))
             if 'o' in how:
-                fx = fold_x(pc) + dx; o.append(line([(fx, b0 + dy - .5), (fx, b1 + dy + .5)], MUTE, .4, '1.6 1'))
+                fx = fold_x(pc); ys = [q[1] for q in ring if abs(q[0] - fx) < .05] or [b0, b1]; fx += dx; w_ = G.CUT_W * u
+                o.append(line([(fx, min(ys) + dy + 1.5 * w_), (fx, max(ys) + dy - 1.5 * w_)], fill, 2 * w_))     # no cut edge on the fold: it is folded
+                o.append(fold([(fx, b0 + dy - .5), (fx, b1 + dy + .5)], u))
             if 'p' in how:
                 for e in pc['pleat']:
-                    for f in fs: o.append(line([T(q, f) for q in e], RED, .5, '2.4 .8 .5 .8'))
+                    for f in fs: o.append(line([T(q, f) for q in e], RED, .4 * u, f'{2.4 * u:.2f} {.8 * u:.2f} {.5 * u:.2f} {.8 * u:.2f}'))
                 for e in pc['mid']:
-                    for f in fs: o.append(line([T(q, f) for q in e], RED, .3))
+                    for f in fs: o.append(line([T(q, f) for q in e], RED, .25 * u))
             ylo = max(q[1] for q in ring) + .01; yhi = min(q[1] for q in ring) - .01   # a lining is shorter: its seams stop at its own hem
             zn = min(pc['notches'], key=lambda q: q[0]) if k == '5' else None          # the zip notch, on the centre back
+            segs = []; lh = ylo - 2 if 'l' in how and pc['lining'] else None     # a lining skirt's hem: turned up 1 cm twice, inside its own edge
             for e in pc['edges']:
                 if e['l'] in hl:
                     lo, hi = (zn[1] - .01, ylo) if 'B' in how and e['l'] == 'cb' else (yhi, ylo)
                     pts = sorted([q for q in e['p'] if lo <= q[1] <= hi] + ([zn] if 'B' in how else []), key=lambda q: q[1]) if e['l'] == 'cb' else e['p']
-                    for f in fs: o.append(line([T(q, f) for q in pts], RED, 1.1))
-            if 'z' in how:
+                    if lh is not None: pts = [(q[0], lh if e['l'] == 'hem' else min(q[1], lh)) for q in pts]
+                    segs += [[T(q, f) for q in pts] for f in fs]
+            if 'z' in how:                                                  # the zip: a thin dark line in the allowance, beside its sewing line
                 cbe = next(e['p'] for e in pc['edges'] if e['l'] == 'cb'); zp = sorted([q for q in cbe if q[1] <= zn[1] + .01] + [zn], key=lambda q: q[1])
                 for f in fs:
-                    o.append(line([T(q, f) for q in zp], INK, 1.6)); q = T(zn, f); o.append(line([(q[0] - 2, q[1]), (q[0] + 2, q[1])], INK, .6))
+                    o.append(line([T((q[0] - .7, q[1]), f) for q in zp], EDGE, .6 * u)); q = T((zn[0] - .7, zn[1]), f); o.append(line([(q[0] - 2, q[1]), (q[0] + 2, q[1])], EDGE, .4 * u))
+            o.append(seams(segs, u))
             lx, ly = pc['label']; y0r, y1r = min(q[1] for q in ring), max(q[1] for q in ring)
             cy = (y0r + y1r) / 2 if y1r - y0r < 14 else min(max(ly + 3, y0r + 5), y1r - 5)
             c = (fold_x(pc) + dx, cy + dy) if 'o' in how else T((lx, cy), fs[0])
@@ -119,29 +153,24 @@ def ring_of(k):
     for e in PC[k]['edges']: Q += [tuple(q) for q in e['p']][(1 if Q else 0):]
     return Q[:-1] if Q[0] == Q[-1] else Q
 
-def bodice_block(red=(), lining=False, straps=False, zipper=False):
+def bodice_block(red=(), lining=False, straps=False, zipper=False, u=1):
     """the whole bodice laid flat, right side up, opened at the centre back: 5, 4, 3, 2, 1 and the other way back to 5,
-    each piece on its sewing lines with its number. red: the seams the step sews. (body, w, h)"""
+    each piece on its sewing lines with its number. red: the seams the step sews, drawn as sewing lines. u: how thick lines are. (body, w, h)"""
     top = min(q[1] for k in '12345' for q in ring_of(k)); yt = top - (13 if straps else 0)
     halves = [lambda q: (q[0], q[1] - yt), lambda q: (2 * CF - q[0], q[1] - yt)]
-    o = []; fill, edge = (LIN, MUTE) if lining else (FAB, INK)
+    o = []; fill = LIN if lining else FAB
     for k in '54321':
-        for f in halves:
-            s_ = poly([f(q) for q in ring_of(k)], fill, edge, .35)
-            o.append(s_.replace('stroke-width="0.35"', 'stroke-width="0.35" stroke-dasharray="1.6 1"') if lining else s_)
-    o.append(line([(CF, top - yt), (CF, max(q[1] for q in ring_of('1')) - yt)], fill, .6))        # piece 1 is one piece, cut on the fold
-    for k in '54321':
-        for e in PC[k]['edges']:
-            if e['l'] in red:
-                for f in halves: o.append(line([f(q) for q in e['p']], RED, 1.1))
+        for f in halves: o.append(poly([f(q) for q in ring_of(k)], fill, EDGE, G.CUT_W * u))
+    w_ = G.CUT_W * u; o.append(line([(CF, top - yt + 1.5 * w_), (CF, max(q[1] for q in ring_of('1')) - yt - 1.5 * w_)], fill, 2 * w_))   # piece 1 is one piece, cut on the fold
+    o.append(seams([[f(q) for q in e['p']] for k in '54321' for e in PC[k]['edges'] if e['l'] in red for f in halves], u, fill))
     if zipper:
         zn = min(PC['5']['notches'], key=lambda q: q[0])
-        for f in halves: o.append(line([f((0, top)), f((0, zn[1]))], INK, 1.6))
+        for f in halves: o.append(line([f((0, top)), f((0, zn[1]))], EDGE, .6 * u))
     if straps:
         for k in '125':
             for sx, sy in PC[k]['straps']:
                 for f in halves:
-                    a = f((sx, sy)); o.append(f'<rect x="{a[0] - .45:.2f}" y="{a[1] - 12:.2f}" width=".9" height="12" fill="{STRAP}" stroke="{INK}" stroke-width=".2"/>')
+                    a = f((sx, sy)); o.append(f'<rect x="{a[0] - .45:.2f}" y="{a[1] - 12:.2f}" width=".9" height="12" fill="{STRAP}" stroke="{EDGE}" stroke-width="{.2 * u:.2f}"/>')
         for pair in ([PC['1']['straps'][0], PC['2']['straps'][0]], PC['5']['straps']):        # one number for each pair of straps
             mx, my = sum(q[0] for q in pair) / len(pair), min(q[1] for q in pair)
             for f in halves: a = f((mx, my)); o.append(badge(a[0], a[1] - 8, '6', 2.1))
@@ -157,11 +186,9 @@ def bodice_block(red=(), lining=False, straps=False, zipper=False):
 def step_pic(spec, label):
     "a sewing step's picture: a list of ('rows', rows, caption) and ('bodice', options, caption) blocks"
     if spec == 'dress': return dress_svg(label)
-    bl = []
-    for kind, a, cap in spec:
-        b = rows_block(a) if kind == 'rows' else bodice_block(**a)
-        bl.append((b[0], b[1], b[2], cap))
-    return stack(bl, label)
+    def blocks(u): return [(*(rows_block(a, u) if kind == 'rows' else bodice_block(u=u, **a)), cap) for kind, a, cap in spec]
+    bl = blocks(1); w = max(b[1] for b in bl) + 4; h = sum(b[2] + 6 + (5 if b[3] else 0) for b in bl) - 6 + 4
+    return stack(blocks(unit(w, h)), label)
 
 def sheet_pieces(snips=False, only=None):
     "the pieces of sheets A and B side by side, as the PDF lays them, and the two strips: (svg body, width, height)"
@@ -172,12 +199,12 @@ def sheet_pieces(snips=False, only=None):
         x0 = min(q[0] for g in gs for q in g['cut']); y0 = min(q[1] for g in gs for q in g['cut'])
         T = lambda q, ox=ox, x0=x0, y0=y0: (q[0] - x0 + ox, q[1] - y0)
         for g in gs:
-            o.append(poly([T(q) for q in g['cut']], PAP, INK, .3))
-            for e in g['fold']: o.append(line([T(q) for q in e], RED, .7, '2.4 1.2'))
-            for e in g['pleat']: o.append(line([T(q) for q in e], RED, .6, '2.6 .9 .5 .9'))
-            for e in g['mid']: o.append(line([T(q) for q in e], RED, .3))
-            if g['lining']: o.append(line([T(q) for q in g['lining']], RED, .4, '.8 .8'))
-            if snips: o += [f'<circle cx="{T(q)[0]:.2f}" cy="{T(q)[1]:.2f}" r="1.1" fill="{RED}"/>' for e in g['pleat'] + g['mid'] for q in (min(e, key=lambda v: v[1]),)]
+            o.append(poly([T(q) for q in g['cut']], PAP, EDGE, .45))
+            for e in g['fold']: o.append(G.fold([T(q) for q in e]))
+            for e in g['pleat']: o.append(line([T(q) for q in e], RED, .35, '2.6 .9 .5 .9'))
+            for e in g['mid']: o.append(line([T(q) for q in e], RED, .22))
+            if g['lining']: o.append(line([T(q) for q in g['lining']], RED, .25, '.8 .8'))
+            if snips: o += [f'<circle cx="{T(q)[0]:.2f}" cy="{T(q)[1]:.2f}" r=".7" fill="{RED}"/>' for e in g['pleat'] + g['mid'] for q in (min(e, key=lambda v: v[1]),)]
             x, y = T(g['label']); o.append(badge(x, y - .5, g['k'], 3.6))
             hmax = max(hmax, max(T(q)[1] for q in g['cut']))
         ox = max(T(q)[0] for g in gs for q in g['cut']) + 5
@@ -187,16 +214,16 @@ def pieces_svg(label):
     o, w, h = sheet_pieces(); x = w + 5
     for k in '69':                                                          # the two strips: no paper, drawn with a ruler
         Q = PC[k]['cut']; x0, y0 = min(q[0] for q in Q), min(q[1] for q in Q)
-        o += poly([(q[0] - x0 + x, q[1] - y0) for q in Q], VLI if k == '9' else PAP, INK, .3)
+        o += poly([(q[0] - x0 + x, q[1] - y0) for q in Q], VLI if k == '9' else PAP, EDGE, .45)
         hh = max(q[1] for q in Q) - y0; o += badge(x + 1.5, hh / 2, k, 2.6); x += 3 + 5
     return svg(f'-1 -1 {x - 3:.1f} {h + 2:.1f}', o, label)
 
 def mark_svg(label):
     "the two skirts with their pleat lines, a snip at the top of each"
     o, w, h = sheet_pieces(True, '78'); o = [o]; y = h + 5
-    o.append(line([(1, y), (9, y)], RED, .6, '2.6 .9 .5 .9') + txt(10.5, y, W['pf'], 3.6, INK, 600, 'start'))
-    o.append(line([(1, y + 6), (9, y + 6)], RED, .3) + txt(10.5, y + 6, W['mid'], 3.6, INK, 600, 'start'))
-    o.append(f'<circle cx="5" cy="{y + 12:.2f}" r="1.1" fill="{RED}"/>' + txt(10.5, y + 12, W['snip'], 3.6, INK, 600, 'start'))
+    o.append(line([(1, y), (9, y)], RED, .35, '2.6 .9 .5 .9') + txt(10.5, y, W['pf'], 3.6, INK, 600, 'start'))
+    o.append(line([(1, y + 6), (9, y + 6)], RED, .22) + txt(10.5, y + 6, W['mid'], 3.6, INK, 600, 'start'))
+    o.append(f'<circle cx="5" cy="{y + 12:.2f}" r=".7" fill="{RED}"/>' + txt(10.5, y + 12, W['snip'], 3.6, INK, 600, 'start'))
     return svg(f'-1 -1 {w + 2:.1f} {h + 21:.1f}', ''.join(o), label)
 
 def two_lines(x, y, t, fs, col=INK, w=700, anchor='middle', maxw=None):
@@ -211,45 +238,45 @@ def two_lines(x, y, t, fs, col=INK, w=700, anchor='middle', maxw=None):
 def pleat_svg(label):
     "one inverted pleat on a side seam: the snips before, the folds meeting after, and the fold seen from the top edge"
     o = []; y0, hh = 11, 30; d = NUM['pleat']; k = 2.0                        # 1 cm is 2 units here
-    o.append(f'<rect x="0" y="{y0}" width="48" height="{hh}" fill="{FAB}"/>')
-    for x in (24 - d * k, 24 + d * k): o.append(line([(x, y0), (x, y0 + hh)], RED, .7, '2.6 .9 .5 .9')); o.append(f'<circle cx="{x}" cy="{y0}" r="1.1" fill="{RED}"/>')
-    o.append(line([(24, y0), (24, y0 + hh)], INK, .45)); o.append(f'<circle cx="24" cy="{y0}" r="1.1" fill="{RED}"/>')
+    o.append(f'<rect x="0" y="{y0}" width="48" height="{hh}" fill="{FAB}" stroke="{EDGE}" stroke-width=".3"/>')
+    for x in (24 - d * k, 24 + d * k): o.append(line([(x, y0), (x, y0 + hh)], RED, .4, '2.6 .9 .5 .9')); o.append(f'<circle cx="{x}" cy="{y0}" r=".7" fill="{RED}"/>')
+    o.append(line([(24, y0), (24, y0 + hh)], EDGE, .3)); o.append(f'<circle cx="24" cy="{y0}" r=".7" fill="{RED}"/>')
     for a, b in ((24 - d * k + .6, 23.4), (24 + d * k - .6, 24.6)):
-        o.append(line([(a, y0 + 9), (b, y0 + 9)], INK, .5)); s = 1 if b > a else -1
-        o.append(f'<path d="M{b:.2f} {y0 + 9:.2f}L{b - s * 2:.2f} {y0 + 8:.2f}L{b - s * 2:.2f} {y0 + 10:.2f}Z" fill="{INK}"/>')
-        o.append(txt((a + b) / 2, y0 + 6.2, cm(d), 3.4))
-    o.append(two_lines(24, 2.4, W['before'], 3.4, RED, maxw=50))
-    o.append(two_lines(24 - d * k, y0 + hh + 3.4, W['pf'], 2.9, INK, 600) + two_lines(24 + d * k, y0 + hh + 3.4, W['pf'], 2.9, INK, 600) + two_lines(24, y0 + hh + 10.4, W['mid'], 2.9, INK, 600))
+        o.append(line([(a, y0 + 9), (b, y0 + 9)], RED, .25)); s = 1 if b > a else -1
+        o.append(f'<path d="M{b:.2f} {y0 + 9:.2f}L{b - s * 1.4:.2f} {y0 + 8.4:.2f}L{b - s * 1.4:.2f} {y0 + 9.6:.2f}Z" fill="{RED}"/>')
+        o.append(txt((a + b) / 2, y0 + 6.4, cm(d), 3.4, RED, 600))
+    o.append(two_lines(24, 2.4, W['before'], 3.4, INK, 600, maxw=50))
+    o.append(two_lines(24 - d * k, y0 + hh + 3.4, W['pf'], 2.9, GREY, 400) + two_lines(24 + d * k, y0 + hh + 3.4, W['pf'], 2.9, GREY, 400) + two_lines(24, y0 + hh + 10.4, W['mid'], 2.9, GREY, 400))
     o.append(badge(5, y0 + hh - 4.5, '7', 2.8) + badge(43, y0 + hh - 4.5, '8', 2.8))
-    x0 = 60; c = x0 + 18; o.append(f'<rect x="{x0}" y="{y0}" width="36" height="{hh}" fill="{FAB}"/>')
-    o.append(line([(c - .4, y0), (c - .4, y0 + hh)], INK, .45) + line([(c + .4, y0), (c + .4, y0 + hh)], INK, .45))
-    o.append(line([(x0 + 1, y0 + 2), (x0 + 35, y0 + 2)], INK, .35, '1 .7'))
+    x0 = 60; c = x0 + 18; o.append(f'<rect x="{x0}" y="{y0}" width="36" height="{hh}" fill="{FAB}" stroke="{EDGE}" stroke-width=".3"/>')
+    o.append(line([(c - .4, y0), (c - .4, y0 + hh)], EDGE, .25) + line([(c + .4, y0), (c + .4, y0 + hh)], EDGE, .25))
+    o.append(sew([(x0 + 1, y0 + 2), (x0 + 35, y0 + 2)], .85))
     o.append(badge(x0 + 5, y0 + hh - 4.5, '7', 2.8) + badge(x0 + 31, y0 + hh - 4.5, '8', 2.8))
-    o.append(two_lines(c, 2.4, W['after'], 3.4, RED, maxw=42))
-    yl = y0 + hh + 3.4; o.append(line([(x0, yl), (x0 + 6, yl)], INK, .35, '1 .7') + txt(x0 + 7.5, yl, W['baste'], min(2.9, 37 / (.52 * len(W['baste']))), INK, 600, 'start'))
+    o.append(two_lines(c, 2.4, W['after'], 3.4, INK, 600, maxw=42))
+    yl = y0 + hh + 3.4; o.append(sew([(x0, yl), (x0 + 6, yl)], .85) + txt(x0 + 7.5, yl, W['baste'], min(2.9, 37 / (.52 * len(W['baste']))), GREY, 400, 'start'))
     ys = yl + 6; g = 1.6
     path = (f'M{x0} {ys}L{c - .6} {ys}Q{c + .5} {ys + g / 2} {c - .6} {ys + g}L{c - 5.4} {ys + g}Q{c - 6.5} {ys + 1.5 * g} {c - 5.4} {ys + 2 * g}'
             f'L{c + 5.4} {ys + 2 * g}Q{c + 6.5} {ys + 1.5 * g} {c + 5.4} {ys + g}L{c + .6} {ys + g}Q{c - .5} {ys + g / 2} {c + .6} {ys}L{x0 + 36} {ys}')
-    o.append(f'<path d="{path}" fill="none" stroke="{INK}" stroke-width=".6" stroke-linejoin="round"/>')
-    o.append(txt(c, ys + 2 * g + 4, W['sec'], 2.9, INK, 600))
+    o.append(f'<path d="{path}" fill="none" stroke="{EDGE}" stroke-width=".35" stroke-linejoin="round"/>')
+    o.append(txt(c, ys + 2 * g + 4, W['sec'], 2.9, GREY, 400))
     return svg(f'-1 -1 106 {ys + 2 * g + 7:.1f}', ''.join(o), label)
 
 def strap_svg(label):
     "a strap strip folded and sewn, then turned: three stages, its width drawn three times bigger"
-    o = []; Lg = 70; k = 3; x = 4; sf = NUM['strap_fin']; y = 6
+    o = []; Lg = 70; k = 3; x = 4; sf = NUM['strap_fin']; y = 6; u = .6              # it shows at about 6 px a unit
     caps = (W['s1'], W['s2'].format(sf=cm(sf)), W['s3'])
     # 1: the strip folded in half, the fold at the bottom
-    o.append(txt(x + Lg / 2, y, caps[0], 3.4, RED)); y += 4
-    o.append(f'<rect x="{x}" y="{y}" width="{Lg}" height="{1.5 * k}" fill="{FAB}" stroke="{INK}" stroke-width=".35"/>')
-    o.append(line([(x, y + 1.5 * k), (x + Lg, y + 1.5 * k)], MUTE, .5, '1.6 1')); o.append(badge(x + 6, y + .75 * k, '6', 2.1)); y += 1.5 * k + 9
+    o.append(txt(x + Lg / 2, y, caps[0], 3.4, INK, 600)); y += 4
+    o.append(f'<rect x="{x}" y="{y}" width="{Lg}" height="{1.5 * k}" fill="{FAB}" stroke="{EDGE}" stroke-width=".3"/>')
+    o.append(fold([(x, y + 1.5 * k), (x + Lg, y + 1.5 * k)], u)); o.append(badge(x + 6, y + .75 * k, '6', 2.1)); y += 1.5 * k + 9
     # 2: sewn
-    o.append(txt(x + Lg / 2, y, caps[1], 3.4, RED)); y += 4
-    o.append(f'<rect x="{x}" y="{y}" width="{Lg}" height="{1.5 * k}" fill="{FAB}" stroke="{INK}" stroke-width=".35"/>')
-    o.append(line([(x, y + (1.5 - sf) * k), (x + Lg, y + (1.5 - sf) * k)], RED, 1.0)); o.append(badge(x + 6, y + .75 * k, '6', 2.1)); y += 1.5 * k + 9
+    o.append(txt(x + Lg / 2, y, caps[1], 3.4, INK, 600)); y += 4
+    o.append(f'<rect x="{x}" y="{y}" width="{Lg}" height="{1.5 * k}" fill="{FAB}" stroke="{EDGE}" stroke-width=".3"/>')
+    o.append(sew([(x, y + (1.5 - sf) * k), (x + Lg, y + (1.5 - sf) * k)], u)); o.append(badge(x + 6, y + .75 * k, '6', 2.1)); y += 1.5 * k + 9
     # 3: turned, four of them
-    o.append(txt(x + Lg / 2, y, caps[2], 3.4, RED)); y += 4
+    o.append(txt(x + Lg / 2, y, caps[2], 3.4, INK, 600)); y += 4
     for j in range(4):
-        o.append(f'<rect x="{x}" y="{y}" width="{Lg}" height="{sf * k}" rx="{sf * k / 2}" fill="{FAB}" stroke="{INK}" stroke-width=".35"/>')
+        o.append(f'<rect x="{x}" y="{y}" width="{Lg}" height="{sf * k}" rx="{sf * k / 2}" fill="{FAB}" stroke="{EDGE}" stroke-width=".3"/>')
         o.append(badge(x + Lg + 4, y + sf * k / 2, '6', 1.9)); y += sf * k + 2.4
     return svg(f'0 0 {Lg + 10} {y + 2:.1f}', ''.join(o), label)
 
