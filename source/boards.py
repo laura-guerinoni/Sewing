@@ -2,36 +2,39 @@
 from pics import *
 from art import *
 LN={'en':0,'it':1,'de':2}[LANG]
-SK='#e3b08f';SKL='stroke="#8f5f45" stroke-width="1.6" stroke-linejoin="round"'
+SK='#f6e0d0';SKL=f'stroke="{OUTC}" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-linejoin="round"'
+FS=3.8; STEP=4.6                                   # label size and line step, in panel units (a panel is 62 units wide)
+def pick(t): t=t.split('~'); return t[min(LN,len(t)-1)]
 class Pan(Pic):
     def __init__(s,x,y,w): s.x,s.y,s.w,s.h,s.u,s.o,s.label=x,y,w,w,w/62,[],''
-    def lab(s,x,y,t,tx=None,ty=None):
-        t=t.split('~'); t=t[min(LN,len(t)-1)]; fs=4.2*s.u; L=t.split('|'); w=max(sum(.33 if q in "iljtf.,'|I 1" else .82 if q in 'mwMW' else .58 for q in l) for l in L)*fs+3*s.u; h=(len(L)*4.9+1.7)*s.u; m=1.4*s.u; x=min(max(x,s.x+w/2+m),s.x+s.w-w/2-m); o=''
-        if tx is not None: o+=li(f'M{f(x)} {f(y)}L{f(tx)} {f(ty)}','#fff',s.u*1.3)+li(f'M{f(x)} {f(y)}L{f(tx)} {f(ty)}',INK,s.u*.55)+ci(tx,ty,s.u*1.2,RED,f'stroke="#fff" stroke-width="{f(s.u*.4)}"')
-        o+=re(x-w/2,y-h/2,w,h,'#fffaf4',1.6*s.u)
-        for i,l in enumerate(L): o+=f'<text x="{f(x)}" y="{f(y-h/2+(i*4.9+4.65)*s.u)}" text-anchor="middle" font-size="{f(fs)}" class="l" fill="{INK}">{l}</text>'
-        return s(o)
+    def size(s,t,fs=FS,step=STEP):
+        "width and height of a label, for placing it"
+        L=pick(t).split('|'); return twidth(L,fs*s.u,3*s.u),(len(L)*step+1.6)*s.u
+    def lab(s,x,y,t,tx=None,ty=None,grey=False,fs=FS):
+        L=pick(t).split('|'); w,h=s.size(t,fs); m=1.4*s.u; x=min(max(x,s.x+w/2+m),s.x+s.w-w/2-m)
+        return s(textblock(s.u,x,y,L,tx,ty,fs,STEP*fs/FS,grey)[0])
     def turn(s,cx,cy,r,a0,a1,ry=None):
         ry=ry or r; return s.arr(f'M{ps(pol(cx,cy,r,a0,ry))}A{f(r)} {f(ry)} 0 {int(abs(a1-a0)>180)} {int(a1<a0)} {ps(pol(cx,cy,r,a1,ry))}')
     def badge(s,g,at='br'):
-        r=8.6*s.u; x=s.x+(s.w-r-2*s.u); y=s.y+(s.w-r-2*s.u if at=='br' else r+2*s.u); return s(f'<g transform="translate({f(x)} {f(y)}) scale({r/30:.3f})">{ci(0,0,29,"#fffaf4",f"stroke={chr(34)}{INK}{chr(34)} stroke-width={chr(34)}2.5{chr(34)}")}{g}</g>')
+        r=8.6*s.u; x=s.x+(s.w-r-2*s.u); y=s.y+(s.w-r-2*s.u if at=='br' else r+2*s.u); return s(f'<g transform="translate({f(x)} {f(y)}) scale({r/30:.3f})">{ci(0,0,29,"#fff",OL)}{g}</g>')
     def ok(s,x,y,r,yes=True):
-        g=li('M-9 1L-3 8L10-8','#fff',5) if yes else li('M-8-8L8 8M8-8L-8 8','#fff',5)
-        return s(f'<g transform="translate({f(x)} {f(y)}) scale({r/20:.3f})">{ci(0,0,20,"#2f6b3c" if yes else RED,"stroke=%s#fff%s stroke-width=%s3%s"%((chr(34),)*4))}{g}</g>')
+        c='#2f6b3c' if yes else ARC; g=li('M-9 1L-3 8L10-8',c,3.4) if yes else li('M-7-7L7 7M7-7L-7 7',c,3.4)
+        return s(f'<g transform="translate({f(x)} {f(y)}) scale({r/20:.3f})">{ci(0,0,19,"#fff",f"stroke={chr(34)}{c}{chr(34)} stroke-width={chr(34)}2{chr(34)}")}{g}</g>')
     def fing(s,x,y,rot=0,k=1): return s(fing(x,y,rot,k))
     def pinch(s,x,y,rot=0,k=1): return s(f'<g transform="translate({f(x)} {f(y)}) rotate({rot}) scale({k})">{fing(-5,2,38,1,False)}{fing(5,2,-38,1)}</g>')
     def svg(s,n,x='aria-hidden="true"'):
-        r=5.4*s.u; cx,cy=s.x+r+2*s.u,s.y+r+2*s.u
-        num=ci(cx,cy,r,INK,f'stroke="#fff" stroke-width="{f(s.u*.7)}"')+f'<text x="{f(cx)}" y="{f(cy+2.45*s.u)}" text-anchor="middle" font-size="{f((7 if n<10 else 6)*s.u)}" class="l" fill="#fff">{n}</text>'
+        "the step number: a small dark-red numeral in a thin circle, top left"
+        r=4.3*s.u; cx,cy=s.x+r+2*s.u,s.y+r+2*s.u
+        num=ci(cx,cy,r,'#fff',f'stroke="{NUMR}" stroke-width="{f(s.u*.32)}"')+f'<text x="{f(cx)}" y="{f(cy+1.85*s.u)}" text-anchor="middle" font-size="{f((5.3 if n<10 else 4.6)*s.u)}" class="l" fill="{NUMR}">{n}</text>'
         return f'<svg viewBox="{f(s.x)} {f(s.y)} {f(s.w)} {f(s.w)}" {x}>{re(s.x,s.y,s.w,s.w,"var(--pic)")}{"".join(s.o)}{num}</svg>'
 def fing(x,y,rot=0,k=1,nail=True):
     "a fingertip; it points down, and its tip is at x, y"
-    return f'<g transform="translate({f(x)} {f(y)}) rotate({rot}) scale({k})">'+pa('M-11-92L-9.5-10Q-9 0 0 0Q9 0 9.5-10L11-92Z',SK,SKL)+(pa('M-5.5-17Q-6-4 0-3.5Q6-4 5.5-17Q0-20-5.5-17Z','#f8e2d5','stroke="#b98a70" stroke-width="1"') if nail else '')+'</g>'
+    return f'<g transform="translate({f(x)} {f(y)}) rotate({rot}) scale({k})">'+pa('M-11-92L-9.5-10Q-9 0 0 0Q9 0 9.5-10L11-92Z',SK,SKL)+(pa('M-5.5-17Q-6-4 0-3.5Q6-4 5.5-17Q0-20-5.5-17Z','#fbeee6',SKL) if nail else '')+'</g>'
 def scis(x,y,rot=0,k=1):
     "scissors; the blades meet at x, y and point right"
-    return f'<g transform="translate({f(x)} {f(y)}) rotate({rot}) scale({k})">'+pa('M14-9L-34 6L-38 0Z','url(#gs)','stroke="#4c5156"')+pa('M14 9L-34-6L-38 0Z','url(#gs)','stroke="#4c5156"')+ci(-52,-13,11,'none','stroke="#c4161f" stroke-width="7"')+ci(-52,13,11,'none','stroke="#c4161f" stroke-width="7"')+ci(-32,0,3,INK)+'</g>'
-PLUG=re(-26,-15,34,30,'#2b2d30',6)+re(8,-9,15,5,'url(#gs)',1)+re(8,4,15,5,'url(#gs)',1)+li('M-26 0Q-60 0-66 34','#2b2d30',9)
-NOPLUG=f'<g transform="translate(8 -2) scale(.62)">{PLUG}</g>'+li('M-19 19L19-19',RED,5)
+    return f'<g transform="translate({f(x)} {f(y)}) rotate({rot}) scale({k})">'+pa('M14-9L-34 6L-38 0Z','url(#gs)','stroke="#4c5156"')+pa('M14 9L-34-6L-38 0Z','url(#gs)','stroke="#4c5156"')+ci(-52,-13,11,'#f3d3d3',OL)+ci(-52,-13,6.5,'#fff',OL)+ci(-52,13,11,'#f3d3d3',OL)+ci(-52,13,6.5,'#fff',OL)+ci(-32,0,2.4,OUTC)+'</g>'
+PLUG=bar('M-26 0Q-60 0-66 34','#8d9298',9)+re(-26,-15,34,30,'#2b2d30',6)+re(8,-9,15,5,'url(#gs)',1)+re(8,4,15,5,'url(#gs)',1)
+NOPLUG=f'<g transform="translate(8 -2) scale(.62)">{PLUG}</g>'+li('M-19 19L19-19',ARC,3.4)
 def wall(into):
     p=Pan(0,0,200)(re(118,34,66,96,'#fffaf4',9,'stroke="#c9a872" stroke-width="2"'),ci(151,82,23,'#efe3d6','stroke="#c9a872" stroke-width="2"'),ci(151,73,3.4,INK),ci(151,91,3.4,INK))
     p(f'<g transform="translate({96 if into else 66} 82) scale(1.15)">{PLUG}</g>'); return p.arr('M50 150H104') if into else p.arr('M104 150H50')
@@ -52,8 +55,8 @@ import content as _C
 B={}; START=_C.START
 def kneep(press=True,t=None):
     "a leg beside the knee lever: pressing it to the right, or letting go"
-    d=0 if press else -34; p=Pan(690,640,520).use('F')(re(-200,887,1700,44,'url(#gw)'),re(912,770,28,24,'url(#gv)',5,ST),li(f'M926 786L{926+(46 if press else 0)} 1060','#5c6166',20)+li(f'M922 786L{922+(46 if press else 0)} 1060','#d9dcdf',6),f'<g transform="rotate({-10 if press else 0} 926 1000)">{re(906+(46 if press else 0),1000,40,120,"url(#gb)",16)}</g>')
-    x=46 if press else -24; p(pa(f'M600 1000H{850+x}Q{906+x} 1006 {906+x} 1062Q{906+x} 1120 {850+x} 1126H600Z','#5b7186','stroke="#3c4d5c" stroke-width="3"'))
+    d=0 if press else -34; p=Pan(690,640,520).use('F')(re(-200,887,1700,44,'url(#gw)'),re(912,770,28,24,'url(#gv)',5,ST),bar(f'M926 786L{926+(46 if press else 0)} 1060','#d9dcdf',20),f'<g transform="rotate({-10 if press else 0} 926 1000)">{re(906+(46 if press else 0),1000,40,120,"url(#gb)",16)}</g>')
+    x=46 if press else -24; p(pa(f'M600 1000H{850+x}Q{906+x} 1006 {906+x} 1062Q{906+x} 1120 {850+x} 1126H600Z','#cfd8e1','stroke="#3c4d5c" stroke-width="3"'))
     p.arr('M1010 1064H1136') if press else p.arr('M868 1062H748'); return p.lab(1060,960,t) if press else p.lab(1060,990,t)
 # ---- first set-up
 def plate(t,yes):
@@ -61,21 +64,21 @@ def plate(t,yes):
 p=H(140,132,720); p.ring(501,755,66); p.lab(500,560,'voltage plate~targhetta~Schild',501,692); B['volt']=[p,plate('220–230 V',True),plate('110–125 V',False)]
 MT=re(58,70,112,58,'url(#gp)',14,'stroke="#8d544d" stroke-width="2"')+re(66,78,88,42,'url(#gc)',14,'stroke="#8f7247" stroke-width="1.5"')+re(66,92,56,26,'#fbf0d8',8,'stroke="#8f7247" stroke-width="1.2"')+re(154,84,9,30,'url(#gp)',3,'stroke="#8d544d"')
 p=Pan(0,0,200)(re(-10,-10,192,160,'#b98657',3),re(-10,146,192,8,'#94643b'),re(178,-10,6,164,'#94643b'),MT); p.lab(100,178,'you sit here~tu siedi qui~hier sitzt du'); p.ring(178,146,15)
-q=H(-120,560,500); q(li('M-25 820V880M280 820V880','#fff',9)+li('M-25 820V880M280 820V880',INK,4)+li('M-10 836H265',INK,5)+pa('M-25 836L2 824V848ZM280 836L253 824V848Z',INK)); q.lab(127,776,'12–13 cm')
+q=H(-120,560,500); q(li('M-25 812V860M280 812V860',GRY,3)); q.arr('M127 836H-19'); q.arr('M127 836H274'); q.lab(127,786,'12–13 cm')
 r=H(-210,600,600)(KNEE); r.lab(110,1130,'your knee~il ginocchio~dein Knie',-60,1030); B['table']=[p,q,r]
 TBL=re(-200,887,1700,44,'url(#gw)')
 p=Pan(700,540,370)(TBL).use('F'); p.ring(925,772,46); p.lab(860,610,'slot~attacco~Öffnung',925,724)
 q=H(-160,640,540)(knee(-46)); q.arr('M110 700H230'); 
-r=kneep(True,'further = faster~di più = più veloce~weiter = schneller'); _=Pan(690,640,520).use('F')(TBL,re(912,770,28,24,'url(#gv)',5,ST),li('M926 786V1060','#5c6166',20)+li('M922 786V1060','#d9dcdf',6),re(906,1000,40,120,'url(#gb)',16)); B['knee']=[p,q,r]
+r=kneep(True,'further = faster~di più = più veloce~weiter = schneller'); B['knee']=[p,q,r]
 p=H(410,640,330)(PLUGM); p.arr('M716 700H636'); B['cable']=[liftE(),p,wall(True)]
 p=Pan(0,0,200)(re(-10,132,220,80,'url(#gc)'),li('M-10 132H210',SEAM,2),el(92,150,15,8,'#8d9298'),el(92,150,10,5,'#d6202c'),f'<g transform="translate(140 58) rotate(-128) scale(1.25)">{OIL}</g>'); p.drop(92,122,1.4)
 q=ns(); q.arr('M284 120V178'); q.arr('M308 178V120'); q.lab(208,266,'no thread, no cloth~senza filo e stoffa~ohne Faden und Stoff'); OILP=p; B['run']=[wall(True),liftE(),kneep(True,'press: it runs~premi: parte~drücken: läuft'),kneep(False,'let go: it stops~lascia: si ferma~loslassen: stoppt')]
 p=liftE().badge(NOPLUG,'tr')
 q=Pan(68,48,180)(ns_bar(),ns_clamp(-2,False),ns_top(),screw(148,150,18,35,'url(#gb)')); q.turn(148,150,34,-60,150); q.lab(176,208,'loosen~allenta~lösen')
-r=Pan(92,46,210)(ns_plate(),ns_bar(),ns_clamp(-2,False),ns_top(),screw(148,150,18,35,'url(#gb)'),foot2(48,-6)); r.arr('M288 118H222'); r.lab(200,242,'from the front~da davanti~von vorne')
-t=ns(-14,-2,False,view=(68,48,200)); t.turn(148,136,34,150,-60); t(f'<g transform="translate(236 204) scale(.9)">{SCR}</g>'); t.lab(150,232,'tighten~stringi~festziehen'); B['foot']=[p,q,r,t]
+r=Pan(86,46,228)(ns_plate(),ns_bar(),ns_clamp(-2,False),ns_top(),screw(148,150,18,35,'url(#gb)'),foot2(48,-6)); r.arr('M288 118H222'); r.lab(200,261,'from the front~da davanti~von vorne')
+t=ns(-14,-2,False,view=(62,48,220)); t.turn(148,136,34,150,-60); t(f'<g transform="translate(236 204) scale(.9)">{SCR}</g>'); t.lab(150,256,'tighten~stringi~festziehen'); B['foot']=[p,q,r,t]
 p=nf((140,28,170)); p.lab(240,160,'loosen~allenta~lösen',252,96); 
-q=Pan(98,40,220)(ns_plate(),ns_bar(),ns_foot(-14),tr(needle(214,104,116),0,28),ns_clamp(0,False),ns_top()); q.arr('M252 226V160'); q.lab(196,246,'flat side to the back~lato piatto dietro~flache Seite hinten',210,164)
+q=Pan(92,40,236)(ns_plate(),ns_bar(),ns_foot(-14),tr(needle(214,104,116),0,28),ns_clamp(0,False),ns_top()); q.arr('M252 226V160'); q.lab(196,263,'flat side to the back~lato piatto dietro~flache Seite hinten',210,164)
 r=nf((140,28,170)); r.lab(240,160,'tighten~stringi~festziehen',252,96); B['needle']=[towards().badge(NOPLUG,'tr'),p,q,r]
 p=H(300,72,400); [p.fing(622,y,a,1.7) for y,a in((214,72),(262,86),(312,100))]; p.fing(388,300,-82,1.9)
 q=Pan(30,-130,1080).use('F').use('Fs').use('Fn'); q.arr('M1042 180V350'); q.lab(420,720,'needle stays still~l’ago sta fermo~Nadel steht still',226,570); B['knob']=[p,knob(),q]
@@ -89,7 +92,7 @@ B['wind2']=[wall(True),h,kneep(True,'press: it starts~premi: parte~drücken: sta
 p=Pan(66,40,210)(windbase()); p.bt('M60 176L160 170'); p(BOB(176,200,6)); p.bt('M190 138L200 92'); p(scis(196,118,8,1.05)); p.lab(176,232,'cut here~taglia qui~hier abschneiden')
 q=Pan(60,40,220)(windbase()); q.bt('M50 172L130 166'); q(BOB(176,200,25))
 r=Pan(50,20,230)(windbase(150),BOB(150,140,26)); r.arr('M226 130V70'); r.arr('M206 236H136'); 
-sp=Pan(560,-70,260).use('F').use('Fs'); sp=Pan(560,-70,260).use('F')(FSPOOL.replace('#c4212c','#1f5fa8').replace('#8f1620','#123f73')); sp.bt('M668 92L540 100'); sp.fing(689,68,-14,1.15); sp.lab(690,166,'press lightly~premi piano~leicht drücken')
+sp=Pan(560,-70,260).use('F')(FSPOOL.replace(FILL['#c4212c'],BSP)); sp.bt('M668 92L540 100'); sp.fing(689,68,-14,1.15); sp.lab(690,166,'press lightly~premi piano~leicht drücken')
 q.lab(200,76,'full: it stops~piena: si ferma~voll: sie stoppt',190,134)
 B['full']=[p,kneep(True,'press again~premi ancora~wieder drücken'),sp,q]
 u=Pan(66,20,220)(windbase(),BOB(176,150,26)); u.arr('M262 130V62'); u.bt('M60 176L104 172'); u(scis(116,172,180,.62))
@@ -130,8 +133,8 @@ q=towards('2 stitches~2 punti~2 Stiche')
 r=ns(8,18,cloth=fab(),view=(128,44,240),behind=True); r.th('M210 218H100'); r.fing(312,222,28,1.1); r.arr('M250 262H184')
 a0=ctl0=None
 TESTP=(p,q,r)
-def patch(p): return p(re(18,46,164,122,CLO,3),pa('M182 104V168H104Z',CLB),pa('M182 104L104 168L126 108Z','#93b0c2','stroke="#4d6b80" stroke-width="1.2"'))
-t=patch(Pan(0,0,200)); t(li('M26 82H176','#fff',6)+li('M26 82H176',RED,3.4,'stroke-dasharray="13 6"')+li('M124 118L152 140',BLUE,0)+li('M126 122L150 128',BLUE,3.4,'stroke-dasharray="9 5"')); t.lab(110,60,'top~sopra~oben'); t.lab(130,184,'underneath~sotto~unten',140,126); SEAMBOTH=t
+def patch(p): return p(re(18,46,164,122,CLO,3,OL),pa('M182 104V168H104Z',CLB,OL),pa('M182 104L104 168L126 108Z','#d5e1ea','stroke="#4d6b80" stroke-width="1.2"'))
+t=patch(Pan(0,0,200)); t(li('M26 82H176',RED,2.4,'stroke-dasharray="10 5"')+li('M126 122L150 128',BLUE,2.4,'stroke-dasharray="8 4"')); t.lab(110,60,'top~sopra~oben'); t.lab(130,184,'underneath~sotto~unten',140,126); SEAMBOTH=t
 # ---- everyday sewing
 def ctl(v,*a): return Pan(*v)(controls(*a))
 W0=lambda: ctl((14,178,142),2.5,0,0)
@@ -146,16 +149,16 @@ s2=ns(-14,20,cloth=fab(),behind=True); s2.arr('M288 120V190'); s2.lab(220,262,'n
 s3=ns(8,20,cloth=fab(),behind=True); s3.arr('M288 132V190'); s3.lab(208,262,'foot down~piedino giù~Fuß unten')
 B['test0']=[s0,s1,s2,s3]
 B['test']=[TESTP[1],kneep(True,'press: it sews~premi: cuce~drücken: näht'),TESTP[2],kneep(False,'let go: it stops~lascia: si ferma~loslassen: stoppt')]
-def topseam(p,y0,y1,x=100,c=RED): return p(li(f'M{x} {y0}V{y1}','#fff',7)+li(f'M{x} {y0}V{y1}',c,4,'stroke-dasharray="13 6"'))
-def topc(c=CLO,g=''): return Pan(0,0,200)(re(30,14,142,176,c,3),g)
-p=topseam(topc(),24,96); p(ci(100,102,6,INK,'stroke="#fff" stroke-width="2"')); p.arr('M136 34V96'); p.lab(100,164,'needle down~ago giù~Nadel unten',100,104)
-q=ctl((214,26,194),-2.5,0,0); q.arr(f'M{f(lx(76)+62)} 82V152'); q.lab(300,46,'backwards~indietro~rückwärts')
+def topseam(p,y0,y1,x=100,c=RED): return p(li(f'M{x} {y0}V{y1}',c,2.6,'stroke-dasharray="10 5"'))
+def topc(c=CLO,g=''): return Pan(0,0,200)(re(30,14,142,176,c,3,OL),g)
+p=topseam(topc(),24,96); p(ci(100,102,4.5,OUTC)); p.arr('M136 34V96'); p.lab(100,164,'needle down~ago giù~Nadel unten',100,104)
+q=ctl((214,26,194),-2.5,0,0); q.arr(f'M{f(lx(76)+62)} 82V152'); q.lab(254,206,'backwards~indietro~rückwärts')
 r=topseam(topc(),24,96); topseam(r,30,96,108); r.arr('M142 96V34'); r.lab(100,164,'same stitches~stessi punti~dieselben Stiche')
-t=ctl((214,26,194),2.5,0,0); t.arr(f'M{f(lx(176)+62)} 176V106'); t.lab(300,206,'forwards~avanti~vorwärts'); B['rev']=[p,q,r,t]
+t=ctl((214,26,194),2.5,0,0); t.arr(f'M{f(lx(176)+62)} 176V106'); t.lab(254,74,'forwards~avanti~vorwärts'); B['rev']=[p,q,r,t]
 dn=lambda f_: ns(f_,20,cloth=fab(),behind=True)
 p=dn(8); p.lab(230,262,'needle in the cloth~ago nella stoffa~Nadel im Stoff',214,228)
 q=dn(-14); q.arr('M288 190V132')
-r=Pan(40,14,290)(cloth(),li('M180 40V170','#fff',6)+li('M180 40V170',RED,3.6,'stroke-dasharray="12 6"'),tr(foottop(),0,72),ci(180,172,7,INK,'stroke="#fff" stroke-width="2"')); r.turn(180,172,96,-10,-80)
+r=Pan(40,14,290)(cloth(),li('M180 40V170',RED,2.6,'stroke-dasharray="10 5"'),tr(foottop(),0,72),ci(180,172,5,OUTC)); r.turn(180,172,96,-10,-80)
 t=dn(8); t.arr('M288 132V190'); B['corner']=[p,q,r,t]
 q=ns(-14,0,cloth=fab(222,x1=196)); q.th('M210 200Q204 214 196 222',False); q.bt('M206 236Q200 232 196 230'); q.arr('M176 262H110'); q.arr('M288 190V132')
 r=ns(-14,0,cloth=fab(222,x1=92),view=(44,34,190)); r.th('M212 200Q170 214 92 224',False); r.th('M92 224Q92 120 122 66'); r.bt('M92 230Q86 120 118 62'); r.lab(196,212,'cut here~taglia qui~hier schneiden',123,66)
@@ -171,9 +174,9 @@ d1=ctl((14,178,142),2.5,3,0); d1.arr('M66 214H124'); d1.lab(60,302,'1 to 4~da 1 
 d2=LEN(1); d2.lab(262,134,'length~lunghezza~Länge')
 B['disc2']=[d1,d2,p,t]
 # ---- leather
-PEN=lambda x,y,r=0,k=1: f'<g transform="translate({x} {y}) rotate({r}) scale({k})">'+pa('M0 0L-7-16H7Z','#f3e1be','stroke="#5b4a3a"')+pa('M0 0L-2.6-6H2.6Z',INK)+re(-7,-78,14,62,'#c4161f',0,'stroke="#5b1a20"')+re(-7,-86,14,9,'#e9b7a5',2,'stroke="#5b1a20"')+'</g>'
-p=Pan(0,0,200)(re(-6,56,212,150,LEB),re(-6,56,212,6,'#a2602f')); p(li('M-6 112H112','#fff',6)+li('M-6 112H112',INK,3,'stroke-dasharray="12 7"')); p(PEN(116,112,28,1.05)); p.lab(100,178,'back of the leather~rovescio~Rückseite')
-EDG=re(-6,72,212,140,LEB)+re(-6,64,212,140,LEA)+re(-6,64,212,6,'#c17a43')+li('M-6 106H206','#fff',5)+li('M-6 106H206',RED,3,'stroke-dasharray="12 7"')
+PEN=lambda x,y,r=0,k=1: f'<g transform="translate({x} {y}) rotate({r}) scale({k})">'+pa('M0 0L-7-16H7Z','#f3e1be','stroke="#5b4a3a"')+pa('M0 0L-2.6-6H2.6Z',OUTC)+re(-7,-78,14,62,'#ef9fa3',0,'stroke="#5b1a20"')+re(-7,-86,14,9,'#e9b7a5',2,'stroke="#5b1a20"')+'</g>'
+p=Pan(0,0,200)(re(-6,56,212,150,LEB,0,OL)); p(li('M-6 112H112',GRY,1.8,'stroke-dasharray="9 6"')); p(PEN(116,112,28,1.05)); p.lab(100,178,'back of the leather~rovescio~Rückseite')
+EDG=re(-6,72,212,140,LEB,0,OL)+re(-6,64,212,140,LEA,0,OL)+li('M-6 106H206',RED,2.4,'stroke-dasharray="10 6"')
 cl=lambda x,y,k=.95: f'<g transform="translate({x} {y}) rotate(90) scale({k})">{CLP}</g>'
 q=Pan(0,0,200)(EDG,cl(64,62),cl(136,62)); q.lab(100,176,'no pins~niente spilli~keine Nadeln')
 r=Pan(0,0,200)(EDG,f'<g transform="translate(-70 116) rotate(-90 100 30) scale(.8)"></g>',f'<g transform="rotate(-90 44 106)">{tr(foottop(),-136,16)}</g>',cl(112,34),cl(174,62)); r.arr('M140 62V14'); r.lab(110,176,'off before the foot~via prima del piedino~ab vor dem Fuß'); B['lclip']=[p,q,r]
@@ -188,13 +191,13 @@ CLM=[pa('M-10 214H140Q190 212 206 190Q214 182 224 190Q244 212 300 214H410V236H30
 p=Pan(88,44,240)(ns_plate(),ns_bar(),*CLM,ns_foot(-26),ns_clamp(-20),ns_top()); p.arr('M284 190V136'); p.lab(208,266,'it climbs the needle~sale con l’ago~es klettert hoch',212,204)
 def dial(plus): 
     p=Pan(120,56,170).use('F'); p.turn(204,130,46,30,150,26) if plus else p.turn(204,130,46,150,30,26); return p.lab(206,206,'towards +~verso +~Richtung +' if plus else 'a little back~un poco indietro~ein wenig zurück',204,142)
-q=dial(True); r=Pan(0,0,200)(re(20,14,160,172,LEA,4)); topseam(r,20,180); r(re(76,60,10,70,'#7c4520',2),re(114,60,10,70,'#7c4520',2)); r.lab(110,162,'marks~segni~Spuren',120,122); B['lpress']=[p,q,dial(False)]
-p=Pan(0,0,200)(re(20,14,160,172,LEA,4)); topseam(p,20,180,86); topseam(p,90,180,116); p.ok(116,64,22,False); p.lab(110,164,'second row~seconda fila~zweite Reihe',116,130)
-BK2=pa('M0 60H400V290H0Z',LEB)+li('M0 176H250','#1f5fa8',4,'stroke-dasharray="16 7"')
-q=Pan(150,44,230)(BK2,ci(250,176,5,INK)); q.th('M250 176Q300 130 356 118'); q.bt('M250 178Q300 220 356 226'); q.arr('M284 122L330 100'); q.lab(265,252,'long ends~capi lunghi~lange Enden',330,222)
+q=dial(True); r=Pan(0,0,200)(re(20,14,160,172,LEA,4,OL)); topseam(r,20,180); r(re(76,60,10,70,'#a8734c',2),re(114,60,10,70,'#a8734c',2)); r.lab(110,162,'marks~segni~Spuren',120,122); B['lpress']=[p,q,dial(False)]
+p=Pan(0,0,200)(re(20,14,160,172,LEA,4,OL)); topseam(p,20,180,86); topseam(p,90,180,116); p.ok(116,64,22,False); p.lab(110,164,'second row~seconda fila~zweite Reihe',116,130)
+BK2=pa('M0 60H400V290H0Z',LEB,OL)+li('M0 176H250','#1f5fa8',2.6,'stroke-dasharray="12 6"')
+q=Pan(150,44,230)(BK2,ci(250,176,4,OUTC)); q.th('M250 176Q300 130 356 118'); q.bt('M250 178Q300 220 356 226'); q.arr('M284 122L330 100'); q.lab(265,252,'long ends~capi lunghi~lange Enden',330,222)
 r=Pan(150,44,230)(BK2); r.th('M250 176Q300 140 318 170Q330 200 292 196Q270 190 300 160L344 122'); r.bt('M250 178Q290 214 322 190Q340 170 306 160Q284 162 318 200L350 228'); r(scis(326,140,140,.62)); r.lab(250,252,'knot, then trim~annoda e taglia~knoten, kürzen',300,186)
 q=ns(-14,0,cloth=lay(),view=(12,54,240)); q.th('M210 196Q150 214 60 202L26 200'); q.bt('M196 236Q130 222 60 212L26 212'); q.lab(110,262,'15 cm',60,206)
-k=Pan(150,44,230)(BK2,ci(250,176,5,INK)); k.th('M250 176Q244 128 262 120Q282 122 254 176'); k.bt('M250 178Q300 196 352 186'); k.pinch(354,186,90,.8); k.lab(300,76,'red loop~asola rossa~rote Schlaufe',262,122); k.lab(255,254,'back of the leather~rovescio~Rückseite')
+k=Pan(150,44,230)(BK2,ci(250,176,4,OUTC)); k.th('M250 176Q244 128 262 120Q282 122 254 176'); k.bt('M250 178Q300 196 352 186'); k.pinch(354,186,90,.8); k.lab(300,76,'red loop~asola rossa~rote Schlaufe',262,122); k.lab(255,254,'back of the leather~rovescio~Rückseite')
 B['ltie']=[p,q,k,r]
 # ---- maintenance
 p=Pan(88,44,240)(ns_plate(),ns_bar(),ns_clamp(0,False),ns_top(),tr(needle(214,104,116),52,20),tr(ns_foot(0),-14,30)); p.arr('M300 90V150'); p.badge(NOPLUG)
@@ -204,7 +207,7 @@ t=Pan(566,-10,350).use('F').use('Fs'); t.arr('M790 210V110'); t.lab(730,316,'dis
 p=Pan(66,40,260)(arm('open',False),tr(armplate(),0,-30)); p.arr('M306 124V180'); p.lab(200,262,'two pins~due perni~zwei Stifte',108,196)
 q=Pan(66,40,260)(arm('open',True)); q.fing(150,196,0,1.1); q.fing(246,196,0,1.1); q.lab(200,262,'click~clic~klick')
 r=Pan(40,440,330).use('F').use('Fn'); r.lab(205,742,'foot, then needle~piedino, poi ago~Fuß, dann Nadel',206,592)
-t=patch(Pan(0,0,200)); t(''.join(li(f'M26 {y}H{x}','#fff',6)+li(f'M26 {y}H{x}',RED,3.4,'stroke-dasharray="13 6"') for y,x in((66,176),(88,176),(110,120)))+el(74,140,17,9,'#5f7a4a','opacity=".55"')+el(50,98,9,5,'#5f7a4a','opacity=".55"')); t.lab(96,184,'extra oil~olio in più~zu viel Öl',74,140); B['mclose']=[p,q,r,t]
+t=patch(Pan(0,0,200)); t(''.join(li(f'M26 {y}H{x}',RED,2.4,'stroke-dasharray="10 5"') for y,x in((66,176),(88,176),(110,120)))+el(74,140,17,9,'#b7c4a6')+el(50,98,9,5,'#b7c4a6')); t.lab(96,184,'extra oil~olio in più~zu viel Öl',74,140); B['mclose']=[p,q,r,t]
 FL=lambda *P:''.join(pa(f'M{x} {y}q6-8 12-2t10 4q-6 8-12 4t-10-6Z','#b9b2ad','stroke="#8b847f" stroke-width=".8"') for x,y in P)
 p=Pan(66,14,270)(arm('open',False,False),tr(armplate(),0,-40),BOB(200,72,14,.6)); p.arr('M308 170V90'); p.badge(NOPLUG)
 BR=lambda x,y,r,k:f'<g transform="translate({x} {y}) rotate({r}) scale({k})">{re(-5,-60,10,60,"#8d4f2a",4)}{re(-7,-2,14,12,"url(#gs)",1)}'+''.join(li(f'M{q} 10L{q*1.4} 34','#3a2d1b',2.6) for q in(-6,-3,0,3,6))+'</g>'
@@ -216,7 +219,7 @@ def HK(v): a,b=pol(200,146,100,212); return Pan(*v)(hooktop(False,False),f'<g tr
 p,a,b=HK((64,22,260)); p.turn(200,146,96,-30,50); p.lab(210,258,'slot on the left~tacca a sinistra~Schlitz links',a,b)
 q,a,b=HK((40,120,130)); q.drop(a+3,b-22,1.4); q.lab(110,238,'point 11~punto 11~Punkt 11',a,b); B['mhook']=[B['open'][2].__class__(58,30,280)(arm('half'),COV),p,q,towards()]; k=B['mhook'][0]; k.arr('M250 50V98'); k.arr('M80 178V136'); k.badge(NOPLUG)
 q=Pan(88,60,220)(ns_plate(),ns_bar(),fab(212,h=12,x0=100,x1=290),ns_foot(-2),ns_clamp(0,False),ns_top()); q.lab(200,262,'folded cloth~panno piegato~gefaltetes Tuch',276,222)
-CASE=re(18,66,164,112,'#b08a63',10,'stroke="#6d4f33" stroke-width="2.5"')+li('M18 112H182','#6d4f33',2.5)+li('M78 66V50Q78 44 84 44H116Q122 44 122 50V66','#4a3524',9)+''.join(re(x,104,16,18,'url(#gs)',2,ST) for x in(46,138))
+CASE=bar('M78 66V50Q78 44 84 44H116Q122 44 122 50V66','#d9bfa3',9)+re(18,66,164,112,'#e8d5bf',10,'stroke="#6d4f33" stroke-width="2.5"')+li('M18 112H182','#6d4f33',2.5)+''.join(re(x,104,16,18,'url(#gs)',2,ST) for x in(46,138))
 B['oil1']=[wall(False),B['mopen'][2],OILP,B['mclose'][1]]
 B['mstore']=[wall(False),q,knob(),Pan(0,0,200)(CASE)]
 # ---- rubber pulley
@@ -233,15 +236,15 @@ t=cut(66); t.arr('M316 208H374'); B['popen']=[wall(False),q,r,t]
 OPENED=re(6,-20,232,330,'url(#gc)',30)+ci(122,132,108,'#2e241d','stroke="#8f7247" stroke-width="3"')+pa('M40 62A108 108 0 0 1 204 62L172 150H72Z','url(#gt)')+ci(122,96,30,'url(#gv)',ST)+ci(122,96,16,'url(#gs)',ST)+ci(122,96,6,'#2b2d30')+re(116,158,12,60,'url(#gs)')+pulley(122,206,1.05,True)+pa('M70 226H174V240H70Z','#4c5156')
 p=Pan(8,20,228)(OPENED); p.ring(122,200,40); p.lab(122,40,'rubber pulley~puleggia~Reibrad',122,176)
 q=Pan(42,112,160)(OPENED); q.fing(154,204,62,1); q.turn(122,204,40,200,340,14)
-TOW=pa('M-34-20Q-20-38 0-28Q20-40 32-20Q46-4 32 14Q24 34 0 26Q-26 36-34 14Q-46-4-34-20Z','#fffdfb','stroke="#b9b2ad" stroke-width="2"')+li('M-18-14Q0-4 14-16M-20 8Q-2 0 18 10','#cfc8c2',2)
+TOW=pa('M-34-20Q-20-38 0-28Q20-40 32-20Q46-4 32 14Q24 34 0 26Q-26 36-34 14Q-46-4-34-20Z','#f6f3f0','stroke="#b9b2ad" stroke-width="2"')+li('M-18-14Q0-4 14-16M-20 8Q-2 0 18 10','#cfc8c2',2)
 r=Pan(42,112,160)(OPENED,f'<g transform="translate(156 206) scale(.8)">{TOW}</g>'); r.fing(170,206,70,1); r.arr('M70 180V226')
 t=Pan(0,0,200)(topv(56,104,True),topv(146,104,False)); t.ok(56,164,16,False); t.ok(146,164,16,True); t.arr('M84 54H116'); B['plook']=[p,q,r,t]
-CLT=pa('M66 214Q130 200 190 212Q250 222 318 208L326 232Q250 248 190 238Q126 228 60 240Z',CLO)+pa('M66 214Q130 200 190 212Q250 222 318 208L319 214Q250 228 190 218Q126 206 65 220Z',CLB)
+CLT=pa('M66 214Q130 200 190 212Q250 222 318 208L326 232Q250 248 190 238Q126 228 60 240Z',CLO,OL)+pa('M66 214Q130 200 190 212Q250 222 318 208L319 214Q250 228 190 218Q126 206 65 220Z',CLB,OL)
 PV=lambda v,new=False,up=0:Pan(*v)(pinview(new,up))
 PIN=lambda x,w=76: re(x,99,w,9,'url(#gs)',2,'stroke="#1d1f21" stroke-width="1.6"')
-p=PV((60,64,260))(CLT,*[f'<g transform="translate(190 276) scale({s} 1) translate(-190 -276)">{re(258,262,18,28,"#a2602f",3)}{re(276,256,60,40,"url(#gb)",6)}</g>' for s in(1,-1)]); p.lab(282,150,'cloth~panno~Tuch',272,220); p.lab(190,308,'soft jaws~ganasce morbide~weiche Backen')
-q=PV((106,12,200))(PIN(152),re(232,100,66,7,'url(#gs)',1,ST)+re(286,92,64,23,'#d6202c',6)); q.lab(170,190,'pin~spinotto~Stift',158,104); q.lab(250,48,'2 mm',256,102)
-r=PV((66,-50,320))(PIN(84,102),re(213,100,78,7,'url(#gs)',1,ST)+re(286,92,64,23,'#d6202c',6)+pa('M352 70H378V138H352Z','url(#gb)')+re(359,-20,11,92,'#8d4f2a'),CLT); r.arr('M150 70H92'); r.lab(104,150,'out~fuori~raus',92,104)
+p=PV((60,64,260))(CLT,*[f'<g transform="translate(190 276) scale({s} 1) translate(-190 -276)">{re(258,262,18,28,"#dcb391",3,OL)}{re(276,256,60,40,"url(#gb)",6)}</g>' for s in(1,-1)]); p.lab(282,150,'cloth~panno~Tuch',272,220); p.lab(190,308,'soft jaws~ganasce morbide~weiche Backen')
+q=PV((106,12,200))(PIN(152),re(232,100,66,7,'url(#gs)',1,ST)+re(286,92,64,23,'#ef9fa3',6,OL)); q.lab(170,190,'pin~spinotto~Stift',158,104); q.lab(250,48,'2 mm',256,102)
+r=PV((66,-50,320))(PIN(84,102),re(213,100,78,7,'url(#gs)',1,ST)+re(286,92,64,23,'#ef9fa3',6,OL)+pa('M352 70H378V138H352Z','url(#gb)')+re(359,-20,11,92,'#8d4f2a'),CLT); r.arr('M150 70H92'); r.lab(104,150,'out~fuori~raus',92,104)
 t=PV((80,0,220),up=-44); t.arr('M256 150V70'); B['ppin']=[p,q,r,t]
 p=PV((80,0,220),True,-44); p.arr('M256 70V150')
 q=PV((70,-4,240),True)(re(152,99,76,9,'url(#gs)',2,'stroke="#1d1f21" stroke-width="1.6"'),JAW(-1),JAW(1)); q.arr('M96 160H142'); q.arr('M284 160H238'); q.lab(190,212,'keep it straight~dritto~gerade halten',160,104)

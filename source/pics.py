@@ -1,7 +1,8 @@
 from art import *
 D={}
 def P(k,x,y,w,label,h=None): D[k]=Pic(x,y,w,label,h); return D[k]
-LEA='#a2602f';LEB='#c99a6b';CLO='#7f9fb5';CLB='#a9c0cf'
+BSP='#93b4da'
+LEA='#d2a37c';LEB='#ecd6bf';CLO='#c3d4e1';CLB='#e2ebf2'
 def hbar(x,y): return re(x,y,1,1,'none')
 def FF(p,foot=True): return p.use('F').use('Fs').use('Fn')
 # ---- cover + parts
@@ -12,32 +13,32 @@ p=P('parts2',240,130,720,'Needle end of the machine with six numbered parts').us
 for n,x,y,tx,ty in((1,770,190,650,200),(2,770,400,540,486),(3,770,500,548,512),(4,330,520,484,550),(5,330,400,366,290),(6,770,620,560,592)): p.num(x,y,n,tx,ty)
 # ---- set-up
 def item(x,y,g,t):
-    t=T(t); return f'<g transform="translate({x} {y})">{g}</g><text x="{x}" y="{y+62}" text-anchor="middle" font-size="16.4" class="l" fill="{INK}">{t}</text>'
-OIL=pa('M-20-8Q-20-20-8-24V-30H8V-24Q20-20 20-8V38H-20Z','#e8a33a','stroke="#9c6516" stroke-width="1.5"')+pa('M-7-30L-2-52H2L7-30Z','#d6202c')+re(-15,0,30,24,'#fffaf4',2)+f'<text x="0" y="17" text-anchor="middle" font-size="13" class="l" fill="{INK}">'+T('OIL')+'</text>'
+    t=T(t); return f'<g transform="translate({x} {y})">{g}</g><text x="{x}" y="{y+62}" text-anchor="middle" font-size="16" class="t" fill="{TXC}">{t}</text>'
+OIL=pa('M-20-8Q-20-20-8-24V-30H8V-24Q20-20 20-8V38H-20Z','#f6dca6','stroke="#9c6516" stroke-width="1.5"')+pa('M-7-30L-2-52H2L7-30Z','#ec9a9e',OL)+re(-15,0,30,24,'#fffaf4',2)+f'<text x="0" y="17" text-anchor="middle" font-size="13" class="l" fill="{INK}">'+T('OIL')+'</text>'
 BRU=f'<g transform="rotate(38)">{re(-5,-46,10,56,"#8d4f2a",4)}{re(-7,8,14,12,"url(#gs)",1)}'+''.join(li(f'M{x} 20L{x*1.5} 42','#3a2d1b',2.6) for x in(-6,-3,0,3,6))+'</g>'
-SCR=f'<g transform="rotate(38)">{re(-9,-46,18,42,"#d6202c",6)}{re(-3,-4,6,38,"url(#gs)")}{pa("M-6 34H6L5 46H-5Z","url(#gs)")}</g>'
-def SPO(c='#c4212c',d='#8f1620'): return re(-18,-34,36,64,c,3)+''.join(li(f'M-17 {y}H17',d,1.2) for y in range(-28,30,6))+re(-23,-40,46,8,'#5b2b22',3)+re(-23,28,46,8,'#5b2b22',3)
+SCR=f'<g transform="rotate(38)">{re(-9,-46,18,42,"#ef9fa3",6,OL)}{re(-3,-4,6,38,"url(#gs)")}{pa("M-6 34H6L5 46H-5Z","url(#gs)")}</g>'
+def SPO(c='#c4212c',d=None): return re(-18,-34,36,64,c,3,OL)+re(-23,-40,46,8,'#5b2b22',3)+re(-23,28,46,8,'#5b2b22',3)
 NEE=re(-34,-42,68,80,'#fffaf4',5,'stroke="#c9a872"')+''.join(needle(x,-36,70) for x in(-20,-7,7,20))
-SCA=pa('M-40-22L30-34L42 26L-34 36Z',CLO)+pa('M-32-12L34-24L46 32L-26 42Z',CLB)+li('M-24 14L38 4',RED,2,'stroke-dasharray="6 4"')
-CLP=pa('M-30-14H10L34-20V-6L10 0H-30Z','#d6202c')+pa('M-30 16H10L34 22V8L10 2H-30Z','#e35a62')+ci(-24,1,7,'url(#gs)')
-def LEAT(): return pa('M-42-16Q-20-34 6-26Q34-36 42-12Q34 10 44 30Q14 42-8 32Q-34 40-44 22Q-34 2-42-16Z',LEA)+pa('M-42-16Q-20-34 6-26L-2-12Q-24-18-34-6Z',LEB)
-TEF=pa('M-26-34H-6V-6H26Q36-4 34 6L20 30H-32L-26-6Z','#f3f5f6','stroke="#8d9298" stroke-width="2"')+re(-22,-28,12,16,'#c9cdd1')
+SCA=pa('M-40-22L30-34L42 26L-34 36Z',CLO,OL)+pa('M-32-12L34-24L46 32L-26 42Z',CLB,OL)+li('M-24 14L38 4',RED,1.6,'stroke-dasharray="5 3.5"')
+CLP=pa('M-30-14H10L34-20V-6L10 0H-30Z','#f0a3a7',OL)+pa('M-30 16H10L34 22V8L10 2H-30Z','#f7c9cb',OL)+ci(-24,1,7,'url(#gs)')
+def LEAT(): return pa('M-42-16Q-20-34 6-26Q34-36 42-12Q34 10 44 30Q14 42-8 32Q-34 40-44 22Q-34 2-42-16Z',LEA,OL)+pa('M-42-16Q-20-34 6-26L-2-12Q-24-18-34-6Z',LEB,OL)
+TEF=pa('M-26-34H-6V-6H26Q36-4 34 6L20 30H-32L-26-6Z','#f3f5f6',OL)+re(-22,-28,12,16,'#c9cdd1')
 def items(k,label,L):
     p=P(k,0,0,400,label)
     for i,(g,t) in enumerate(L): p(item(70+130*(i%3),84+146*(i//3),g,t))
 BOB=bobside(0,38,10,.8)
 items('need','Oil, a soft brush, a screwdriver, needles, thread and scrap cloth',[(OIL,'machine oil'),(BRU,'soft brush'),(SCR,'screwdriver'),(NEE,'130/705 H'),(SPO(),'thread'),(SCA,'cotton scraps')])
 p=P('volt',385,655,250,'The plate, switch and socket on the right-hand end of the machine').use('H').ring(501,755,37); p.lab(435,825,'voltage plate',485,775); p.lab(425,682,'light switch',446,742); p.lab(585,682,'cable socket',570,735)
-p=P('table',-190,130,1080,'The machine on a table with twelve to thirteen centimetres of table in front of it').use('H')(KNEE); p(li('M-25 820V880M280 820V880','#fff',9)+li('M-25 820V880M280 820V880',INK,4)+li('M-10 836H265',INK,5)+pa('M-25 836L2 824V848ZM280 836L253 824V848Z',INK)); p.lab(120,680,'12–13 cm',120,836); p.lab(40,330,'you sit|this side'); p.arr('M-60 440H90'); p.lab(720,560,'back')
+p=P('table',-190,130,1080,'The machine on a table with twelve to thirteen centimetres of table in front of it').use('H')(KNEE); p(li('M-25 816V856M280 816V856',GRY,2.2)); p.arr('M127 836H-21'); p.arr('M127 836H276'); p.lab(120,890,'12–13 cm'); p.lab(40,330,'you sit|this side'); p.arr('M-60 440H90'); p.lab(720,560,'back')
 p=P('knee',-150,620,560,'The knee lever pushed into its slot at the front of the machine').use('H')(knee(-46)); p.arr('M130 720H230'); p.ring(347,772,38); p.lab(170,660,'push the pin all the way in',345,760); p.lab(110,960,'over the table edge,|then down',-118,860)
 p=P('cable',395,610,470,'The cable plugged into the machine first').use('H')(PLUGM); p.arr('M740 700Q700 690 650 730'); p.lab(740,670,'1  machine first'); p.lab(735,930,'2  then the wall socket',826,868); p.ring(446,756,22); p.lab(490,645,'light switch',446,742)
 p=P('run',0,0,400,'The presser foot raised clear of the feed teeth')(ns_plate(),ns_bar(),ns_foot(-14),ns_clamp(0,True),ns_top()); p.arr('M330 185V130'); p.lab(330,112,'foot up'); p.lab(330,275,'feed teeth',235,236); p.lab(75,215,'nothing|between',130,218)
 def foot2(dx,dy=0): return tr(pa('M130 122H176V190H130Z M130 141H156A9 9 0 0 1 156 159H130Z','url(#gv)','fill-rule="evenodd" stroke="#5c6166" stroke-width="1.5"')+re(140,186,70,16,'url(#gv)',2,'stroke="#5c6166" stroke-width="1.5"')+pa('M106 202H226Q250 202 268 178L276 184Q256 214 226 214H106Z','url(#gv)','stroke="#5c6166" stroke-width="1.5"'),dx,dy)
 p=P('foot',0,0,400,'The foot sliding onto its bar from the front, with the screw loosened')(ns_plate(),ns_bar(),ns_clamp(-2,False),ns_top(),screw(148,150,18,35,'url(#gb)'),foot2(92,-6)); p.arr('M330 118H262'); p.lab(328,96,'from the front'); p.lab(66,205,'loosen|this screw',138,160); p.lab(300,262,'open slot',236,145)
 p=P('needle',0,0,400,'The needle going up into the clamp with its flat side to the back')(ns_plate(),ns_bar(),ns_foot(-14),tr(needle(214,104,116),0,28),ns_clamp(0,False),ns_top()); p.arr('M288 236V182'); p.lab(326,128,'loosen, then|tighten',250,90); 
-p(ci(70,150,52,'#fffaf4','stroke="#2a1518" stroke-width="2.5"')+pa('M52 105V195A52 52 0 0 0 88 195V105A52 52 0 0 0 52 105Z','url(#gs)')+li('M52 106V194',RED,5)+li('M208 150L122 150',INK,1.6)); p.lab(66,232,'flat side|to the back')
+p(ci(70,150,52,'#fffaf4','stroke="#2a1518" stroke-width="2.5"')+pa('M52 105V195A52 52 0 0 0 88 195V105A52 52 0 0 0 52 105Z','url(#gs)')+li('M52 106V194',ARC,3.4)+li('M208 150L122 150',LEAD,1.2,'stroke-dasharray="4 3"')); p.lab(66,232,'flat side|to the back')
 p=P('knob',300,72,400,'The knob in the middle of the handwheel turned anticlockwise').use('H'); p.arr('M572 236A80 80 0 0 0 440 218'); p.ring(500,272,57); p.lab(500,350,'loosen the centre knob',500,300)
-p=P('path',60,-190,1060,'Thread going from the back spool to the hook on the head and back to the bobbin').use('F')(FSPOOL.replace('#c4212c','#1f5fa8').replace('#8f1620','#123f73'),bobside(911,118,10,.62)); p.bt('M668 92L182 116Q168 122 182 126L880 102'); p.lab(560,-110,'1  spool on a back pin',690,60); p.lab(290,10,'2  round this hook',180,114); p.lab(960,-40,'3  back to|the bobbin',911,70); p.arr('M420 90L330 95'); p.arr('M500 128L590 125')
+p=P('path',60,-190,1060,'Thread going from the back spool to the hook on the head and back to the bobbin').use('F')(FSPOOL.replace(FILL['#c4212c'],BSP),bobside(911,118,10,.62)); p.bt('M668 92L182 116Q168 122 182 126L880 102'); p.lab(560,-110,'1  spool on a back pin',690,60); p.lab(290,10,'2  round this hook',180,114); p.lab(960,-40,'3  back to|the bobbin',911,70); p.arr('M420 90L330 95'); p.arr('M500 128L590 125')
 p=P('wind',0,0,400,'The bobbin pressed down on the winder with the thread end held upwards')(windbase(),); p.th('M-10 128L166 158'); p(bobside(176,200,3)); p.th('M190 138L214 34'); p.arr('M246 172H270'); p.lab(110,40,'hold this end',210,46); p.lab(95,100,'holes on top',150,136); p.lab(150,262,'push the winder to the wheel',176,212)
 p=P('full',0,0,400,'A full bobbin that has pushed itself away from the wheel')(windbase(150),bobside(150,200,26)); p.arr('M244 160H214'); p.lab(110,60,'full: it stops by itself',150,128); p.lab(330,110,'stop',300,164); p.lab(190,270,'push back, lift the bobbin off',150,212)
 p=P('open',0,20,400,'A finger pressing the back edge of the bobbin cover')(arm()); p.arr('M215 70V104'); p.lab(215,52,'press the back edge down'); p.lab(110,275,'front edge tips up',150,154)
@@ -51,59 +52,59 @@ p=endp('thr1',280,92,430,'The thread from the spool through the hook at the top 
 p=endp('thr2',360,322,320,'The thread round the wheel under the head and up behind the small bar')(BARP); p.th('M392 322Q408 400 434 438Q452 482 500 488Q552 484 572 414L584 322'); p(re(560,392,34,7,'url(#gs)',3,'stroke="#4c5156" stroke-width="1.2"')); p.lab(436,537,'7  under the wheel,|in either groove',486,490); p.lab(622,440,'8  behind|this bar',584,396); p.arr('M400 420Q412 455 430 474')
 def slot3():
     g=pa('M0 0H400V300H0Z','url(#gc)')+li('M150-5V305',SEAM,2.5)+pa('M158 20H206V250H166Z',DK)
-    g+=li('M178 120Q210 118 246 150','#5c6166',30)+li('M178 118Q210 116 246 148','#d9dcdf',22)+ci(250,152,22,'url(#gv)','stroke="#5c6166" stroke-width="2.5"')+el(250,152,8,10,'#1d1f21')
+    g+=bar('M178 120Q210 118 246 150','#d9dcdf',30)+ci(250,152,22,'url(#gv)','stroke="#5c6166" stroke-width="2.5"')+el(250,152,8,10,'#1d1f21')
     return g
 p=P('thr3',0,0,400,'The thread going through the hole in the take-up lever from left to right')(slot3()); p.th('M178 300L176 200Q196 168 244 154'); p.th('M254 152Q292 162 286 210L272 300'); p.arr('M86 158H140'); p.lab(76,196,'from the left'); p.lab(300,104,'9  through the hole',254,142); p.lab(318,250,'10  then down')
 p=P('thr4',0,0,400,'Thread behind two guides and through the needle from front to back').use('NP')(nf_bar(),nf_foot(-14),nf_clamp()).use('NH'); p.th('M236-6L212 54Q207 62 214 72L214 97'); p.th('M214 106L217 182L213.5 195'); p.th('M211 200Q196 222 150 232',False); p(re(188,99,52,5,'#8d9298',1)); p.lab(318,56,'5  upper guide',216,58); p.lab(318,140,'8  behind the bar',236,102); p.lab(318,194,'7  front to back',218,195)
 p=P('pull',0,0,400,'The blue bobbin thread coming up as a loop beside the needle').use('NP')(nf_bar(),nf_foot(-20),nf_clamp(-6)).use('NH'); p.th('M236-6L212 50Q207 58 214 66L213.5 190Q180 210 60 190'); p.bt('M208 262Q196 232 206 214Q216 198 222 216Q226 240 214 262'); p.arr('M252 262V226'); p.lab(64,158,'hold this end|loosely',66,190); p.lab(318,196,'pull this|loop up',222,218); p.lab(318,56,'one full turn|towards you')
-def fab(y=222,c=CLO,b=CLB,h=7,x0=-10,x1=410): return re(x0,y,x1-x0,h,c)+re(x0,y+h,x1-x0,h,b)
+def fab(y=222,c=CLO,b=CLB,h=7,x0=-10,x1=410): return re(x0,y,x1-x0,h,c,0,OL)+re(x0,y+h,x1-x0,h,b,0,OL)
 p=P('test',0,0,400,'Two layers of cloth under the lowered foot with both threads to the back')(ns_plate(),ns_bar(),fab(),ns_foot(8),ns_clamp(),ns_top()); p.th('M210 200Q150 222 60 212L-8 206'); p.bt('M200 234Q120 214 50 218L-8 216'); p.lab(70,175,'both threads|to the back',60,212); p.lab(330,130,'foot down',262,196); p.arr('M340 262H280'); p.lab(318,285,'cloth moves away')
 # ---- everyday
 p=P('set1',0,0,400,'Stitch length at two and a half, width at zero, needle in the middle')(controls(2.5,0,0)); y=ly(2.5); p.ring(lx(y)+62,y,24); p.lab(170,50,'length 2 to 3½',lx(y)-6,y); p.ring(60,271,26); p.lab(98,208,'width 0',77,251); p.lab(216,206,'needle in|the middle',256,266)
 p=FF(P('set2',0,82,560,'The pressure dial on top of the head and the tension dial below it')); p.ring(204,136,40); p.ring(146,446,46); p.lab(420,126,'2  foot pressure:|middle',248,136); p.lab(400,446,'1  top tension:|start at 5',192,446)
 p=P('rev',0,0,400,'The length lever moved into the lower half to sew backwards')(controls(-2.5,0,0)); y=ly(2.5); p.arr(f'M{f(lx(y)-14)} {y}V{ly(-2)}'); p.lab(166,60,'upper half: forwards'); p.lab(166,172,'lower half: backwards')
-def cloth(c=CLO): return pa('M60 40H330V262H60Z',c)+pa('M60 40H330V262H60Z','none','stroke="#fff" stroke-width="2" stroke-dasharray="7 5" opacity=".6"')
+def cloth(c=CLO): return pa('M60 40H330V262H60Z',c,OL)
 def foottop(): return pa('M150 60H174V120H150ZM186 60H210V120H186ZM150 60H210V74H150Z','url(#gv)','stroke="#5c6166" stroke-width="1.5"')
-p=P('corner',0,0,400,'Cloth turned a quarter round the needle at a corner')(cloth()); p(li('M180 40V170','#fff',5)+li('M180 40V170',RED,3,'stroke-dasharray="11 6"')); p(tr(foottop(),0,72),ci(180,172,6,INK,'stroke="#fff" stroke-width="2"')); p.arr('M250 246A120 120 0 0 0 306 172'); p.lab(284,112,'needle stays down',188,170); p.lab(120,238,'turn the cloth'); p.lab(92,24,'finished stitches',178,60)
+p=P('corner',0,0,400,'Cloth turned a quarter round the needle at a corner')(cloth()); p(li('M180 40V170',RED,2.2,'stroke-dasharray="9 5"')); p(tr(foottop(),0,72),ci(180,172,4.5,OUTC)); p.arr('M250 246A120 120 0 0 0 306 172'); p.lab(284,112,'needle stays down',188,170); p.lab(120,238,'turn the cloth'); p.lab(92,24,'finished stitches',178,60)
 p=P('finish',0,0,400,'Cloth pulled to the back and the threads cut on the hook')(ns_plate(),ns_bar(),fab(222,x1=112),ns_foot(-14),ns_clamp(),ns_top()); p.th('M212 200Q170 214 112 224',False); p.th('M112 224Q96 120 122 66'); p.bt('M200 236Q150 226 112 228'); p.arr('M96 262H40'); p.lab(60,130,'cut here',122,64); p.lab(320,150,'needle at the top,|foot up'); p.lab(90,285,'pull to the back')
 def seam(p,y,mode,t,s):
     t,s=T(t),T(s)
-    p(re(20,y,220,24,CLO),re(20,y+25,220,24,CLB)); m={'ok':y+24.5,'tight':y+2,'loose':y+47}[mode]; a=f'M20 {y-3}';b=f'M20 {y+52}'
+    p(re(20,y,220,24,CLO,0,OL),re(20,y+25,220,24,CLB,0,OL)); m={'ok':y+24.5,'tight':y+2,'loose':y+47}[mode]; a=f'M20 {y-3}';b=f'M20 {y+52}'
     for x in(50,90,130,170,210): a+=f'H{x-7}L{x} {m}L{x+7} {y-3}'; b+=f'H{x-7}L{x} {m}L{x+7} {y+52}'
-    p.th(a+'H240',False); p.bt(b+'H240'); p(''.join(f'<text x="254" y="{y+yy}" font-size="{z}" class="l" fill="{c}">{q}</text>' for q,yy,z,c in((t,20,18.5,INK),(s,43,15.4,'#8d1822'))))
+    p.th(a+'H240',False); p.bt(b+'H240'); p(''.join(f'<text x="254" y="{y+yy}" font-size="{z}" class="l" fill="{c}">{q}</text>' for q,yy,z,c in((t,20,17,TXC),(s,43,15,GRY))))
 p=P('tens',0,0,400,'Three seams from the side: balanced, top too tight, top too loose'); seam(p,30,'ok','Good','leave it'); seam(p,124,'tight','Knots on top','to a lower number'); seam(p,218,'loose','Knots below','to a higher number')
-p=P('disc',0,0,400,'A stitch disc going over the axle with its hole on the pin')(axle(200,206),disc(200,74)); p.arr('M66 60V140'); p.lab(330,150,'this hole goes|over the pin',262,226); p(li('M254 70L262 224',RED,2,'stroke-dasharray="6 5"')); p.lab(74,176,'press until|it clicks'); p.lab(322,36,'pattern side up',250,60)
+p=P('disc',0,0,400,'A stitch disc going over the axle with its hole on the pin')(axle(200,206),disc(200,74)); p.arr('M66 60V140'); p.lab(330,150,'this hole goes|over the pin',262,226); p(li('M254 70L262 224',LEAD,1.4,'stroke-dasharray="5 4"')); p.lab(74,176,'press until|it clicks'); p.lab(322,36,'pattern side up',250,60)
 # ---- leather
-items('lneed','Soft leather, leather needles, polyester thread, clips, a non-stick foot and oil',[(LEAT(),'soft leather'),(NEE,'leather needles'),(SPO('#7a4a26','#4f2d14'),'polyester'),(CLP,'clips'),(TEF,'non-stick foot'),(OIL,'machine oil')])
+items('lneed','Soft leather, leather needles, polyester thread, clips, a non-stick foot and oil',[(LEAT(),'soft leather'),(NEE,'leather needles'),(SPO('#d9b796'),'polyester'),(CLP,'clips'),(TEF,'non-stick foot'),(OIL,'machine oil')])
 p=P('thick',0,0,400,'Three stacks of leather: two, three and more than three millimetres in total')
 for x,n,t,s,c in((76,2,'2 mm','start here','#2f6b3c'),(200,3,'3 mm','only if the|scrap sews well','#8a5a00'),(324,5,'over 3 mm','not on this|machine','#a3141d')):
     t,s=T(t),T(s)
-    for i in range(n): p(re(x-46,196-22*(i+1),92,21,LEA if i%2 else '#b4703b',3),re(x-46,196-22*(i+1)+14,92,7,LEB,2))
-    p(li(f'M{x-56} 196H{x+56}',INK,3),f'<text x="{x}" y="{70}" text-anchor="middle" font-size="24" class="l" fill="{INK}">{t}</text>',''.join(f'<text x="{x}" y="{226+i*20}" text-anchor="middle" font-size="16.4" class="l" fill="{c}">{q}</text>' for i,q in enumerate(s.split('|'))))
+    for i in range(n): p(re(x-46,196-22*(i+1),92,21,LEA if i%2 else '#dcb391',3,OL))
+    p(li(f'M{x-56} 196H{x+56}',OUTC,1.6),f'<text x="{x}" y="{70}" text-anchor="middle" font-size="22" class="t" fill="{TXC}">{t}</text>',''.join(f'<text x="{x}" y="{226+i*20}" text-anchor="middle" font-size="16" class="t" fill="{c}">{q}</text>' for i,q in enumerate(s.split('|'))))
 def bigneedle(x,lea):
     g=pa(f'M{x-15} -10H{x+15}V130L{x+(17 if lea else 5)} {150 if lea else 176}L{x} 200L{x-(17 if lea else 5)} {150 if lea else 176}L{x-15} 130Z','url(#gs)','stroke="#4c5156" stroke-width="2"')+el(x,104,5,16,'#1d1f21')
     return g+(li(f'M{x-13} 142L{x} 196L{x+13} 142','#fff',2.4) if lea else '')
 p=P('lneedle',0,0,400,'A normal needle tip next to the blade-shaped tip of a leather needle')(bigneedle(104,False),bigneedle(292,True)); 
-p(pa('M30 226H178V262H30Z',CLO)+''.join(li(f'M30 {y}H178','#a9c0cf',1.6) for y in(234,242,250,258))+el(104,244,8,6,INK),pa('M218 226H366V262H218Z',LEA)+pa('M276 240L308 248L276 256Z'.replace('M276 240L308 248L276 256Z','M280 236L304 244L280 252Z'),INK)); p.lab(104,280,'normal'); p.lab(292,280,'leather needle'); p.lab(196,60,'three-sided|cutting tip',284,170)
+p(pa('M30 226H178V262H30Z',CLO,OL)+''.join(li(f'M30 {y}H178','#e2ebf2',1.6) for y in(234,242,250,258))+el(104,244,8,6,OUTC),pa('M218 226H366V262H218Z',LEA,OL)+pa('M276 240L308 248L276 256Z'.replace('M276 240L308 248L276 256Z','M280 236L304 244L280 252Z'),INK)); p.lab(104,280,'normal'); p.lab(292,280,'leather needle'); p.lab(196,60,'three-sided|cutting tip',284,170)
 def under(x,c,extra=''): return f'<g transform="translate({x} 0)">'+pa('M-40 70H-12V210H-40ZM12 70H40V210H12ZM-40 70H40V104H-40Z',c,'stroke="#5c6166" stroke-width="2"')+extra+'</g>'
-TAPE=pa('M-44 112H-10V206H-44ZM10 112H44V206H10Z','#f6e7a8','opacity=".85" stroke="#b79a3a" stroke-width="1.5"')
+TAPE=pa('M-44 112H-10V206H-44ZM10 112H44V206H10Z','#f8eab4','stroke="#b79a3a" stroke-width="1.5"')
 ROL=''.join(re(-40 if s<0 else 12,y,28,16,'url(#gs)',6,'stroke="#4c5156"') for s in(-1,1) for y in(116,148,180))
 p=P('lfoot',0,0,400,'Undersides of three feet: non-stick, roller, and metal with tape')(under(72,'#fbfcfc'),under(200,'url(#gv)',ROL),under(328,'url(#gv)',TAPE)); p.lab(72,245,'non-stick'); p.lab(200,245,'roller'); p.lab(328,245,'metal foot|with tape'); p.lab(200,34,'seen from underneath')
 def leather(d): return pa(d,LEA)
-p=P('lclip',0,0,400,'Two pieces of leather held at the edge with clips instead of pins')(pa('M20 110H380V290H20Z',LEB),pa('M20 100H380V280H20Z',LEA),pa('M20 100H380V106H20Z','#c17a43')); p(li('M20 140H380','#fff',4)+li('M20 140H380',RED,2.6,'stroke-dasharray="12 7"')); p(*[f'<g transform="translate({x} 98) rotate(90) scale(1.05)">{CLP}</g>' for x in(80,200,320)]); p.lab(200,34,'clips on the edge',200,64); p.lab(120,196,'seam line',150,142); p.lab(280,240,'no pins: holes stay')
+p=P('lclip',0,0,400,'Two pieces of leather held at the edge with clips instead of pins')(pa('M20 110H380V290H20Z',LEB,OL),pa('M20 100H380V280H20Z',LEA,OL)); p(li('M20 140H380',RED,2,'stroke-dasharray="10 6"')); p(*[f'<g transform="translate({x} 98) rotate(90) scale(1.05)">{CLP}</g>' for x in(80,200,320)]); p.lab(200,34,'clips on the edge',200,64); p.lab(120,196,'seam line',150,142); p.lab(280,240,'no pins: holes stay')
 p=P('lset',0,0,400,'Stitch length between three and four, width at zero')(controls(3.5,0,0)); y=ly(3.5); p.ring(lx(y)+62,y,24); p.lab(180,46,'length 3 to 4',lx(y)-6,y); p.ring(60,271,26); p.lab(98,208,'width 0',77,251); p.lab(216,206,'needle in|the middle',256,266)
-def lay(y=214,h=11,x0=-10,x1=410): return re(x0,y,x1-x0,h,LEA)+re(x0,y+h,x1-x0,h,LEB)
+def lay(y=214,h=11,x0=-10,x1=410): return re(x0,y,x1-x0,h,LEA,0,OL)+re(x0,y+h,x1-x0,h,LEB,0,OL)
 p=P('lstart',0,0,400,'Leather under the lowered foot, first stitches made with the handwheel')(ns_plate(),ns_bar(),lay(),ns_foot(0),ns_clamp(18),ns_top()); p.th('M210 196Q150 212 60 206L-8 200'); p.bt('M190 236Q120 204 50 211L-8 209'); p.arr('M300 120V180'); p.lab(322,102,'turn the wheel|by hand'); p.lab(70,172,'hold both ends',60,206)
-def inset(x,y,w,h,vx,vy,vw,body): return f'<g>{re(x-3,y-3,w+6,h+6,"#fffaf4",8)}<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{vx} {vy} {vw} {vw*h/w:.1f}">{re(vx,vy,vw,vw,"var(--pic)")}{body}</svg></g>'
-p=P('lpress',0,0,400,'Leather climbing the needle, and the foot pressure dial that cures it')(ns_plate(),ns_bar(),pa('M-10 214H140Q190 212 206 190Q214 182 224 190Q244 212 300 214H410V236H300Q240 232 222 212Q214 206 206 212Q190 234 140 236H-10Z',LEA),li('M-10 230H140Q188 226 206 204Q214 198 222 204Q242 226 300 230H410',LEB,8),ns_foot(-26),ns_clamp(-20),ns_top()); p.lab(112,268,'leather climbs the needle',204,206)
+def inset(x,y,w,h,vx,vy,vw,body): return f'<g>{re(x-2,y-2,w+4,h+4,"#fff",8,OL)}<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{vx} {vy} {vw} {vw*h/w:.1f}">{re(vx,vy,vw,vw,"var(--pic)")}{body}</svg></g>'
+p=P('lpress',0,0,400,'Leather climbing the needle, and the foot pressure dial that cures it')(ns_plate(),ns_bar(),pa('M-10 214H140Q190 212 206 190Q214 182 224 190Q244 212 300 214H410V236H300Q240 232 222 212Q214 206 206 212Q190 234 140 236H-10Z',LEA,OL),li('M-10 230H140Q188 226 206 204Q214 198 222 204Q242 226 300 230H410',LEB,8),ns_foot(-26),ns_clamp(-20),ns_top()); p.lab(112,268,'leather climbs the needle',204,206)
 p(inset(272,76,116,96,108,72,190,'<use href="#F"/>')); p.ring(330,109,22); p.lab(328,194,'turn towards +')
-p=P('ltie',0,0,400,'Thread ends tied in a knot on the back of the leather')(pa('M0 60H400V290H0Z',LEB),li('M0 176H250','#1f5fa8',4,'stroke-dasharray="16 7"')); p.th('M250 176Q300 140 318 170Q330 200 292 196Q270 190 300 160L352 118'); p.bt('M250 178Q290 214 322 190Q340 170 306 160Q284 162 318 200L362 236'); p.lab(110,120,'back of the leather'); p.lab(300,92,'tie, then trim',310,166); p.lab(130,232,'no reverse stitching',200,180)
+p=P('ltie',0,0,400,'Thread ends tied in a knot on the back of the leather')(pa('M0 60H400V290H0Z',LEB,OL),li('M0 176H250','#1f5fa8',2.6,'stroke-dasharray="12 6"')); p.th('M250 176Q300 140 318 170Q330 200 292 196Q270 190 300 160L352 118'); p.bt('M250 178Q290 214 322 190Q340 170 306 160Q284 162 318 200L362 236'); p.lab(110,120,'back of the leather'); p.lab(300,92,'tie, then trim',310,166); p.lab(130,232,'no reverse stitching',200,180)
 # ---- maintenance
 def boxes(): return ''
 def armx(cover='open',plate=False,bob=False):
     return pa('M408 110H500L530 214H408Z','#fbf0d8')+pa('M408 214H545V320H408Z','url(#gf)')+pa('M500 20H575V320H530V214L500 110Z','url(#gk)')+li('M408 214H530V320M530 214L500 110',SEAM,2)+arm(cover,plate,bob)+re(414,208,12,3,'none')
 p=P('mopen',0,20,400,'The needle plate lifted off its two pins, from the back')(arm('open',False),tr(armplate(),0,-34)); p.arr('M318 176V112'); p.lab(330,60,'2  lift the plate|from the back'); p.lab(66,84,'1  cover up',118,70); p.lab(200,290,'two pins at the front',108,196)
-p=P('mdisc',0,0,400,'Oil points on the lever and in the top of the axle under the disc cover')(controls(0,0,0,True)); p(li('M58 226Q52 160 92 108','#5c6166',27)+li('M58 226Q52 160 92 108','#d9dcdf',19)+ci(94,104,13,'url(#gv)','stroke="#5c6166"')+el(94,104,6.5,5,'#d6202c')); p.num(52,60,1,88,98); p.num(222,70,2,160,108); p.drop(94,82,1.1); p.drop(150,88,1.1); p.lab(200,200,'disc taken out')
+p=P('mdisc',0,0,400,'Oil points on the lever and in the top of the axle under the disc cover')(controls(0,0,0,True)); p(bar('M58 226Q52 160 92 108','#d9dcdf',27)+ci(94,104,13,'url(#gv)','stroke="#5c6166"')+el(94,104,6.5,5,'#d6202c')); p.num(52,60,1,88,98); p.num(222,70,2,160,108); p.drop(94,82,1.1); p.drop(150,88,1.1); p.lab(200,200,'disc taken out')
 def frontopen():
     g=pa('M4 40Q40 0 90 26Q118 60 112 140Q106 230 74 276Q44 286 26 250Q2 160 4 40Z','url(#gc)','stroke="#8f7247" stroke-width="2"')+pa('M18 52Q46 18 82 40Q102 70 98 140Q92 216 68 256Q48 264 38 240Q16 160 18 52Z','#3a2d24')+li('M112 90H150M108 190H150','#8d9298',7)
     g+=pa('M130 10H330V120Q326 220 300 282H170Q136 200 130 10Z','url(#gd)','stroke="#8f7247" stroke-width="2"')+pa('M146 14H314V120Q310 210 290 262H182Q152 190 146 14Z','#26282b')
@@ -124,7 +125,7 @@ p=P('mstore',0,0,400,'A folded cloth between the lowered foot and the feed teeth
 SHK=pa('M-12-46H12V-8H-12ZM-12-36H2A5.5 5.5 0 0 1 2-25H-12Z','url(#gv)','fill-rule="evenodd" stroke="#4c5156" stroke-width="1.5"')
 ST='stroke="#4c5156" stroke-width="1.5"'
 def nitem(p,i,n,g,t,k=1.15):
-    x=70+130*(i%3); y=78+146*(i//3); p(item(x,y+6,f'<g transform="scale({k})">{g}</g>',t)); p(ci(x-50,y-48,12,INK),f'<text x="{x-50}" y="{y-42.5}" text-anchor="middle" font-size="15.5" class="l" fill="#fff">{n}</text>')
+    x=70+130*(i%3); y=78+146*(i//3); p(item(x,y+6,f'<g transform="scale({k})">{g}</g>',t)); p(ci(x-50,y-48,11,'#fff',f'stroke="{OUTC}" stroke-width="1.1"'),f'<text x="{x-50}" y="{y-43}" text-anchor="middle" font-size="14" class="l" fill="{TXC}">{n}</text>')
 FT=[(SHK+pa('M-17-10H17V8L18 32Q13 38 6 33V6H-6V33Q-13 38-18 32L-17 8Z','url(#gv)',ST),'standard foot'),
  (SHK+re(-14,-12,28,9,'url(#gs)',2,ST)+pa('M-22-4H22V28Q19 38 11 32V8H-11V32Q-19 38-22 28Z','url(#gv)',ST)+li('M0-2V6','#1d1f21',4),'cording foot'),
  (SHK+re(-14,-12,28,9,'url(#gs)',2,ST)+pa('M-22-4H22V34Q18 40 12 34H-12Q-18 40-22 34ZM-4 2H4V26H-4Z','url(#gv)','fill-rule="evenodd" '+ST)+li('M-13 2V28M13 2V28','#6b7076',2.4,'stroke-dasharray="5 4"')+pa('M-5 34L0 40L5 34Z','#1d1f21'),'buttonhole foot'),
@@ -178,7 +179,7 @@ for dx,loose in((0,False),(204,True)):
 p(li('M196 0V300','#fff',6)); p.arr('M352 58H380'); p.lab(98,28,'knob tight:|rubber is pressed'); p.lab(302,28,'knob loose:|rubber can rest'); p.ring(82,160,15); p.ring(288,160,15)
 p=P('popen',0,0,400,'Two kinds of centre knob: an early one with a small screw, a later one with an open ring')
 def rim(cx): return ci(cx,112,92,'url(#gp)','stroke="#8d544d" stroke-width="2.5"')+ci(cx,112,66,'#8d544d')+ci(cx,112,62,'#c98f86')
-p(rim(98),''.join(li(f'M{ps(pol(98,112,42,a))}L{ps(pol(98,112,47,a))}','#8f7247',2) for a in range(0,360,9)),ci(98,112,43,'url(#gc)','stroke="#8f7247" stroke-width="2"'),ci(98,112,12,'#8d9298',ST),ci(98,112,5,'#2b2d30'),screw(72,130,8.5,30))
+p(rim(98),''.join(li(f'M{ps(pol(98,112,42,a))}L{ps(pol(98,112,47,a))}','#cdb995',2) for a in range(0,360,9)),ci(98,112,43,'url(#gc)','stroke="#8f7247" stroke-width="2"'),ci(98,112,12,'#8d9298',ST),ci(98,112,5,'#2b2d30'),screw(72,130,8.5,30))
 star='M'+'L'.join(ps(pol(302,112,44 if i%2 else 37,i*22.5)) for i in range(16))+'Z'
 p(rim(302),pa(star,'#3a2621','stroke="#1d1310" stroke-width="2" stroke-linejoin="round"'),ci(302,112,15,'#1d1310'),ci(302,112,9,'url(#gv)',ST),pa(f'M{ps(pol(302,112,13,50))}A13 13 0 1 1 {ps(pol(302,112,13,130))}','none','stroke="#f4f6f7" stroke-width="4.5" stroke-linecap="round"'))
 p.lab(98,20,'early machines'); p.lab(302,20,'later machines'); p.lab(74,196,'1  small screw',72,132); p.lab(312,196,'2  open ring',305,125); p.arr('M136 74A54 54 0 0 0 82 60')
@@ -192,12 +193,12 @@ def pinview(new=False,up=0):
     g=re(182,206,16,60,'url(#gs)',0,ST)+re(120,250,140,50,'#4c5156',8,'stroke="#1d1f21" stroke-width="2"')+re(182,40,16,170,'url(#gs)',2,ST)
     return g+tr(pulley(190,170,1.9,False,False,new),0,up)
 p=P('ppin',0,0,400,'A flat punch pushing the hollow pin out of the pulley, with a cloth underneath')
-p(pinview(),re(84,99,102,9,'url(#gs)',2,'stroke="#1d1f21" stroke-width="1.6"')+li('M88 103.5H160','#1d1f21',1.4),re(213,100,78,7,'url(#gs)',1,ST)+re(286,92,64,23,'#d6202c',6)+pa('M356 74H378V134H356Z','url(#gb)'),pa('M66 214Q130 200 190 212Q250 222 318 208L326 232Q250 248 190 238Q126 228 60 240Z',CLO)+pa('M66 214Q130 200 190 212Q250 222 318 208L319 214Q250 228 190 218Q126 206 65 220Z',CLB)); p.arr('M150 76H96'); p.num(56,104,1,86,104); p.num(286,64,2,280,100); p.arr('M190 38V14'); p.num(232,26,3); p.lab(330,262,'cloth to|catch the pin',290,224); p.lab(66,276,'motor',130,276)
+p(pinview(),re(84,99,102,9,'url(#gs)',2,'stroke="#1d1f21" stroke-width="1.6"')+li('M88 103.5H160','#1d1f21',1.4),re(213,100,78,7,'url(#gs)',1,ST)+re(286,92,64,23,'#ef9fa3',6,OL)+pa('M356 74H378V134H356Z','url(#gb)'),pa('M66 214Q130 200 190 212Q250 222 318 208L326 232Q250 248 190 238Q126 228 60 240Z',CLO,OL)+pa('M66 214Q130 200 190 212Q250 222 318 208L319 214Q250 228 190 218Q126 206 65 220Z',CLB,OL)); p.arr('M150 76H96'); p.num(56,104,1,86,104); p.num(286,64,2,280,100); p.arr('M190 38V14'); p.num(232,26,3); p.lab(330,262,'cloth to|catch the pin',290,224); p.lab(66,276,'motor',130,276)
 p=P('pnew',0,0,400,'Pliers pressing the pin straight into the new pulley')
 JAW=lambda s:pa(f'M{190+s*34} 78H{190+s*52}L{190+s*150} 10H{190+s*196}L{190+s*82} 128H{190+s*34}Z','url(#gb)','stroke="#0d0e0f" stroke-width="1.5"')
 p(pinview(True),re(152,99,76,9,'url(#gs)',2,'stroke="#1d1f21" stroke-width="1.6"'),JAW(-1),JAW(1)); p.arr('M66 104H134'); p.arr('M314 104H246'); p.lab(190,24,'pin straight',190,96); p.lab(330,196,'new pulley',240,176); p.lab(76,216,'press slowly')
 P('mini',-60,-60,1180,'The Elna Supermatic').use('F').use('Fs').use('Fn')
-CSS=':root{--pic:#efdcd5}.l{font-family:Figtree,sans-serif;font-weight:700}svg{display:block}'
+CSS=':root{--pic:#fff}.l{font-family:Figtree,sans-serif;font-weight:700}.t{font-family:Figtree,sans-serif;font-weight:600}svg{display:block}.steps svg,svg.pic{box-shadow:0 0 0 1px #eee4e0}'
 FONT='<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Damion&display=swap">'
 HID=f'<svg width=0 height=0 style="position:absolute"><defs>{DEFS}{"".join(f"""<g id="{k}">{v}</g>""" for k,v in SYM.items())}</defs></svg>'
 if __name__=='__main__':

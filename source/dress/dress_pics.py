@@ -4,9 +4,11 @@ import math,re as _re
 import boards as EB
 from boards import *
 from pics import D as PD_
-NI,NI2,WR,WR2,EDGE='#8a67a6','#6c4a8a','#dccdea','#c9b4dc','#3a2550'      # nice side, godets, wrong side, outline
-PAL,PALE='#f1eaf5','#b7a6c6'                                               # pieces that are not part of this step
-FOAM,FOAME,COT,PAP,VL='#f3e3b5','#a98a43','#f6f1e7','#fffaf0','#f4f0e6'
+NI,NI2,WR,WR2,EDGE='#d3c3e5','#b29bd0','#f3eef9','#e2d7ef','#433d4c'      # nice side, godets, wrong side, outline
+PAL,PALE='#f8f5fb','#cdc4d8'                                               # pieces that are not part of this step
+FOAM,FOAME,COT,PAP,VL='#f8ebbd','#8c7f5c','#f4f0e8','#fffcf5','#f6f3ec'
+NUMC='#3f3550'                                                             # piece numbers
+ZT,ZC='#e6deef','#8a7e98'                                                  # zip tape and teeth
 f_=lambda v:f'{v:.0f}' if abs(v)>=100 else f'{v:.1f}'.rstrip('0').rstrip('.')
 def tl(t): q=t.split('~'); return q[min(LN,len(q)-1)]
 def nm(t): return t if LN==0 else t.replace('.',',')
@@ -17,20 +19,20 @@ def rot(pts,a,at=(0,0)): c,s_=math.cos(math.radians(a)),math.sin(math.radians(a)
 def mv(pts,dx,dy): return [(x+dx,y+dy) for x,y in pts]
 def sc_(pts,k,at=(0,0)): return [(at[0]+(x-at[0])*k,at[1]+(y-at[1])*k) for x,y in pts]
 def mir(pts,x0=0): return [(2*x0-x,y) for x,y in pts]
-def shp(p,pts,c=NI,sw=.5,st=EDGE,x=''): return p(pa(D(pts,True),c,f'stroke="{st}" stroke-width="{f_(sw*p.u)}" stroke-linejoin="round" {x}'))
+def shp(p,pts,c=NI,sw=.5,st=EDGE,x=''): return p(pa(D(pts,True),c,f'stroke="{st}" stroke-width="{f_(sw*.72*p.u)}" stroke-linejoin="round" {x}'))
 def ln(p,pts,c=EDGE,w=.45,x=''): return p(li(D(pts),c,w*p.u,x))
-def sew(p,pts,c=RED,w=1.15,dash=(3,1.5)): d=D(pts); return p(li(d,'#fff',w*1.9*p.u)+li(d,c,w*p.u,f'stroke-dasharray="{f_(dash[0]*p.u)} {f_(dash[1]*p.u+w*p.u*.6)}"'))
+def sew(p,pts,c=RED,w=1.15,dash=(2.6,1.5)): d=D(pts); w*=.62; return p(li(d,c,w*p.u,f'stroke-dasharray="{f_(dash[0]*p.u)} {f_(dash[1]*p.u+w*p.u*.6)}"'))
 def zigz(p,pts,a=.32,step=.55,c=RED,w=.7):
     L=0; o=[]; i=0
     for u,v in zip(pts,pts[1:]):
         d=math.dist(u,v); n=(-(v[1]-u[1])/d,(v[0]-u[0])/d) if d else (0,0)
         while L<=d and d: t=L/d; o.append((u[0]+(v[0]-u[0])*t+n[0]*(a if i%2 else -a),u[1]+(v[1]-u[1])*t+n[1]*(a if i%2 else -a))); i+=1; L+=step
         L-=d
-    d=D(o); return p(li(d,'#fff',w*2*p.u)+li(d,c,w*p.u))
+    d=D(o); return p(li(d,c,w*.72*p.u))
 def pin(p,x,y,a=0,k=1):
     L=6*p.u*k/10; c,s_=math.cos(math.radians(a)),math.sin(math.radians(a)); q=[(x-L*c,y-L*s_),(x+L*c,y+L*s_)]
-    return p(li(D(q),'#fff',p.u*1.1*k)+li(D(q),'#5c6166',p.u*.6*k)+ci(q[1][0]*10,-q[1][1]*10,p.u*1.25*k,'#f0c437',f'stroke="#7a5b00" stroke-width="{f_(p.u*.3)}"'))
-def dot(p,x,y,c=INK,k=1): return p(ci(x*10,-y*10,p.u*1.35*k,c,f'stroke="#fff" stroke-width="{f_(p.u*.5)}"'))
+    return p(li(D(q),'#77737f',p.u*.42*k)+ci(q[1][0]*10,-q[1][1]*10,p.u*1.1*k,'#f7dc78',f'stroke="{OUTC}" stroke-width="{f_(p.u*.22)}"'))
+def dot(p,x,y,c=None,k=1): return p(ci(x*10,-y*10,p.u*1.1*k,c or EDGE))
 def ar(p,*q):
     if len(q)==2: return p.arr(D(q))
     a,b,c=q; return p.arr(f'M{f_(a[0]*10)} {f_(-a[1]*10)}Q{f_(b[0]*10)} {f_(-b[1]*10)} {f_(c[0]*10)} {f_(-c[1]*10)}')
@@ -38,23 +40,26 @@ def lb(p,x,y,t,tx=None,ty=None):
     "a label; on a step picture it moves aside when it would touch the step number in the corner"
     T_=((tx*10,-ty*10) if tx is not None else ())
     if not isinstance(p,Pan): return p.lab(x*10,-y*10,tl(t),*T_)
-    q=t.split('~'); L=q[min(LN,len(q)-1)].split('|'); u=p.u; w=max(sum(.33 if c in "iljtf.,'|I 1" else .82 if c in 'mwMW' else .58 for c in l) for l in L)*4.2*u+3*u; h=(len(L)*4.9+1.7)*u; X,Y=x*10,-y*10; X=min(max(X,p.x+w/2+1.4*u),p.x+p.w-w/2-1.4*u)
+    u=p.u; w,h=p.size(t); X,Y=x*10,-y*10; X=min(max(X,p.x+w/2+1.4*u),p.x+p.w-w/2-1.4*u)
     if X-w/2<p.x+13.8*u and Y-h/2<p.y+13.8*u:
         if 14.4*u+w<60.6*u: X=p.x+14.4*u+w/2
         else: Y=p.y+14.6*u+h/2
     return p.lab(X,Y,t,*T_)
 def ok(p,x,y,yes=True): return p.ok(x*10,-y*10,5.2*p.u,yes)
 def sc(p,x,y,a=0,k=1): return p(scis(x*10,-y*10,a,k*p.w/250))
-def big(p,x,y,t,fs=8,c=INK,an='middle'): return p(f'<text x="{f_(x*10)}" y="{f_(-y*10)}" text-anchor="{an}" font-size="{f_(fs*p.u)}" class="l" fill="{c}">{t}</text>')
+BIGC={'#fff':NUMC,'#7c1220':NUMC,'#7a5b00':NUMC,INK:TXC}
+def big(p,x,y,t,fs=8,c=INK,an='middle'):
+    "a piece number or a short word on a drawing"
+    return p(f'<text x="{f_(x*10)}" y="{f_(-y*10-fs*p.u*.1)}" text-anchor="{an}" font-size="{f_(fs*.8*p.u)}" class="t" fill="{BIGC.get(c,c)}">{t}</text>')
 def iron(p,x,y,a=0,k=1):
     "an iron from above; its tip is at x, y and points up"
-    return p(f'<g transform="translate({f_(x*10)} {f_(-y*10)}) rotate({a}) scale({p.w/250*k:.2f})">'+pa('M0 0Q32 34 34 92Q34 104 22 104H-22Q-34 104-34 92Q-32 34 0 0Z','url(#gs)','stroke="#4c5156" stroke-width="2"')+pa('M0 16Q22 42 24 86Q24 94 16 94H-16Q-24 94-24 86Q-22 42 0 16Z','#c4161f','stroke="#7c1220" stroke-width="1.5"')+re(-7,40,14,46,'#2b2d30',7)+'</g>')
+    return p(f'<g transform="translate({f_(x*10)} {f_(-y*10)}) rotate({a}) scale({p.w/250*k:.2f})">'+pa('M0 0Q32 34 34 92Q34 104 22 104H-22Q-34 104-34 92Q-32 34 0 0Z','url(#gs)','stroke="#4c5156" stroke-width="2"')+pa('M0 16Q22 42 24 86Q24 94 16 94H-16Q-24 94-24 86Q-22 42 0 16Z','#f3cfcc','stroke="#7c1220" stroke-width="1.5"')+re(-7,40,14,46,'#2b2d30',7)+'</g>')
 def pen(p,x,y,a=30,k=1):
     "an erasable pen; its tip is at x, y"
-    return p(f'<g transform="translate({f_(x*10)} {f_(-y*10)}) rotate({a}) scale({p.w/250*k:.2f})">'+pa('M0 0L-5-14H5Z','#2b2d30')+re(-6,-74,12,60,'#3a7bd5',3,'stroke="#1f4f8f" stroke-width="1.5"')+re(-6,-84,12,12,'#1f4f8f',2)+'</g>')
-def clock(p,x,y,r=2.2): return p(ci(x*10,-y*10,r*10,'#fffdfb',f'stroke="{INK}" stroke-width="{f_(p.u*.7)}"')+li(f'M{f_(x*10)} {f_(-y*10)}v{f_(-r*7)}M{f_(x*10)} {f_(-y*10)}h{f_(r*5)}',INK,p.u*.8))
+    return p(f'<g transform="translate({f_(x*10)} {f_(-y*10)}) rotate({a}) scale({p.w/250*k:.2f})">'+pa('M0 0L-5-14H5Z','#2b2d30')+re(-6,-74,12,60,'#b4cdf0',3,'stroke="#1f4f8f" stroke-width="1.5"')+re(-6,-84,12,12,'#86a9dc',2,OL)+'</g>')
+def clock(p,x,y,r=2.2): return p(ci(x*10,-y*10,r*10,'#fff',f'stroke="{INK}" stroke-width="{f_(p.u*.7)}"')+li(f'M{f_(x*10)} {f_(-y*10)}v{f_(-r*7)}M{f_(x*10)} {f_(-y*10)}h{f_(r*5)}',OUTC,p.u*.5))
 def ruler(p,x,y,L,step=1,nums=5):
-    w=1.6; shp(p,[(x,y),(x+w,y),(x+w,y-L),(x,y-L)],'#f0c437',.35,'#7a5b00'); i=0
+    w=1.6; shp(p,[(x,y),(x+w,y),(x+w,y-L),(x,y-L)],'#f8e7a6',.35); i=0
     while i*step<=L+.01: t=(w*.55 if i%nums==0 else w*.3); ln(p,[(x,y-i*step),(x+t,y-i*step)],INK,.3); i+=1
     return p
 def snips(p,pts,d=.7,every=2):
@@ -115,11 +120,11 @@ def piece(p,k,dx=0,dy=0,c=NI,k_=1,whole=False,fold=True,dots=True,lab=True,sw=.4
     "a pattern piece with its lower left corner at dx, dy, with its fold line and dots"
     v=PC[k]; q=full(k) if whole else v['pts']; T=lambda z:mv(sc_(z,k_),dx,dy); shp(p,T(q),c,sw)
     if fold and not whole and 'fold' in v:
-        F=v['fold']; ys_=[y for x,y in v['pts'] if abs(x-F)<1e-6]; ln(p,T([(F,min(ys_)),(F,max(ys_))]),'#fff',.9); ln(p,T([(F,min(ys_)),(F,max(ys_))]),EDGE,.6,f'stroke-dasharray="{f_(p.u*1.6)} {f_(p.u*1.1)}"')
+        F=v['fold']; ys_=[y for x,y in v['pts'] if abs(x-F)<1e-6]; ln(p,T([(F,min(ys_)),(F,max(ys_))]),'#fff',.6); ln(p,T([(F,min(ys_)),(F,max(ys_))]),EDGE,.42,f'stroke-dasharray="{f_(p.u*1.4)} {f_(p.u*1.1)}"')
     if dots:
         for x,y in v.get('dots',[]): dot(p,*T([(x,y)])[0],k=.8)
     if lab:
-        cx,cy=T([(v['w']/2,v['h']/2)])[0]; big(p,cx,cy-1.4*k_**.5,label or str(k),7*k_**.4,'#fff' if c in(NI,NI2) else '#7c1220')
+        cx,cy=T([(v['w']/2,v['h']/2)])[0]; big(p,cx,cy-1.4*k_**.5,label or str(k),7*k_**.4,NUMC)
     return p
 def grain(p,x,y,L,a=90,k=1):
     "a grain arrow, pointing both ways"
@@ -150,10 +155,10 @@ def straps(p,view,c=NI,hang=False,T=lambda q:q):
     y=78 if view=='f' else 92
     for x in(158,262):
         e=(x,y+44) if hang else (x+(6 if x<210 else -6),12)
-        d=D(T(M([(x,y),e]))); p(li(d,EDGE,p.u*1.25)+li(d,c,p.u*.7))
+        d=D(T(M([(x,y),e]))); p(li(d,EDGE,p.u*1.0)+li(d,c,p.u*.64))
     return p
-PALN='#8b77a0'
-def ncol(c): return '#fff' if c in(NI,NI2) else PALN if c in(PAL,'#ece3f1') else '#7c1220'
+PALN='#9d8fae'
+def ncol(c): return PALN if c in(PAL,'#ece3f1') else NUMC
 def nfs(p,t,view):
     z=min(1.35,max(1,(8.4/p.u)**.5)); return (4.2 if t in TOPK else 3.3 if t=='12' and view=='b' else 5.2)*(.82 if len(t)>1 else 1)*z
 def nlab(p,view,keys,col=NI,T=lambda q:q,dy=0):
@@ -173,25 +178,26 @@ def dmap(p,view='f',hl=None,top=False,c=NI,cold=PAL,nums=True,skip=(),strap=True
         g=-g if k.endswith('L') else g
         shp(p,T(M([(x+g,y) for x,y in q])),col,lines,EDGE if on else PALE); fill[kk]=col
     if strap: straps(p,view,c if (hl is None or 'straps' in hl) else cold,T=T)
-    if zip_: Z=T(M([(210,92),(210,zip_)])); ln(p,Z,'#33424d',1.3); ln(p,Z,'#d9dcdf',.5,f'stroke-dasharray="{f_(p.u*.6)} {f_(p.u*.9)}"')
+    if zip_: Z=T(M([(210,92),(210,zip_)])); ln(p,Z,'#6f6a78',1.0); ln(p,Z,'#f2eff5',.42,f'stroke-dasharray="{f_(p.u*.6)} {f_(p.u*.9)}"')
     if nums:
         for t,x,y in NUMS[view]:
             if (top and t not in TOPK) or t in skip: continue
             X,Y=T(M([(x,y)]))[0]; fs=nfs(p,t,view); big(p,X,Y-.6*fs/5,t,fs,ncol(fill.get(t,c)))
     return p
-def MV(w=52,cx=21,cy=-24): return V(cx,cy,w)
+def MV(w=56,cx=21,cy=-26.2): return V(cx,cy,w)
 def TV(): return V(21,-12.4,23)
-def foot(p,t,tx=None,ty=None): h=(tl(t).count('|')*4.9+6.6)*p.u; return p.lab(p.x+p.w/2,p.y+p.w-1.6*p.u-h/2,t,*((tx*10,-ty*10) if tx is not None else ()))
+FFS=3.5
+def foot(p,t,tx=None,ty=None):
+    "the caption at the bottom of a step picture: plain grey text"
+    h=p.size(t,FFS,4.6*FFS/3.8)[1]; return p.lab(p.x+p.w/2,p.y+p.w-1.2*p.u-h/2,t,*((tx*10,-ty*10) if tx is not None else (None,None)),grey=True,fs=FFS)
 def hanger(p,top=4,T=lambda q:q):
     a,b=T(M([(210,top),(210,top-22)])); c='#5c6166'
-    p(li(D([a,b]),c,p.u*.8)+li(f'M{f_(b[0]*10)} {f_(-b[1]*10)}q0-16 16-16q15 0 15 15',c,p.u*.8)); ln(p,T(M([(136,top+16),(210,top),(284,top+16)])),'#94643b',1.4); return p
+    p(li(D([a,b]),c,p.u*.6)+li(f'M{f_(b[0]*10)} {f_(-b[1]*10)}q0-16 16-16q15 0 15 15',c,p.u*.6)); ln(p,T(M([(136,top+16),(210,top),(284,top+16)])),'#c3ab88',.9); return p
 # ======== larger pictures
 def pal(k,x,y,w,h,label): PD_[k]=Pic(x*10,-y*10,w*10,label,h*10); return PD_[k]
-LIN='<defs><pattern id="lin" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 3.5H14M0 10.5H14" stroke="#fff" stroke-opacity=".12" stroke-width="2"/><path d="M3.5 0V14M10.5 0V14" stroke="#2a1040" stroke-opacity=".08" stroke-width="2"/></pattern></defs>'
 def pretty(p,T=lambda q:q,view='f'):
     "the finished dress in lilac linen"
-    p(LIN); dmap(p,view,T=T,lines=.3,nums=False)
-    for k,q in (FRONT if view=='f' else BACK).items(): p(pa(D(T(M(q)),True),'url(#lin)'))
+    dmap(p,view,T=T,lines=.36,nums=False)
     if view=='b': ln(p,T(M([(210,92),(210,262)])),EDGE,.35)
     return p
 p=pal('cover',-2,6.5,46,53.6,'A lilac linen dress with thin straps, a cup top and a flared skirt with godets'); hanger(p,4); pretty(p)
@@ -202,8 +208,8 @@ for dx,v in((0,'f'),(42,'b')): dmap(p,v,T=lambda q,dx=dx:mv(q,dx,0),nums=True,zi
 lb(p,21,-50,'front~davanti~vorn'); lb(p,63,-50,'back~dietro~hinten'); lb(p,71,-3,'zip~cerniera~Reißverschluss',63,-12); lb(p,8,1.5,'strap~spallina~Träger',15.9,-3)
 def mlab(p,k,dx,dy,k_=1,fs=3.4):
     for x,y,t,ox,oy in PC[k]['m']: big(p,dx+x*k_+ox,dy+y*k_+oy-.9,nm(t),fs,INK)
-FO='<defs><pattern id="fo" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#a98a43" opacity=".35"/><circle cx="8" cy="8" r="1.1" fill="#a98a43" opacity=".35"/></pattern></defs>'
-def foam(p,pts,sw=.4): shp(p,pts,FOAM,sw,FOAME); return p(pa(D(pts,True),'url(#fo)'))
+FO=''
+def foam(p,pts,sw=.4): return shp(p,pts,FOAM,sw,FOAME)
 p=pal('pcup',-7,25,60,45,'Pattern pieces 1, 2, a and b with their sizes in cm')(FO)
 for k,x,y in((1,0,4),(2,0,-15)): piece(p,k,x,y); mlab(p,k,x,y)
 for k,x,y in(('a',30,4),('b',30,-15)): foam(p,mv(PC[k]['pts'],x,y)); piece(p,k,x,y,'none',lab=False); big(p,x+10,y+PC[k]['h']/2-1.4,k,7,'#7a5b00')
@@ -261,7 +267,7 @@ foot(p,'cheap cotton~cotone economico~billige Baumwolle')
 q=TV(); dmap(q,'f',top=True,c=COT,strap=False); foot(q,'no foam, straps or zip~niente gommapiuma,|spalline, cerniera~ohne Schaum,|Träger, Reißverschluss')
 r=TV(); dmap(r,'b',top=True,c=COT,strap=False)
 for y in(10.6,12.6,14.6,16.6,18.6): pin(r,21,-y,0,.9)
-r(li(D(M([(272,108),(284,120)])),RED,r.u*.9)+li(D(M([(284,108),(272,120)])),RED,r.u*.9)); foot(r,'pin it closed, mark it~chiudi con spilli, segna~zustecken, markieren',27.8,-11.4)
+r(li(D(M([(272,108),(284,120)])),RED,r.u*.6)+li(D(M([(284,108),(272,120)])),RED,r.u*.6)); foot(r,'pin it closed, mark it~chiudi con spilli, segna~zustecken, markieren',27.8,-11.4)
 B['test']=[p,q,r]
 # ---- cutting
 p=V(0,0,64); shp(p,[(-30,-24),(26,-24),(26,26),(-30,26)],NI,.4); shp(p,[(-30,-24),(14,-24),(14,26),(-30,26)],WR,.4)
@@ -271,27 +277,27 @@ def onfold(p,k,x0,y0=-36,c=PAP):
     v=PC[k]; F=v['fold']; lo=min(y for _,y in v['pts'])
     pts=[(x0+(y-lo),y0+(F-x)) for x,y in v['pts']]; shp(p,pts,c,.4)
     xs=[a for a,_ in pts]; ys2=[b for _,b in pts]; big(p,(min(xs)+max(xs))/2,(y0+max(ys2))/2-1.6,str(k),6,'#7c1220'); return max(xs)
-q=V(0,0,104); shp(q,[(-52,-36),(52,-36),(52,52),(-52,52)],WR,.4); ln(q,[(-52,-36),(52,-36)],EDGE,1.6)
+q=V(0,0,104); shp(q,[(-52,-36),(52,-36),(52,52),(-52,52)],WR,.4); ln(q,[(-52,-36),(52,-36)],EDGE,1.0)
 x=-49
 for k in(7,3,2,1): x=onfold(q,k,x)+1.5
 for k,x in((8,-26),(12,-5),(9,8),(10,28)): shp(q,mv(PC[k]['pts'],x,-18),'#fffdf6',.3,PALE); big(q,x+PC[k]['w']/2,4,str(k),6,PALE)
 foot(q,'1, 2, 3 and 7 on the fold~1, 2, 3 e 7 sulla piega~1, 2, 3 und 7 am Bruch',30,-36)
-r=V(0,0,64); sheet(r,WR); ln(r,[(-32,-32),(-32,32)],EDGE,1.6)
+r=V(0,0,64); sheet(r,WR); ln(r,[(-32,-32),(-32,32)],EDGE,1.0)
 piece(r,8,-9.5,-24,PAP,lab=False); big(r,-3.6,-14,'8',7,'#7c1220'); grain(r,1,6,22); [pin(r,x,y,a) for x,y,a in((-5,20,10),(6,-13,-10),(-6,-15,20),(5,19,-20))]
 ar(r,(-27,-10),(-27,10)); foot(r,'arrow parallel to the fold~freccia parallela|alla piega~Pfeil parallel zum Bruch',-.6,12)
 t=V(9,12,32); sheet(t,WR); piece(t,4,0,0,PAP)
 sc(t,17.4,11.4,-34,1.05); dot(t,9.6,20,k=1); lb(t,2,24,'dot~pallino~Punkt',9.2,20.4); foot(t,'cut on the paper edge~taglia sul bordo|della carta~an der Papierkante|schneiden')
 B['cut']=[p,q,r,t]
 # ---- foam
-p=V(10,0,50)(FO); sheet(p,FOAM,FOAME); p(re(p.x,p.y,p.w,p.w,'url(#fo)')); piece(p,'a',0,4,PAP,lab=False); piece(p,'b',0,-16,PAP,lab=False)
+p=V(10,0,50)(FO); sheet(p,FOAM,FOAME); piece(p,'a',0,4,PAP,lab=False); piece(p,'b',0,-16,PAP,lab=False)
 big(p,10,9,'a',7,'#7a5b00'); big(p,10,-12,'b',7,'#7a5b00'); foot(p,'foam, 3 mm~gommapiuma, 3 mm~Schaumstoff, 3 mm')
-q=V(20,6,46)(FO); sheet(q,FOAM,FOAME); q(re(q.x,q.y,q.w,q.w,'url(#fo)')); ln(q,mv(full('a'),0,0),INK,.5); shp(q,mv(mir(PC['a']['pts'],20),0,0),PAP,.4); ln(q,[(20,0),(20,5.5)],EDGE,.6,'stroke-dasharray="6 4"')
+q=V(20,6,46)(FO); sheet(q,FOAM,FOAME); ln(q,mv(full('a'),0,0),INK,.5); shp(q,mv(mir(PC['a']['pts'],20),0,0),PAP,.4); ln(q,[(20,0),(20,5.5)],EDGE,.6,'stroke-dasharray="6 4"')
 big(q,30,6,'a',7,'#7a5b00'); pen(q,1.5,6.4,25,1.1); ar(q,(12,22),(20,27),(28,21)); foot(q,'draw, flip at the fold, draw~disegna,|gira sulla piega, disegna~zeichnen, am Bruch|umdrehen, zeichnen',20,2)
 r=V(20,2,46)(FO); foam(r,mv(full('a'),0,6)); foam(r,mv(full('b'),0,-12)); sc(r,29,-9,200,.8); big(r,20,11,'a',7,'#7a5b00'); big(r,20,-8,'b',7,'#7a5b00'); foot(r,'cut on the line~taglia sulla linea~auf der Linie schneiden')
 B['foam']=[p,q,r]
 # ---- interfacing
 VD=lambda p,pts:shp(p,pts,VL,.4,'#8a8178')(pa(D(pts,True),'url(#vd)'))
-B0='<defs><pattern id="vd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.3" fill="#b9ae97"/><circle cx="7" cy="7" r="1.3" fill="#b9ae97"/></pattern></defs>'
+B0='<defs><pattern id="vd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1" fill="#cfc6b2"/><circle cx="7" cy="7" r="1" fill="#cfc6b2"/></pattern></defs>'
 p=V(0,0,50)(B0); VD(p,[(-6,-20),(-3,-20),(-3,20),(-6,20)]); VD(p,[(3,-20),(6,-20),(6,20),(3,20)]); lb(p,-14,0,'40 cm',-6,0); lb(p,15,20,'3 cm',4.5,19); foot(p,'2 strips~2 strisce~2 Streifen')
 q=V(6,8,52)(B0); piece(q,6,-12,6,WR,lab=False); VD(q,[(-12,27),(-10.7,6),(-7.7,6),(-9,27)])
 piece(q,12,8,-17,WR,lab=False,dots=False); VD(q,mv([(2.75,50),(1.85,36.5),(1.56,31),(4.56,31),(4.85,36.5),(5.75,50)],8,-17))
@@ -304,13 +310,13 @@ def dial2(L=2.5,W=0,tens=True):
     g=controls(L,W,0); y=ly(L)
     p=Pan(0,0,200)(inset(84,8,108,80,lx(y)+0,y-44,118,g),inset(8,102,118 if tens else 184,86,14,234,150 if tens else 200,g)); n_=lambda v:(('%g'%v).replace('.5','½'))
     s_=108/118; p.ring(84+62*s_,8+44*s_,13); k2=(118/150) if tens else 184/200; p.ring(8+(60+28*W-14)*k2,102+(256-234)*k2,9.5)
-    p.lab(42,64,f'length {n_(L)}~lunghezza {n_(L)}~Länge {n_(L)}'); p.lab(66 if tens else 100,184,f'width {W}~larghezza {W}~Breite {W}')
+    p.lab(42,64,f'length {n_(L)}~lunghezza|{n_(L)}~Länge {n_(L)}'); p.lab(66 if tens else 100,184,f'width {W}~larghezza {W}~Breite {W}')
     if tens: p(inset(136,102,58,86,96,370,100,'<use href="#F"/>')); p.lab(166,184,'5')
     return p
 def plate_top():
-    p=V(0,0,9)(re(-60,-60,120,120,'url(#gc)'),re(-22,-45,44,90,'url(#gt)',3,'stroke="#6b7076" stroke-width=".7"'))
+    p=V(0,0,9)(re(-60,-60,120,120,'url(#gc)',0,'stroke="none"'),re(-22,-45,44,90,'url(#gt)',3,'stroke="#6b7076" stroke-width=".7"'))
     p(pa('M-7-26H-2.4V9H-7ZM2.4-26H7V9H2.4ZM-7-26H7V-20H-7Z','url(#gv)','stroke="#5c6166" stroke-width=".6"'),ci(0,0,1.5,INK,'stroke="#fff" stroke-width=".5"')); return p
-tpe=plate_top(); tpe(re(12,-45,6,90,'#c4161f',.5),li('M0 22H12',INK,.7)+li('M0 20V24M12 20V24',INK,.7)); tpe.lab(-4,30,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',6,22); tpe.lab(17,-34,'tape~nastro~Klebeband',15,-14)
+tpe=plate_top(); tpe(re(12,-45,6,90,'#f4d68e',.5,OL),li('M0 22H12',ARC,.5)+li('M0 20.2V23.8M12 20.2V23.8',ARC,.5)); tpe.lab(-4,30,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',6,22); tpe.lab(17,-34,'tape~nastro~Klebeband',15,-14)
 B['mach']=[EB.B['needle'][2],dial2(),tpe,EB.SEAMBOTH]
 # ---- neaten the top pieces first
 def shift(pts,d):
@@ -417,44 +423,44 @@ r=GV(); closeup(r,god=GF,gc=WR2); sew(r,along(GTIP,GL,-.8),w=.8); dot(r,*GTIP,RE
 foot(r,'needle in the dot~ago nel pallino~Nadel in den Punkt',*GTIP)
 GS=along(GTIP,GL,-.8); u=((GS[1][0]-GS[0][0])/37,(GS[1][1]-GS[0][1])/37); at=lambda d,o=0:(GS[0][0]+u[0]*d-u[1]*o,GS[0][1]+u[1]*d+u[0]*o)
 t=V(-2.6,30,20); closeup(t,god=GF,gc=WR2); sew(t,[at(4.2),at(30)],w=.7); ln(t,[at(.2),at(3.4)],RED,.6); dot(t,*GTIP,RED)
-ar(t,at(.6,1.3),at(3.6,1.3)); ar(t,at(3.6,-1.3),at(.6,-1.3)); lb(t,-6,31.4,'3 forwards, 3 back~3 avanti, 3 indietro~3 vor, 3 zurück',*at(2,-1.6))
+ar(t,at(.6,1.3),at(3.6,1.3)); ar(t,at(3.6,-1.3),at(.6,-1.3)); lb(t,-8.2,31.6,'3 forwards,|3 back~3 avanti,|3 indietro~3 vor,|3 zurück',*at(2,-1.6))
 lb(t,3.4,38.8,'never above~mai sopra~nie darüber',.2,37.6); big(t,-4.2,38.4,'8',5,'#fff'); big(t,4.6,32.6,'9',5,'#fff'); big(t,-9,26.6,'13',4.6,'#7c1220'); foot(t,'then down to the hem~poi giù fino all’orlo~dann bis zum Saum')
 B['god1']=[p,q,r,t]
 p=GV(); closeup(p,god=GOD); sew(p,along(GTIP,GR,.8),w=.8); pn(p,-12,42,(0,18),fs=5.6); foot(p,'other side, dot to hem~altro lato,|dal pallino all’orlo~andere Seite,|Punkt bis Saum')
 q=V(0,32,24); closeup(q,god=GOD); ok(q,7,41); pn(q,-7.4,27.6,fs=5.6); big(q,2.8,26.6,'13',4,'#fff'); foot(q,'tip lies flat~punta piatta~Spitze liegt flach',0,35.7)
-r=MV(52,21,-24); dmap(r,'f',hl={'13'},cold='#ece3f1',strap=False); foot(r,'10 godets in all~10 gheroni in tutto~10 Keile insgesamt')
+r=MV(); dmap(r,'f',hl={'13'},cold='#ece3f1',strap=False); foot(r,'10 godets in all~10 gheroni in tutto~10 Keile insgesamt')
 B['god2']=[p,q,r]
 # ---- waist
-p=MV(52,21,-24); dmap(p,'f',hl={'7','8','9','13'},c=WR,strap=False,cold=NI,skip=TOPK)
+p=MV(); dmap(p,'f',hl={'7','8','9','13'},c=WR,strap=False,cold=NI,skip=TOPK)
 for k in('3','4R','4L','2','1'): shp(p,mv(M(FRONT[k]),0,4),NI,.45)
 nlab(p,'f',TOPK,NI,dy=4)
 ar(p,(36,-4),(36,-11)); foot(p,'top into the skirt~corpetto nella gonna~Oberteil in den Rock')
-q=MV(52,21,-24); dmap(q,'f',strap=False)
+q=MV(); dmap(q,'f',strap=False)
 for x in(232,188,272,148): dot(q,*mp(x,196),RED)
 lb(q,33,-12,'3/4 = 7/8',*mp(232,196)); lb(q,35,-29,'side = 9/10~fianco = 9/10~Seite = 9/10',*mp(272,196)); foot(q,'back: 5/6 = 10/11~dietro: 5/6 = 10/11~hinten: 5/6 = 10/11')
-r=MV(52,21,-24); dmap(r,'f',strap=False); sew(r,M([(148,194),(272,194)]),w=.9); ar(r,(36,-23),(36,-19)); foot(r,'sew, then press up~cuci, poi stira in su~nähen,|dann nach oben bügeln')
+r=MV(); dmap(r,'f',strap=False); sew(r,M([(148,194),(272,194)]),w=.9); ar(r,(36,-23),(36,-19)); foot(r,'sew, then press up~cuci, poi stira in su~nähen, dann nach oben bügeln')
 B['waist']=[p,q,r]
 # ---- hem
 p=MV(54,21,-21); hanger(p,6); dmap(p,'f'); clock(p,36,-12,2.6); lb(p,36,-17.6,'1 day~1 giorno~1 Tag')
-q=MV(52,21,-24); dmap(q,'f'); ln(q,[(-4,-49.4),(46,-49.4)],INK,.8); ruler(q,41.5,-38.6,10.8)
+q=MV(); dmap(q,'f'); ln(q,[(-6,-48.2),(48,-48.2)],OUTC,.5); ruler(q,41.5,-37.4,10.8)
 for x,y in((178,452),(214,452),(250,452),(300,444),(340,432),(120,444),(80,432)): pin(q,*mp(x,y),0,.8)
-lb(q,21,-30,'same height all round~stessa altezza intorno~rundherum gleich hoch')
+lb(q,21,-51,'same height all round~stessa altezza intorno~rundherum gleich hoch')
 HEMPQ=[p,q]
 
 # ---- zip
 def zipper(p,x,y0,y1,k=1):
     for s_ in(-1,1):
-        X=x+s_*2.4*k; shp(p,[(X-1.2*k,y0),(X+1.2*k,y0),(X+1.2*k,y1),(X-1.2*k,y1)],'#cbb8dc',.3,'#6c4a8a')
-        ln(p,[(X-s_*.9*k,y0),(X-s_*.9*k,y1)],'#6c4a8a',1.1*k,f'stroke-dasharray="{f_(p.u*.5)} {f_(p.u*.5)}"')
+        X=x+s_*2.4*k; shp(p,[(X-1.2*k,y0),(X+1.2*k,y0),(X+1.2*k,y1),(X-1.2*k,y1)],ZT,.3)
+        ln(p,[(X-s_*.9*k,y0),(X-s_*.9*k,y1)],ZC,1.1*k,f'stroke-dasharray="{f_(p.u*.5)} {f_(p.u*.5)}"')
     return p
 p=V(0,0,30); sheet(p,'#fffdf6'); zipper(p,0,13,-13,1.6); iron(p,-3.8,-3,25,.8); foot(p,'cool iron, from the back~ferro tiepido, dal retro~lauwarm bügeln,|von hinten')
-def zedge(p): shp(p,[(-15,-15),(1,-15),(1,15),(-15,15)],NI,.4); ln(p,[(-15,0),(1,0)],EDGE,.5); big(p,-9,3.6,'6',6,'#fff'); big(p,-8,-5.6,'12',5.2,'#fff'); shp(p,[(1,-15),(-2,-15),(-2,13),(1,13)],'#cbb8dc',.3,'#6c4a8a'); ln(p,[(-.4,13),(-.4,-15)],'#6c4a8a',1.2,'stroke-dasharray="1 1"'); return p
+def zedge(p): shp(p,[(-15,-15),(1,-15),(1,15),(-15,15)],NI,.4); ln(p,[(-15,0),(1,0)],EDGE,.5); big(p,-9,3.6,'6',6,'#fff'); big(p,-8,-5.6,'12',5.2,'#fff'); shp(p,[(1,-15),(-2,-15),(-2,13),(1,13)],ZT,.3); ln(p,[(-.4,13),(-.4,-15)],ZC,1.2,'stroke-dasharray="1 1"'); return p
 q=V(0,0,30); zedge(q); [pin(q,-1,y,0,.9) for y in(8,0,-8)]; ln(q,[(-15,13.6),(1,13.6)],RED,.5,'stroke-dasharray="3 2"'); lb(q,-2.4,10.4,'2 mm under|the top line~2 mm sotto|la linea in alto~2 mm unter|der oberen Linie',-.4,13.2); lb(q,8,-3,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',-.4,-3); foot(q,'face down,|teeth on the line~a faccia in giù,|denti sulla linea~Vorderseite unten,|Zähne auf der Linie')
 r=V(0,0,30); zedge(r); sew(r,[(-.9,13),(-.9,-15)],w=.6); ar(r,(5,8),(5,-6)); foot(r,'zipper foot,|close to the teeth~piedino cerniere,|vicino ai denti~Reißverschlussfuß,|nah an den Zähnen')
-t=MV(52,21,-24); dmap(t,'b',zip_=262,strap=False); sew(t,M([(210,268),(210,456)]),w=.8); ok(t,35,-6); foot(t,'close the seam below~chiudi la cucitura sotto~Naht darunter schließen')
+t=MV(); dmap(t,'b',zip_=262,strap=False); sew(t,M([(210,268),(210,456)]),w=.8); ok(t,35,-6); foot(t,'close the seam below~chiudi la cucitura sotto~Naht darunter schließen')
 B['zip']=[p,q,r,t]
 # ---- straps: one 4 cm bias strip folded in four
-def lay(p,pts,c=NI,w=.9): d=D(pts); return p(li(d,EDGE,w*1.7*p.u,'stroke-linejoin="round" stroke-linecap="round"')+li(d,c,w*p.u,'stroke-linejoin="round" stroke-linecap="round"'))
+def lay(p,pts,c=NI,w=.9): d=D(pts); return p(li(d,EDGE,w*1.5*p.u,'stroke-linejoin="round" stroke-linecap="round"')+li(d,c,w*p.u,'stroke-linejoin="round" stroke-linecap="round"'))
 def band(p,y0,y1,c=NI,x0=-15,x1=15): return shp(p,[(x0,y0),(x1,y0),(x1,y1),(x0,y1)],c,.35)
 p=V(0,0,30); band(p,3,9,WR); ln(p,[(-15,6),(15,6)],EDGE,.45,'stroke-dasharray="3 2"'); lb(p,9,11.3,'4 cm',9,9); lb(p,-8,11.3,'crease~piega~Bruch',-4,6)
 lay(p,[(-12,-6),(-.9,-6),(0,-4.8),(.9,-6),(12,-6)],WR); lb(p,0,-9.2,'end view~visto di lato~von der Seite'); foot(p,'press, then open~stira, poi riapri~bügeln, wieder öffnen')
@@ -466,14 +472,14 @@ t=V(0,0,30); band(t,4,7,NI); sew(t,[(-15,6.5),(15,6.5)],w=.55); lb(t,-7,10.4,'1 
 band(t,-5,-2,NI); sew(t,[(-15,-2.5),(15,-2.5)],w=.55); big(t,0,-9.6,'× 2',6); foot(t,'sew the open side~cuci il lato aperto~offene Seite nähen')
 B['straps']=[p,q,r,t]
 # ---- the straps go on pointing down
-def strap(p,a,b,c=NI2): d=D([a,b]); return p(li(d,EDGE,p.u*1.6)+li(d,c,p.u*.95))
+def strap(p,a,b,c=NI2): d=D([a,b]); return p(li(d,EDGE,p.u*1.3)+li(d,c,p.u*.9))
 p=TV(); dmap(p,'f',top=True,strap=False)
 for x in(158,262): strap(p,*M([(x,68),(x+(3 if x<210 else -3),150)])); pin(p,*mp(x,84),0,.6)
 foot(p,'pointing down,|1 cm past the edge~in giù,|1 cm oltre il bordo~nach unten,|1 cm über die Kante',*mp(262,74))
 q=V(0,3,30); band(q,-12,8,NI); shp(q,[(-6.6,9),(-4.8,9),(-4.8,-12),(-6.6,-12)],NI2,.35); sew(q,[(-8,7.2),(-3.4,7.2)],w=.6); sew(q,[(-8,6.8),(-3.4,6.8)],w=.4)
 lb(q,6,3.6,'8 mm|my pattern: 1 cm~8 mm|mio modello: 1 cm~8 mm|mein Schnitt: 1 cm',-3.6,7); lb(q,4,12.6,'1 cm past the edge~1 cm oltre il bordo~1 cm über die Kante',-4.8,8.6); lb(q,-10,-4,'strap~spallina~Träger',-5.7,-4)
 foot(q,'across,|forwards and back~di traverso,|avanti e indietro~quer,|vor und zurück')
-r=MV(52,21,-24); dmap(r,'b',zip_=262)
+r=MV(); dmap(r,'b',zip_=262)
 for x in(158,262): pin(r,*mp(x,98),90,.8)
 foot(r,'pin at the back~appunta dietro~hinten feststecken')
 t=TV(); dmap(t,'b',top=True,strap=False)
@@ -481,7 +487,7 @@ for x in(158,262): strap(t,*M([(x,82),(x+(3 if x<210 else -3),150)])); pin(t,*mp
 foot(t,'pointing down,|the rest cut off~in giù,|il resto tagliato~nach unten,|Rest abgeschnitten',*mp(158,86))
 B['strapon']=[p,q,r,t]
 # ---- the top edge: a 3 cm bias strip, sewn on and turned all the way inside
-p=V(0,0,22); band(p,3,6,NI,-11,3); band(p,3.5,6.5,WR,-11,3); sew(p,[(2.5,2.4),(2.5,7.2)],w=.6); lb(p,7,9,'5 mm',2.5,6.5); lb(p,-4,9,'nice sides together~dritto contro dritto~schöne Seiten aufeinander')
+p=V(0,0,22); band(p,3,6,NI,-11,3); band(p,3.5,6.5,WR,-11,3); sew(p,[(2.5,2.4),(2.5,7.2)],w=.6); lb(p,7.4,.6,'5 mm',2.6,2.6); lb(p,-4,9,'nice sides together~dritto contro dritto~schöne Seiten|aufeinander')
 band(p,-5,-2,WR,-11,11); shp(p,[(-.5,-5),(0,-5),(0,-2),(-.5,-2)],WR2,.3); shp(p,[(0,-5),(.5,-5),(.5,-2),(0,-2)],WR2,.3); ln(p,[(0,-5),(0,-2)],RED,.5); iron(p,7.6,-3.5,-90,.45)
 foot(p,'5 mm, then|press open~5 mm, poi|apri col ferro~5 mm, dann|auseinanderbügeln')
 q=V(0,0,22); band(q,2.6,5,WR,-11,11); band(q,2,2.6,NI,-11,11); iron(q,6.4,2.2,0,.45); lb(q,-6,8,'6 mm',-6,2.3)
@@ -494,7 +500,7 @@ def edge(p,y0=8,strip=True,pins=False):
 r=V(0,3,30); edge(r,pins=True); lb(r,7,13,'raw edges level~bordi pari~Kanten bündig',10,8); lb(r,-10.6,-1.4,'strap~spallina~Träger',-5.8,-1.4)
 foot(r,'nice sides together,|over the strap~dritto contro dritto,|sopra la spallina~schöne Seiten aufeinander,|über dem Träger')
 def zend(p,folded=True):
-    band(p,-12,8,NI,-15,1); shp(p,[(-2.2,-12),(1,-12),(1,6.6),(-2.2,6.6)],'#cbb8dc',.3,'#6c4a8a'); ln(p,[(-.5,6.3),(-.5,-12)],'#6c4a8a',1.2,'stroke-dasharray="1 1"')
+    band(p,-12,8,NI,-15,1); shp(p,[(-2.2,-12),(1,-12),(1,6.6),(-2.2,6.6)],ZT,.3); ln(p,[(-.5,6.3),(-.5,-12)],ZC,1.2,'stroke-dasharray="1 1"')
     band(p,5.6,8,WR,-15,-1.6 if folded else .5); band(p,5,5.6,NI,-15,-1.6 if folded else .5)
     if folded: shp(p,[(-1.6,5.6),(-.5,5.6),(-.5,8),(-1.6,8)],NI,.4); ln(p,[(-.5,5.6),(-.5,8)],EDGE,.8)
     big(p,-6.2,2.4,'6',7,'#fff'); return p
@@ -512,14 +518,14 @@ sew(r,[(-15,.9),(9,.9)],w=.55); ar(r,(-11,-4),(-11,3.6)); lb(r,-2,10,'2 mm from 
 foot(r,'allowance under the strip~margine sotto la striscia~Zugabe unter dem Streifen')
 B['edge2']=[p,q,r]
 p=V(1.6,-.4,15.5); S0=(1.1,3.6)
-lay(p,[(0,-9),(0,2.9),(.2,3.7),(.75,3.95),S0],NI,1.05)
+lay(p,[(0,-4.8),(0,2.9),(.2,3.7),(.75,3.95),S0],NI,1.05)
 lay(p,[S0,(.75,2.8),(.75,1)],NI,.5); lay(p,[S0,(1.35,2.8),(1.35,1)],NI2,.5)
 lay(p,[S0,(2.3,3.3),(2.6,2.6),(2.6,-.5),(1.95,-.5),(1.95,2.1)],NI2,.8); sew(p,[(-.9,.2),(3.5,.2)],w=.5)
 lb(p,-3.6,6.2,'outside~fuori~außen'); lb(p,6.4,6.2,'inside~dentro~innen'); lb(p,-3.8,-3,'top~corpetto~Oberteil',0,-3); lb(p,6.4,-3,'strip~striscia~Streifen',2.6,-1)
 lb(p,6.4,2.6,'seam~cucitura~Naht',S0[0]+.1,S0[1]); foot(p,'cut open: the strip is|all inside~in sezione: la striscia|è tutta dentro~aufgeschnitten: der Streifen|ist ganz innen')
 q=V(0,3,30); band(q,-12,8,WR); band(q,6.2,8,NI); ln(q,[(-15,6.2),(15,6.2)],EDGE,.6); shp(q,[(-6.6,8),(-5,8),(-5,18),(-6.6,18)],NI2,.35); sew(q,[(-15,6.55),(15,6.55)],w=.55)
 [pin(q,x,5,90,.75) for x in(-11,-1,5,12)]; lb(q,6,-4,'inside~dentro~innen'); foot(q,'from the inside,|near the fold~dal rovescio,|vicino alla piega~von innen,|nah am Bruch')
-r=V(-2.2,4.6,11.5); band(r,-12,8,WR,-15,-2.2); shp(r,[(-2.2,-12),(1,-12),(1,8),(-2.2,8)],'#cbb8dc',.3,'#6c4a8a'); ln(r,[(.4,8),(.4,-12)],'#6c4a8a',1.2,'stroke-dasharray="1 1"')
+r=V(-2.2,4.6,11.5); band(r,-12,8,WR,-15,-2.2); shp(r,[(-2.2,-12),(1,-12),(1,8),(-2.2,8)],ZT,.3); ln(r,[(.4,8),(.4,-12)],ZC,1.2,'stroke-dasharray="1 1"')
 band(r,6.2,8,NI,-15,-1.2); ln(r,[(-1.2,6.2),(-1.2,8)],EDGE,.8)
 for y in(6.5,7.1,7.7): ln(r,[(-1.7,y),(-.5,y+.35)],RED,.55)
 lb(r,-5.4,3.2,'inside~dentro~innen'); lb(r,1.2,9.5,'zip tape~nastro cerniera~Reißverschlussband',.5,4.6); foot(r,'by hand, small stitches~a mano, punti piccoli~von Hand, kleine Stiche',-1.1,7.1)
@@ -532,10 +538,10 @@ foot(r,'cut on the line~taglia sulla linea~auf der Linie schneiden')
 B['hem']=HEMPQ+[r]
 a=V(0,0,30); shp(a,[(-15,15),(15,15),(15,-3),(-15,-3)],WR,.4); zigz(a,[(-15,-2.4),(15,-2.4)],.4,.8,w=.55); lb(a,-5,6,'inside of the dress~rovescio del vestito~Innenseite des Kleids'); lb(a,5,-6.4,'cut edge~bordo tagliato~Schnittkante',5,-3)
 foot(a,'zigzag, one layer~zigzag, uno strato~Zickzack, eine Lage')
-b=V(1.6,1,22); lay(b,[(-2,14),(-2,-3.6),(-1.6,-4.6),(-.6,-5),(.4,-4.6),(.8,-3.6),(.8,4)],WR,1.05); zigz(b,[(.8,4.6),(.8,3.4)],.25,.4,w=.4)
+b=V(.4,2,28); lay(b,[(-2,14),(-2,-3.6),(-1.6,-4.6),(-.6,-5),(.4,-4.6),(.8,-3.6),(.8,4)],WR,1.05); zigz(b,[(.8,4.6),(.8,3.4)],.25,.4,w=.4)
 ar(b,(3.6,-.5),(3.6,3.9)); ar(b,(3.6,-.5),(3.6,-4.7)); lb(b,7,-.5,'4 cm',3.8,-.5)
-lb(b,-6.4,10.4,'outside~fuori~außen'); lb(b,8,10.4,'inside~dentro~innen'); lb(b,8,6.4,'zigzag',.9,4.2)
-lb(b,-5.8,2.2,'fold = bottom|of the dress~piega = fondo|del vestito~Bruch = unterer|Rand des Kleids',-.6,-5)
+lb(b,-7.2,8.2,'outside~fuori~außen'); lb(b,8,8.2,'inside~dentro~innen'); lb(b,8,5,'zigzag',.9,4.2)
+lb(b,-7.6,-1.4,'fold =|bottom of|the dress~piega =|fondo del|vestito~Bruch =|unterer|Rand des|Kleids',-.6,-5)
 foot(b,'seen from the side, cut~visto di lato, in sezione~von der Seite, im Schnitt')
 def hemband(p):
     shp(p,[(-15,15),(15,15),(15,-7.5),(-15,-7.5)],WR,.4); shp(p,[(-15,4.5),(15,4.5),(15,-7.5),(-15,-7.5)],WR2,.4); ln(p,[(-15,-7.5),(15,-7.5)],EDGE,.9)
