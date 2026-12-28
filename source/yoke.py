@@ -16,6 +16,7 @@ D = json.load(open(os.path.join(H, 'yoke-skirt', 'yoke_site.json'))); NUM = D['n
 URL = 'https://laura-guerinoni.github.io/Sewing/yoke-skirt/'
 PDF = 'yoke-skirt-my-size.pdf'                                         # in yoke-skirt/, made by the private pattern script
 PIN_ID = '794955771765521660'; PIN = f'https://www.pinterest.com/pin/{PIN_ID}/'
+PIN_IMG = 'https://i.pinimg.com/736x/22/cc/7d/22cc7db2cab820046f09487bc3c97be8.jpg'   # the pin's own image (its og:image), shown on the homepage card
 INK, PAP, ROSE, ROSE2, FAB, RED, CREAM, MUTE, FACE = G.INK, G.PAP, G.ROSE, G.ROSE2, G.FAB, G.RED, G.CREAM, G.MUTE, G.FACE
 GREY, GREY2, BELT = '#ebe8e6', '#9a9390', '#b9b1ac'                     # the light style (guidekit.py): pale fills, thin lines
 EDGE, SEW, sew, fold = G.EDGE, G.SEW, G.sew, G.fold
@@ -469,7 +470,7 @@ def card(lang, up_, P_):
          'it': ('Cartamodello e guida · livello 2 su 5 · si legge ad alta voce', 'Gonna a pieghe con carré', 'Il mio cartamodello nella mia taglia per una gonna lunga svasata con carré curvo, pieghe rovesciate e passanti, da un video Pinterest di PapaHany. La stoffa, dove va ogni pezzo e ogni passo per chi comincia.', 'Apri la guida', 'Gonna (PDF)'),
          'de': ('Schnitt und Anleitung · Stufe 2 von 5 · liest sich vor', 'Faltenrock mit Passe', 'Mein Schnitt in meiner Größe für einen langen ausgestellten Rock mit runder Passe, Kellerfalten und Gürtelschlaufen, nach einem Pinterest-Video von PapaHany. Der Stoff, wo jedes Teil liegt, und jeder Schritt für Anfänger.', 'Anleitung öffnen', 'Rock (PDF)')}[lang]
     u = f'{up_}yoke-skirt/{P_[lang]}'
-    return (f'<li class="card"><a class="pic yoke" href="{u}" tabindex="-1" aria-hidden="true">{skirt_svg(T[1], "cardpic", False)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
+    return (f'<li class="card"><a class="pic duo yoke" href="{u}" tabindex="-1" aria-hidden="true">{G.photo("pin", PIN_IMG, "PapaHany", lang, "50% 60%")}{skirt_svg(T[1], "cardpic", False)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
             f'<p>{T[2]}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a><a href="{up_}yoke-skirt/{PDF}" download>{T[4]}</a></p></div></li>')
 
 def build():

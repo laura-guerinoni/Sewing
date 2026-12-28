@@ -62,6 +62,14 @@ def cover(t, drawing, real, who, level, note=''):
             f'<figure>{real}<figcaption>{K["real"].format(who=who)}</figcaption></figure></div></section>\n')
 
 
+def photo(kind, ref, maker, lang, pos='50% 50%'):
+    """the maker's own picture of the garment, for a homepage card: her video's thumbnail (youtube, short) or her pin's image
+    (pin: ref is its i.pinimg.com address), loaded from that site, never copied into the repo. pos: the part to show"""
+    url = {'short': f'https://i.ytimg.com/vi/{ref}/oardefault.jpg', 'youtube': f'https://i.ytimg.com/vi/{ref}/maxresdefault.jpg'}.get(kind, ref)
+    by = ('Photo' if lang == 'en' else 'Foto') + ': ' + maker
+    return f'<img class="real" src="{url}" alt="" loading="lazy" referrerpolicy="no-referrer" style="object-position:{pos}"><span class="by">{esc(by)}</span>'
+
+
 def fabric_slide(sid, t, rows, buy, extra=None):
     """the fabric, right after the cover: what kind (rows of label and words), how much for each width, and what else to buy.
     buy: {'fabric': (m140, m150), 'oneway': (m140, m150)}"""

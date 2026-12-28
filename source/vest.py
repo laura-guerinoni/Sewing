@@ -685,7 +685,7 @@ def card(lang, up_, P_):
          'it': ('Cartamodello e guida · livello 3 su 5 · si legge ad alta voce', 'Gilet con fiocchi', 'Il mio cartamodello nella mia taglia per un gilet aderente con cuciture princesse, scollo quadrato e tre fiocchi, ricavato dal video di Dressmaking Amóre. La stoffa, dove va ogni pezzo e ogni passo per chi comincia.', 'Apri la guida', 'Gilet (PDF)'),
          'de': ('Schnitt und Anleitung · Stufe 3 von 5 · liest sich vor', 'Weste mit Schleifen', 'Mein Schnitt in meiner Größe für eine taillierte Weste mit Prinzessnähten, eckigem Ausschnitt und drei Schleifen, nach dem Video von Dressmaking Amóre. Der Stoff, wo jedes Teil liegt, und jeder Schritt für Anfänger.', 'Anleitung öffnen', 'Weste (PDF)')}[lang]
     u = f'{up_}bow-vest/{P_[lang]}'
-    return (f'<li class="card"><a class="pic vest" href="{u}" tabindex="-1" aria-hidden="true">{vest_svg(T[1], "cardpic", False)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
+    return (f'<li class="card"><a class="pic duo vest" href="{u}" tabindex="-1" aria-hidden="true">{G.photo("youtube", YT, "Dressmaking Amóre", lang, "50% 50%")}{vest_svg(T[1], "cardpic", False)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
             f'<p>{T[2]}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a><a href="{up_}bow-vest/{PDF}" download>{T[4]}</a></p></div></li>')
 
 def build():
