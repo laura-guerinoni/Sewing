@@ -38,12 +38,19 @@ def cover_pic(s):
     p=re.sub(r'viewBox="[^"]*"',f'viewBox="{C.COVCROP}"',p,count=1).replace('xMidYMid meet','xMidYMin meet',1)
     e=C.EMB[C.COVEMB][0]; cap=lambda t:f'<figcaption{ds(s,t+".")}>{t}</figcaption>'
     return f'<div class="pair"><figure>{p}{cap(U["covd"])}</figure><figure class="vid"><div class="emb"><iframe src="{e}" title="{esc(re.sub("<[^>]+>","",U["covr"]))}" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{cap(U["covr"])}</figure></div>'
+LV={'en':('Level','{n} of 5',['very easy','easy','medium','harder','hard']),'it':('Livello','{n} su 5',['facilissimo','facile','medio','più difficile','difficile']),'de':('Stufe','{n} von 5',['sehr leicht','leicht','mittel','schwerer','schwer'])}[LANG]
+def cover_more(s):
+    "the dress study's cover also shows the level of difficulty, the best fabric and one tip"
+    if not s.get('level'): return ''
+    n=s['level']; t=f'{LV[0]} {LV[1].format(n=n)}: {LV[2][n-1]}.'
+    dots=''.join(f'<i class="{"on" if i<n else ""}"></i>' for i in range(5))
+    return f'<p class="level"{ds(s,t)}><span class="dots" aria-hidden="true">{dots}</span><b>{t}</b></p>'+''.join(f'<p class="covx"{ds(s,x)}>{link(x)}</p>' for x in s['lines'][1:])
 def slide(s):
     k=s['kind']; h=f'<h2{ds(s,s["title"]+".")}>{s["title"]}</h2>'; tip=f'<p class="tip"{ds(s,s["tip"])}>{s["tip"]}</p>' if s['tip'] else ''
     foot=f'<p class="foot">{"<b>"+s["partn"]+"</b>" if s["partn"] else ""}{(U["src"]+s["src"]) if s["src"] else ""}</p>' if s['partn'] or s['src'] else ''
     v=f" data-v='{esc(json.dumps(m.sents(m.say(s['voice'])),ensure_ascii=False))}'" if 'voice' in s else ''; c=''
     if k=='cover':
-        c='cover'; b=f'<div class="side"><div><h1{ds(s,s["title"]+".")}>{s["title"]}</h1><p class="lead"{ds(s,s["lines"][0])}>{s["lines"][0]}</p></div><p class="how">{U["covw"]}</p></div>{cover_pic(s)}'
+        c='cover'; b=f'<div class="side"><div><h1{ds(s,s["title"]+".")}>{s["title"]}</h1><p class="lead"{ds(s,s["lines"][0])}>{s["lines"][0]}</p>{cover_more(s)}</div><p class="how">{U["covw"]}</p></div>{cover_pic(s)}'
     elif k=='contents':
         c='wide'; P=''.join(f'<div><h3>{PN[p]}</h3><p>{PD[p]} <a href="#{rng(p)[0]["id"]}">{U["pages"].format(a=rng(p)[0]["n"],b=rng(p)[1]["n"])}</a></p></div>' for p in PARTS)
         Q=''.join(f'<div><h3>{a}</h3><p>{link(t).format(pdf=up+PDF(LANG))}</p></div>' for a,t in (U['listen'],U['move'],U['red'],U['note'])); b=f'{h}<div class="con"><div class="col parts">{P}</div><div class="col">{Q}</div></div>'
@@ -87,7 +94,7 @@ page=f'''<!DOCTYPE html>
 <script>document.documentElement.classList.add('js')</script>
 <style>
 {pics.CSS}{getattr(C,"CSS","")}
-{rd("web.css")}{"section.cover h1{font-size:clamp(38px,4.1vw,72px)}" if m.GUIDE=="dress" and LANG=="de" else ""}</style>
+{rd("web.css")}{"section.cover h1{font-size:clamp(38px,4.1vw,72px)}" if m.GUIDE=="dress" and LANG=="de" else ""}{".cover .level{margin-top:.6em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;font-size:.92em}.cover .level .dots{display:inline-flex;gap:6px}.cover .level i{width:15px;height:15px;border-radius:50%;border:2.5px solid #fff4ea;display:block}.cover .level i.on{background:#fff4ea}.cover .covx{margin-top:.4em;font-size:.84em;line-height:1.35}.cover .covx a{color:#fff4ea}" if m.GUIDE=="dress" else ""}</style>
 </head>
 <body>
 {pics.HID}
