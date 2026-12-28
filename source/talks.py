@@ -3,7 +3,7 @@ how to fit patterns to my body, and garments to sew next.
 Builds body/look/, body/books/, body/fit/ and body/sew/ in one language: GUIDE_LANG=en|it|de python3 talks.py <site folder>
 The words are in talks_text.py, which is private: it is kept locked in private.lock and the pages are locked with a password (see private.py).
 The photos are in body/look/img/, each with its author and licence in talks_photos.json."""
-import os,sys,re,html,json
+import os,sys,re,html,json,urllib.parse
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import private
 sys.path.insert(0,os.path.dirname(private.path('talks_text.py')))
@@ -13,11 +13,11 @@ rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
 esc=lambda t:html.escape(t,quote=True)
 P={'en':'','it':'it/','de':'de/'}; N={'en':'English','it':'Italiano','de':'Deutsch'}; up='' if L=='en' else '../'
 URL='https://laura-guerinoni.github.io/Sewing/body/'
-UI={'en':dict(lvl='Level',of='of',go_to='Pattern and size chart',vid='Video',back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',
+UI={'en':dict(lvl='Level',of='of',go_to='Pattern and size chart',vid='Video',back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',pin='Search Pinterest',
   none='This device has no English voice. You can add one in its settings, under text to speech.',fail='This browser can’t read the page aloud. Try Chrome, Safari or Edge.'),
- 'it':dict(lvl='Livello',of='su',go_to='Cartamodello e tabella taglie',vid='Video',back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',
+ 'it':dict(lvl='Livello',of='su',go_to='Cartamodello e tabella taglie',vid='Video',back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',pin='Cerca su Pinterest',
   none='Questo dispositivo non ha una voce italiana. Puoi aggiungerla nelle impostazioni, nella sezione sulla sintesi vocale.',fail='Questo browser non può leggere la pagina ad alta voce. Prova Chrome, Safari o Edge.'),
- 'de':dict(lvl='Stufe',of='von',go_to='Schnitt und Größentabelle',vid='Video',back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',
+ 'de':dict(lvl='Stufe',of='von',go_to='Schnitt und Größentabelle',vid='Video',back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',pin='Auf Pinterest suchen',
   none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.',fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[L]
 HOME=('../' if L=='en' else f'../../{P[L]}',UI['home'])
 SAY={'en':[(r' cm\b',' centimetres'),(r'\bp\. (?=\d)','page ')],'it':[(r' cm\b',' centimetri'),(r'\bp\. (?=\d)','pagina ')],'de':[(r' cm\b',' Zentimeter'),(r'\bS\. (?=\d)','Seite ')]}[L]
@@ -27,6 +27,19 @@ def say(t):
     return re.sub(r'\s+',' ',t.replace('’',"'")).strip()
 ds=lambda t:f' data-s="{esc(say(t))}"'
 def tr(x): return x[L] if isinstance(x,dict) else x
+DECK=''
+def pins(k,i=None,name=None):
+    "words to search on Pinterest for this garment or book, each opening the search in a new tab (books deck only)"
+    p=getattr(X,'PIN',{}).get(k) if DECK=='books' else None
+    if p is not None and i is not None: p=p[i] if i<len(p) else None
+    if not p: return ''
+    a=''.join(f'<a href="https://www.pinterest.com/search/pins/?q={urllib.parse.quote_plus(w)}" rel="noopener noreferrer" target="_blank" title="{UI['pin']}: {esc(w)}">{esc(w)}</a>' for w in tr(p))
+    lab='' if name=='' else f'<span>{name or UI["pin"]}</span>'
+    return f'<p class="pin">{lab}{a}</p>'
+def pinlist(ks):
+    "the search words for every photo on a slide, in one block beside the photos"
+    rows=''.join(pins(k,name=tr(X.PH[k]['what'])) for k in ks)
+    return f'<div class="pins"><p>{UI["pin"]}</p>{rows}</div>' if rows else ''
 def fig(k,img):
     "one photo with what it shows and who took it"
     p=X.PH[k]; w,h=p['size']
@@ -47,10 +60,10 @@ def slide(s,img):
                 f'<p class="how"{ds(t["how"])}>{t["how"]}</p></div><div class="{"covpics" if s.get("pics") else "covnames"+many}">{pics}</div></section>\n')
     if k=='pics':
         pics=''.join(fig(p,img) for p in s['pics'])
-        return f'<section id="{sid}">{h}<div class="step"><div class="ph n{len(s["pics"])}">{pics}</div><div class="txt">{ul}</div></div>{tip}{foot}</section>\n'
+        return f'<section id="{sid}">{h}<div class="step"><div class="ph n{len(s["pics"])}">{pics}</div><div class="txt">{ul}{pinlist(s["pics"])}</div></div>{tip}{foot}</section>\n'
     if k=='table':
         cols,rows=t['cols'],t['rows']
-        tb='<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr'+ds(' '.join(f'{cols[i]}: {c}.' if i else f'{c}.' for i,c in enumerate(r)))+'>'+''.join(f'<td data-l="{esc(cols[i])}">{c}</td>' for i,c in enumerate(r))+'</tr>' for r in rows)+'</tbody></table>'
+        tb='<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr'+ds(' '.join(f'{cols[i]}: {c}.' if i else f'{c}.' for i,c in enumerate(r)))+'>'+''.join(f'<td data-l="{esc(cols[i])}">{c}{"" if i else pins(sid,j,None if j==0 else "")}</td>' for i,c in enumerate(r))+'</tr>' for j,r in enumerate(rows))+'</tbody></table>'
         lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
         return f'<section id="{sid}" class="wide">{h}{lead}<div class="tab">{tb}</div>{tip}{foot}</section>\n'
     if k=='bars':
@@ -72,7 +85,7 @@ def slide(s,img):
         svg=(bookpics if s['fig'] in bookpics.DRAW else fitpics).draw(s['fig'],L)
         lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
         ol='<ol>'+''.join(f'<li{ds(x)}>{x}</li>' for x in t.get('steps',[]))+'</ol>' if t.get('steps') else ''
-        return f'<section id="{sid}" class="figs">{h}<div class="step"><div class="fig">{svg}</div><div class="txt">{lead}{ul}{ol}</div></div>{tip}{foot}</section>\n'
+        return f'<section id="{sid}" class="figs">{h}<div class="step"><div class="fig">{svg}{pins(sid)}</div><div class="txt">{lead}{ul}{ol}</div></div>{tip}{foot}</section>\n'
     if k=='credits':
         rows=''.join(f'<li>{tr(X.PH[p]["what"])}: <a href="{X.PH[p]["src"]}">{esc(X.PH[p]["title"])}</a>, {esc(X.PH[p]["by"])}, <a href="{X.PH[p]["lic_url"]}">{X.PH[p]["lic"]}</a>{tr(X.CHANGED)}</li>' for p in s['pics'])
         return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}<ul class="cred">{rows}</ul></div>{tip}{foot}</section>\n'
@@ -108,6 +121,10 @@ section>.txt{margin-top:.7em}
 .bar .b{display:flex;justify-content:center;width:var(--w);margin-inline:auto;background:var(--red);color:#fff4ea;border-radius:2em;padding:.45em 0;font-weight:700}
 .bar:nth-child(2) .b{background:#b3202a}
 .bars{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.pin{display:flex;flex-wrap:wrap;align-items:center;gap:.25em .3em;margin:.4em 0 0;font-size:max(12px,.72em);line-height:1.2}.pin span{color:var(--soft);margin-right:.15em}
+.pin a{color:var(--red);text-decoration:none;border:1px solid #e6c3c6;background:#fffdfb;border-radius:2em;padding:.1em .6em}.pin a:hover{border-color:var(--red)}
+.pins{margin-top:.7em;border-top:1px solid #ecd6d2;padding-top:.45em}.pins>p:first-child{margin:0;color:var(--soft);font-size:max(12px,.72em);font-weight:600}.pins .pin span{color:var(--ink);font-weight:600}
+.fig .pin{justify-content:center}.fig:has(.pin) svg{max-height:calc(100dvh - 340px - 4em)}td .pin{font-size:max(12px,.8em);margin-top:.25em}
 .cred{font-size:.78em;padding-left:1.1em}.cred li{margin-bottom:.3em}
 .real{width:100%;border-radius:14px;overflow:hidden;background:#2a1518;box-shadow:0 4px 18px #2a151833}.real iframe{display:block;width:100%;height:100%;border:0}
 .real.yt{aspect-ratio:16/9}.real.short{aspect-ratio:9/16;max-height:calc(100dvh - 230px);width:auto;margin-inline:auto}.real.pin{aspect-ratio:345/620;max-height:calc(100dvh - 230px);margin-inline:auto;max-width:345px;background:#fff}
@@ -122,6 +139,7 @@ section>.txt{margin-top:.7em}
 @media(max-width:820px){.vid .step{grid-template-columns:minmax(0,1fr)}.real.short,.real.pin{max-height:none;width:100%}.facts div{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:820px){.covpics{padding:16px;gap:10px}.ph{gap:10px}.bars{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6.5em minmax(0,1fr)}}'''
 def build(deck):
+    global DECK; DECK=deck
     D=X.DECKS[deck]; S=D['slides']; img=('' if L=='en' else '../')+('img/' if deck=='look' else '../look/img/')
     # links between the presentations and back to the 3D body, from where this page sits
     up2='' if L=='en' else '../'; LINK={'{look}':f'{up2}../look/{P[L]}','{books}':f'{up2}../books/{P[L]}','{fit}':f'{up2}../fit/{P[L]}','{sew}':f'{up2}../sew/{P[L]}','{home}':f'{up2}../{P[L]}'}
