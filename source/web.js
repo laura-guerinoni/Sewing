@@ -1,5 +1,6 @@
 {
-const L=document.documentElement.lang,T=window.TXT,$=s=>document.querySelector(s),S=[...document.querySelectorAll('section')];
+/* the buttons and menus are outside the pages: a page with the same id (a page called "back") must not take their place */
+const L=document.documentElement.lang,T=window.TXT,$=s=>[...document.querySelectorAll(s)].find(e=>!e.closest('section')),S=[...document.querySelectorAll('section')];
 const sel=$('#go'),play=$('#play'),cap=$('#cap'),voice=$('#voice'),auto=$('#auto'),main=$('main');
 let at=0,line=0,on=false,run=0,cur=null,keep=null;
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};

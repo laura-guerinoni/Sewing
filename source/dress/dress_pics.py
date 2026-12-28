@@ -195,6 +195,7 @@ def pretty(p,T=lambda q:q,view='f'):
     if view=='b': ln(p,T(M([(210,92),(210,262)])),EDGE,.35)
     return p
 p=pal('cover',-2,6.5,46,53.6,'A lilac linen dress with thin straps, a cup top and a flared skirt with godets'); hanger(p,4); pretty(p)
+p=pal('fabdress',-16.5,6.5,75,53.6,'A lilac linen dress with thin straps, a cup top and a flared skirt with godets'); hanger(p,4); pretty(p)
 p=pal('mini',-1,4,86,53,'The Colette dress from the front and from the back'); pretty(p); pretty(p,lambda q:mv(q,42,0),'b')
 p=pal('pieces',0,6,84,63,'Front and back of the dress with the numbers of the pieces')
 for dx,v in((0,'f'),(42,'b')): dmap(p,v,T=lambda q,dx=dx:mv(q,dx,0),nums=True,zip_=264 if v=='b' else None)
@@ -311,6 +312,28 @@ def plate_top():
     p(pa('M-7-26H-2.4V9H-7ZM2.4-26H7V9H2.4ZM-7-26H7V-20H-7Z','url(#gv)','stroke="#5c6166" stroke-width=".6"'),ci(0,0,1.5,INK,'stroke="#fff" stroke-width=".5"')); return p
 tpe=plate_top(); tpe(re(12,-45,6,90,'#c4161f',.5),li('M0 22H12',INK,.7)+li('M0 20V24M12 20V24',INK,.7)); tpe.lab(-4,30,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',6,22); tpe.lab(17,-34,'tape~nastro~Klebeband',15,-14)
 B['mach']=[EB.B['needle'][2],dial2(),tpe,EB.SEAMBOTH]
+# ---- neaten the top pieces first
+def shift(pts,d):
+    "a line moved d cm to the right of its direction"
+    o=[]
+    for i,q in enumerate(pts):
+        a=pts[max(i-1,0)]; b=pts[min(i+1,len(pts)-1)]; L=math.dist(a,b) or 1; o.append((q[0]+(b[1]-a[1])/L*d,q[1]-(b[0]-a[0])/L*d))
+    return o
+NX=((3,0,2),(4,13.5,0),(5,35,0),(6,50,0))                      # piece, left, bottom
+def tops(p,sw=.4):
+    for k,x,y in NX: piece(p,k,x,y,WR,lab=False,sw=sw); big(p,x+PC[k]['w']/2,y+PC[k]['h']/2-2.4,str(k),7,'#7c1220')
+    return p
+P5=PC[5]['pts']; C5=P5[P5.index((11.6,22.7)):]+[P5[0]]
+ZE={3:[[(3.8,0),(0,12.2)]],4:[[(3.1,0),(0,23)],[(16.4,12.5),(18.2,0)]],5:[[(2,0),(0,20.6)],C5[:-1]],6:[[(1.3,0),(0,21)],[(13.7,20.6),(12.6,0)]]}
+q=V(31.5,9,66); tops(q)
+for k,x,y in NX:
+    for e in ZE[k]: zigz(q,mv([(a+(.6 if a<PC[k]['w']/2 else -.6),b) for a,b in e],x,y),.4,.8,w=.5)
+foot(q,'where two pieces meet~dove due pezzi si uniscono~wo zwei Teile sich treffen')
+r=V(31.5,9,66); tops(r)
+for k,e in ((4,[(0,23),(4.7,24.8),(7.3,28.4)]),(5,[(0,20.6),(11.6,22.7)]),(6,[(0,21),(13.7,20.6)])):
+    x,y=next((x,y) for kk,x,y in NX if kk==k); sew(r,mv(shift(e,.9),x,y),w=.7)
+foot(r,'straight line, 8 mm|my pattern: 1 cm~linea dritta, 8 mm|mio modello: 1 cm~gerade Linie, 8 mm|mein Schnitt: 1 cm',52,20)
+B['neat']=[dial2(2,3,False),q,r]
 # ---- joining the foam
 JL=[(x,1.6*math.sin(x/9)) for x in range(-16,17,2)]
 def ab(p): big(p,-8,5.4,'a',6,'#7a5b00'); return big(p,-8,-7.4,'b',6,'#7a5b00')
@@ -367,20 +390,7 @@ for b0,b1,fl in(((27.2,-19.6),(28.4,-10.4),False),((14.8,-19.6),(13.6,-10.4),Tru
 [sew(p,M(s_),w=.8) for s_ in([(284,104),(272,196)],[(136,104),(148,196)])]; foot(p,'5 to 4 at the sides~5 al 4 sui fianchi~5 an 4 an den Seiten',27.35,-18.5)
 q=TV(); dmap(q,'b',hl={'5','6'},top=True,strap=False); [sew(q,M(s_),w=.8) for s_ in([(256,90),(254,196)],[(164,90),(166,196)])]; foot(q,'6 to 5~6 al 5~6 an 5',25.43,-18)
 r=TV(); dmap(r,'b',hl={'5','6'},top=True,strap=False,gap=3); foot(r,'open for the zip~aperto per la cerniera~offen für den|Reißverschluss',21,-14)
-B['back']=[p,q,r]
-# ---- straps and top edge
-p=V(0,0,36); shp(p,[(-18,3),(18,3),(18,9),(-18,9)],NI,.4); [ln(p,[(-18,y),(18,y)],EDGE,.35,'stroke-dasharray="4 3"') for y in(4.5,6,7.5)]
-shp(p,[(-18,-7),(18,-7),(18,-5.6),(-18,-5.6)],NI,.45); sew(p,[(-18,-6.6),(18,-6.6)],w=.45); ar(p,(0,1.5),(0,-3.5)); lb(p,0,13,'4 cm bias, folded in 4~sbieco di 4 cm,|piegato in 4~4 cm schräg, in 4 gefaltet')
-foot(p,'1 cm wide, 2 × 50 cm~larga 1 cm, 2 × 50 cm~1 cm breit, 2 × 50 cm',6,-6.4)
-q=TV(); dmap(q,'f',top=True,strap=False); straps(q,'f',NI)
-for x in(158,262): pin(q,*mp(x,82),0,.6)
-foot(q,'at the top corner|of the cup~all’angolo alto della coppa~an der oberen|Körbchenecke',26.2,-7.8)
-r=V(0,3,30); shp(r,[(-15,-12),(15,-12),(15,8),(-15,8)],NI,.4); shp(r,[(-7,8),(-5,8),(-5,-4),(-7,-4)],NI2,.35); shp(r,[(-15,5.6),(15,5.6),(15,9.2),(-15,9.2)],WR,.4); sew(r,[(-15,6.8),(15,6.8)],w=.6)
-lb(r,8,14,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',10,6.8); lb(r,-9,-5,'strap~spallina~Träger',-6,0); foot(r,'3 cm bias strip on top~sbieco di 3 cm sopra~3-cm-Schrägstreifen|drauf',8,8)
-t=TV(); dmap(t,'b',top=True,strap=False); straps(t,'b',NI)
-for x in(158,262): pin(t,*mp(x,100),90,.6)
-foot(t,'try on, pin the back~prova e appunta dietro~anprobieren, hinten|feststecken')
-B['top']=[p,q,t,r]
+B['sewback']=[p,q,r]
 # ---- skirt edges
 L8,R8=PC[8]['pts'][0:3],PC[8]['pts'][::-1][0:3]
 q=V(9.5,22,62); piece(q,8,0,0,WR,lab=False); zigz(q,[(x+.6,y) for x,y in L8],.4,.8,w=.55); zigz(q,[(x-.6,y) for x,y in R8],.4,.8,w=.55); big(q,9.5,22,'8',9,'#7c1220'); foot(q,'all 11 panels~tutti gli 11 teli~alle 11 Bahnen')
@@ -430,11 +440,82 @@ def zipper(p,x,y0,y1,k=1):
         ln(p,[(X-s_*.9*k,y0),(X-s_*.9*k,y1)],'#6c4a8a',1.1*k,f'stroke-dasharray="{f_(p.u*.5)} {f_(p.u*.5)}"')
     return p
 p=V(0,0,30); sheet(p,'#fffdf6'); zipper(p,0,13,-13,1.6); iron(p,-3.8,-3,25,.8); foot(p,'cool iron, from the back~ferro tiepido, dal retro~lauwarm bügeln,|von hinten')
-def zedge(p): shp(p,[(-15,-15),(1,-15),(1,15),(-15,15)],NI,.4); ln(p,[(-15,0),(1,0)],EDGE,.5); big(p,-8,6.4,'6',6,'#fff'); big(p,-8,-5.6,'12',5.2,'#fff'); shp(p,[(1,-15),(-2,-15),(-2,13),(1,13)],'#cbb8dc',.3,'#6c4a8a'); ln(p,[(-.4,13),(-.4,-15)],'#6c4a8a',1.2,'stroke-dasharray="1 1"'); return p
-q=V(0,0,30); zedge(q); [pin(q,-1,y,0,.9) for y in(8,0,-8)]; lb(q,8,4,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',-.4,4); foot(q,'face down,|teeth on the line~a faccia in giù,|denti sulla linea~Vorderseite unten,|Zähne auf der Linie')
+def zedge(p): shp(p,[(-15,-15),(1,-15),(1,15),(-15,15)],NI,.4); ln(p,[(-15,0),(1,0)],EDGE,.5); big(p,-9,3.6,'6',6,'#fff'); big(p,-8,-5.6,'12',5.2,'#fff'); shp(p,[(1,-15),(-2,-15),(-2,13),(1,13)],'#cbb8dc',.3,'#6c4a8a'); ln(p,[(-.4,13),(-.4,-15)],'#6c4a8a',1.2,'stroke-dasharray="1 1"'); return p
+q=V(0,0,30); zedge(q); [pin(q,-1,y,0,.9) for y in(8,0,-8)]; ln(q,[(-15,13.6),(1,13.6)],RED,.5,'stroke-dasharray="3 2"'); lb(q,-2.4,10.4,'2 mm under|the top line~2 mm sotto|la linea in alto~2 mm unter|der oberen Linie',-.4,13.2); lb(q,8,-3,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',-.4,-3); foot(q,'face down,|teeth on the line~a faccia in giù,|denti sulla linea~Vorderseite unten,|Zähne auf der Linie')
 r=V(0,0,30); zedge(r); sew(r,[(-.9,13),(-.9,-15)],w=.6); ar(r,(5,8),(5,-6)); foot(r,'zipper foot,|close to the teeth~piedino cerniere,|vicino ai denti~Reißverschlussfuß,|nah an den Zähnen')
 t=MV(52,21,-24); dmap(t,'b',zip_=262,strap=False); sew(t,M([(210,268),(210,456)]),w=.8); ok(t,35,-6); foot(t,'close the seam below~chiudi la cucitura sotto~Naht darunter schließen')
 B['zip']=[p,q,r,t]
+# ---- straps: one 4 cm bias strip folded in four
+def lay(p,pts,c=NI,w=.9): d=D(pts); return p(li(d,EDGE,w*1.7*p.u,'stroke-linejoin="round" stroke-linecap="round"')+li(d,c,w*p.u,'stroke-linejoin="round" stroke-linecap="round"'))
+def band(p,y0,y1,c=NI,x0=-15,x1=15): return shp(p,[(x0,y0),(x1,y0),(x1,y1),(x0,y1)],c,.35)
+p=V(0,0,30); band(p,3,9,WR); ln(p,[(-15,6),(15,6)],EDGE,.45,'stroke-dasharray="3 2"'); lb(p,9,11.3,'4 cm',9,9); lb(p,-8,11.3,'crease~piega~Bruch',-4,6)
+lay(p,[(-12,-6),(-.9,-6),(0,-4.8),(.9,-6),(12,-6)],WR); lb(p,0,-9.2,'end view~visto di lato~von der Seite'); foot(p,'press, then open~stira, poi riapri~bügeln, wieder öffnen')
+q=V(0,0,30); band(q,4.5,6,NI); band(q,6,7.5,NI); ln(q,[(-15,6),(15,6)],EDGE,.6); ar(q,(12,11),(12,7.8)); ar(q,(12,1),(12,4.2))
+lay(q,[(-.6,-4.2),(-6,-4.2),(-6,-6),(6,-6),(6,-4.2),(.6,-4.2)],NI); lb(q,0,-9.2,'end view~visto di lato~von der Seite'); foot(q,'edges to the crease~bordi fino alla piega~Kanten bis zum Bruch')
+r=V(0,0,30); band(r,5.2,6.8,NI); lb(r,9,10,'1 cm',9,6.8); X=lambda x,y:(x*9-4.5,y*3.2-5.2)
+lay(r,[X(.1,.4),X(1,.4),X(1,.66),X(0,.66),X(0,0),X(1,0),X(1,.26),X(.1,.26)],NI,.75); lb(r,0,-8.4,'end view~visto di lato~von der Seite'); foot(r,'4 layers, 1 cm wide~4 strati, larga 1 cm~4 Lagen, 1 cm breit')
+t=V(0,0,30); band(t,4,7,NI); sew(t,[(-15,6.5),(15,6.5)],w=.55); lb(t,-7,10.4,'1 to 2 mm~1 o 2 mm~1 bis 2 mm',-7,6.5)
+band(t,-5,-2,NI); sew(t,[(-15,-2.5),(15,-2.5)],w=.55); big(t,0,-9.6,'× 2',6); foot(t,'sew the open side~cuci il lato aperto~offene Seite nähen')
+B['straps']=[p,q,r,t]
+# ---- the straps go on pointing down
+def strap(p,a,b,c=NI2): d=D([a,b]); return p(li(d,EDGE,p.u*1.6)+li(d,c,p.u*.95))
+p=TV(); dmap(p,'f',top=True,strap=False)
+for x in(158,262): strap(p,*M([(x,68),(x+(3 if x<210 else -3),150)])); pin(p,*mp(x,84),0,.6)
+foot(p,'pointing down,|1 cm past the edge~in giù,|1 cm oltre il bordo~nach unten,|1 cm über die Kante',*mp(262,74))
+q=V(0,3,30); band(q,-12,8,NI); shp(q,[(-6.6,9),(-4.8,9),(-4.8,-12),(-6.6,-12)],NI2,.35); sew(q,[(-8,7.2),(-3.4,7.2)],w=.6); sew(q,[(-8,6.8),(-3.4,6.8)],w=.4)
+lb(q,6,3.6,'8 mm|my pattern: 1 cm~8 mm|mio modello: 1 cm~8 mm|mein Schnitt: 1 cm',-3.6,7); lb(q,4,12.6,'1 cm past the edge~1 cm oltre il bordo~1 cm über die Kante',-4.8,8.6); lb(q,-10,-4,'strap~spallina~Träger',-5.7,-4)
+foot(q,'across,|forwards and back~di traverso,|avanti e indietro~quer,|vor und zurück')
+r=MV(52,21,-24); dmap(r,'b',zip_=262)
+for x in(158,262): pin(r,*mp(x,98),90,.8)
+foot(r,'pin at the back~appunta dietro~hinten feststecken')
+t=TV(); dmap(t,'b',top=True,strap=False)
+for x in(158,262): strap(t,*M([(x,82),(x+(3 if x<210 else -3),150)])); pin(t,*mp(x,98),0,.6)
+foot(t,'pointing down,|the rest cut off~in giù,|il resto tagliato~nach unten,|Rest abgeschnitten',*mp(158,86))
+B['strapon']=[p,q,r,t]
+# ---- the top edge: a 3 cm bias strip, sewn on and turned all the way inside
+p=V(0,0,22); band(p,3,6,NI,-11,3); band(p,3.5,6.5,WR,-11,3); sew(p,[(2.5,2.4),(2.5,7.2)],w=.6); lb(p,7,9,'5 mm',2.5,6.5); lb(p,-4,9,'nice sides together~dritto contro dritto~schöne Seiten aufeinander')
+band(p,-5,-2,WR,-11,11); shp(p,[(-.5,-5),(0,-5),(0,-2),(-.5,-2)],WR2,.3); shp(p,[(0,-5),(.5,-5),(.5,-2),(0,-2)],WR2,.3); ln(p,[(0,-5),(0,-2)],RED,.5); iron(p,7.6,-3.5,-90,.45)
+foot(p,'5 mm, then|press open~5 mm, poi|apri col ferro~5 mm, dann|auseinanderbügeln')
+q=V(0,0,22); band(q,2.6,5,WR,-11,11); band(q,2,2.6,NI,-11,11); iron(q,6.4,2.2,0,.45); lb(q,-6,8,'6 mm',-6,2.3)
+lay(q,[(4.2,-3.6),(7,-3.6),(7,-4.6),(-7,-4.6)],WR); lb(q,0,-7,'end view~visto di lato~von der Seite'); foot(q,'one edge to the wrong side~un bordo sul rovescio~eine Kante nach links')
+def edge(p,y0=8,strip=True,pins=False):
+    band(p,-12,y0,NI); shp(p,[(-6.6,y0+1),(-5,y0+1),(-5,-12),(-6.6,-12)],NI2,.35)
+    if strip: band(p,y0-2.4,y0,WR); band(p,y0-3,y0-2.4,NI)
+    if pins: [pin(p,x,y0-1.2,90,.75) for x in(-11,-2,3,8,13)]
+    return p
+r=V(0,3,30); edge(r,pins=True); lb(r,7,13,'raw edges level~bordi pari~Kanten bündig',10,8); lb(r,-10.6,-1.4,'strap~spallina~Träger',-5.8,-1.4)
+foot(r,'nice sides together,|over the strap~dritto contro dritto,|sopra la spallina~schöne Seiten aufeinander,|über dem Träger')
+def zend(p,folded=True):
+    band(p,-12,8,NI,-15,1); shp(p,[(-2.2,-12),(1,-12),(1,6.6),(-2.2,6.6)],'#cbb8dc',.3,'#6c4a8a'); ln(p,[(-.5,6.3),(-.5,-12)],'#6c4a8a',1.2,'stroke-dasharray="1 1"')
+    band(p,5.6,8,WR,-15,-1.6 if folded else .5); band(p,5,5.6,NI,-15,-1.6 if folded else .5)
+    if folded: shp(p,[(-1.6,5.6),(-.5,5.6),(-.5,8),(-1.6,8)],NI,.4); ln(p,[(-.5,5.6),(-.5,8)],EDGE,.8)
+    big(p,-6.2,2.4,'6',7,'#fff'); return p
+t=V(-2.5,5.4,13); zend(t); lb(t,-5,10.6,'fold on the teeth~piega sui denti~Bruch auf den Zähnen',-.5,7.2); lb(t,1.6,2.6,'zip~cerniera~Reißverschluss',-.5,3.6)
+foot(t,'1 cm folded back~1 cm piegato indietro~1 cm zurückgefaltet')
+B['edge1']=[p,q,r,t]
+p=V(0,3,30); edge(p); sew(p,[(-15,6.6),(15,6.6)],w=.7); lb(p,7,13,'1.2 cm|my pattern: 1.5~1,2 cm|mio modello: 1,5~1,2 cm|mein Schnitt: 1,5',10,6.6)
+foot(p,'all along, slowly~tutto il bordo, piano~die ganze Kante, langsam')
+SC=[(x,1+.022*x*x) for x in range(-15,16)]
+q=V(0,0,30); shp(q,[(-15,-15)]+[(x,y+.6) for x,y in SC]+[(15,-15)],NI,.35); shp(q,[(x,y+.6) for x,y in SC]+[(x,y-2.2) for x,y in SC[::-1]],WR,.35)
+sew(q,SC,w=.6); snips(q,[(x,y+.6) for x,y in SC[::-1]],.45,2); sc(q,10,8.8,-150,.8); lb(q,-6,11,'6 mm',-4,1.9); lb(q,-2,-4,'foam: next to|the stitches~gommapiuma:|vicino ai punti~Schaum: direkt|an den Stichen',0,.4)
+foot(q,'trim, then|snip the curve~rifila, poi|taglia la curva~zurückschneiden,|Kurve einknipsen')
+r=V(0,0,30); band(r,-15,0,NI); shp(r,[(-15,0),(15,0),(15,5),(-15,5)],NI,.35); ln(r,[(-15,0),(15,0)],EDGE,.7); shp(r,[(-15,0),(15,0),(15,3),(-15,3)],'none',.3,EDGE,'stroke-dasharray="2 1.5"')
+sew(r,[(-15,.9),(9,.9)],w=.55); ar(r,(-11,-4),(-11,3.6)); lb(r,-2,10,'2 mm from the seam~2 mm dalla cucitura~2 mm neben der Naht',2,.9); lb(r,8,-7,'stop 3 cm before the end~fermati 3 cm prima~3 cm vorher aufhören',9,.9)
+foot(r,'allowance under the strip~margine sotto la striscia~Zugabe unter dem Streifen')
+B['edge2']=[p,q,r]
+p=V(1.6,-.4,15.5); S0=(1.1,3.6)
+lay(p,[(0,-9),(0,2.9),(.2,3.7),(.75,3.95),S0],NI,1.05)
+lay(p,[S0,(.75,2.8),(.75,1)],NI,.5); lay(p,[S0,(1.35,2.8),(1.35,1)],NI2,.5)
+lay(p,[S0,(2.3,3.3),(2.6,2.6),(2.6,-.5),(1.95,-.5),(1.95,2.1)],NI2,.8); sew(p,[(-.9,.2),(3.5,.2)],w=.5)
+lb(p,-3.6,6.2,'outside~fuori~außen'); lb(p,6.4,6.2,'inside~dentro~innen'); lb(p,-3.8,-3,'top~corpetto~Oberteil',0,-3); lb(p,6.4,-3,'strip~striscia~Streifen',2.6,-1)
+lb(p,6.4,2.6,'seam~cucitura~Naht',S0[0]+.1,S0[1]); foot(p,'cut open: the strip is|all inside~in sezione: la striscia|è tutta dentro~aufgeschnitten: der Streifen|ist ganz innen')
+q=V(0,3,30); band(q,-12,8,WR); band(q,6.2,8,NI); ln(q,[(-15,6.2),(15,6.2)],EDGE,.6); shp(q,[(-6.6,8),(-5,8),(-5,18),(-6.6,18)],NI2,.35); sew(q,[(-15,6.55),(15,6.55)],w=.55)
+[pin(q,x,5,90,.75) for x in(-11,-1,5,12)]; lb(q,6,-4,'inside~dentro~innen'); foot(q,'from the inside,|near the fold~dal rovescio,|vicino alla piega~von innen,|nah am Bruch')
+r=V(-2.2,4.6,11.5); band(r,-12,8,WR,-15,-2.2); shp(r,[(-2.2,-12),(1,-12),(1,8),(-2.2,8)],'#cbb8dc',.3,'#6c4a8a'); ln(r,[(.4,8),(.4,-12)],'#6c4a8a',1.2,'stroke-dasharray="1 1"')
+band(r,6.2,8,NI,-15,-1.2); ln(r,[(-1.2,6.2),(-1.2,8)],EDGE,.8)
+for y in(6.5,7.1,7.7): ln(r,[(-1.7,y),(-.5,y+.35)],RED,.55)
+lb(r,-5.4,3.2,'inside~dentro~innen'); lb(r,1.2,9.5,'zip tape~nastro cerniera~Reißverschlussband',.5,4.6); foot(r,'by hand, small stitches~a mano, punti piccoli~von Hand, kleine Stiche',-1.1,7.1)
+B['edge3']=[p,q,r]
 def card_svg():
     "the small picture on the homepage card"
     p=Pic(0,-40,840,'',520); pretty(p); pretty(p,lambda q:mv(q,42,0),'b'); return p.out().replace('var(--pic)','none',1)
