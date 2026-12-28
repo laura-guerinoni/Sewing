@@ -553,8 +553,9 @@ d=V(0,0,30); hemband(d); sew(d,[(-15,2.6),(15,2.6)],w=.6); lb(d,4,9.6,'5 mm belo
 ar(d,(-11,-2.4),(-11,2.1)); ar(d,(-11,-2.4),(-11,-7.1)); lb(d,-5,-2.4,'3.5 cm~3,5 cm~3,5 cm',-10.8,-2.4)
 foot(d,'from the inside, all round~dal rovescio, tutto intorno~von innen, rundherum')
 B['hem2']=[a,b,c,d]
-def card_svg():
-    "the small picture on the homepage card"
+def card_svg(front=False):
+    "the small picture on the homepage card: front and back, or the front alone beside the maker's photo"
+    if front: p=Pic(-10,-40,440,'',520); pretty(p); return p.out().replace('var(--pic)','none',1)
     p=Pic(0,-40,840,'',520); pretty(p); pretty(p,lambda q:mv(q,42,0),'b'); return p.out().replace('var(--pic)','none',1)
 if __name__=='__main__':
     import dress_text as C
