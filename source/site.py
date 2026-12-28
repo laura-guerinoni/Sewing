@@ -94,7 +94,7 @@ page=f'''<!DOCTYPE html>
 <script>document.documentElement.classList.add('js')</script>
 <style>
 {pics.CSS}{getattr(C,"CSS","")}
-{rd("web.css")}{"section.cover h1{font-size:clamp(38px,4.1vw,72px)}" if m.GUIDE=="dress" and LANG=="de" else ""}{".cover .level{margin-top:.6em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;font-size:.92em}.cover .level .dots{display:inline-flex;gap:6px}.cover .level i{width:15px;height:15px;border-radius:50%;border:2.5px solid #fff4ea;display:block}.cover .level i.on{background:#fff4ea}.cover .covx{margin-top:.4em;font-size:.84em;line-height:1.35}.cover .covx a{color:#fff4ea}" if m.GUIDE=="dress" else ""}</style>
+{rd("web.css")}{"section.cover h1{font-size:clamp(38px,4.1vw,72px)}" if m.GUIDE=="dress" and LANG=="de" else ""}{".cover .level{margin-top:.6em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;font-size:.92em}.cover .level .dots{display:inline-flex;gap:6px}.cover .level i{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--red);display:block}.cover .level i.on{background:var(--red)}.cover .covx{margin-top:.4em;font-size:.84em;line-height:1.35}.cover .covx a{color:var(--red)}" if m.GUIDE=="dress" else ""}</style>
 </head>
 <body>
 {pics.HID}

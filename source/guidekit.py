@@ -280,7 +280,7 @@ section.cover2{background:var(--page)}.cover2 .covart.two-up{grid-template-colum
 .real.short{aspect-ratio:9/16}
 .real.pin{aspect-ratio:345/620;max-height:calc(100dvh - 230px);margin-inline:auto;max-width:345px;background:#fff}
 .level{margin-top:1.1em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap;font-size:1.02em}
-.level .dots{display:inline-flex;gap:6px}.level i{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff4ea;display:block}.level i.on{background:#fff4ea}
+.level .dots{display:inline-flex;gap:6px}.level i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--red);display:block}.level i.on{background:var(--red)}
 .kvs{display:grid;gap:.45em;margin-top:.8em}
 .kv{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:.9em;align-items:baseline}.kv b{color:var(--red)}
 .fab .tab{margin-top:.8em}.amt td:not(:first-child),.amt th:not(:first-child){text-align:right}

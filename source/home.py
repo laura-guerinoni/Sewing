@@ -14,17 +14,21 @@ T={'en':dict(t='Sewing',lead='Guides and patterns to keep beside your sewing mac
      h='Anleitung Elna Supermatic',p=f'So richtest du diese Maschine aus den 1950ern ein, fädelst sie ein, nähst mit ihr, auch Leder, und pflegst sie. {n} Seiten mit einem nummerierten Bild für jeden Schritt. Die Seite kann sich selbst vorlesen.')}[LANG]
 PDF={'en':'elna-supermatic-guide-en.pdf','it':'elna-supermatic-guida-it.pdf','de':'elna-supermatic-anleitung-de.pdf'}
 mach=f'<svg viewBox="-20 -30 1130 880" role="img" aria-label="{T["alt"]}"><ellipse cx="505" cy="792" rx="470" ry="26" fill="#d9b9b0"/><use href="#F"/><use href="#Fs"/><use href="#Fn"/></svg>'
+F={'en':('Search guides and patterns','Search','Nothing found. Try another word, such as skirt, threading or leather.','Clear'),
+   'it':('Cerca guide e cartamodelli','Cerca','Niente trovato. Prova un’altra parola, come gonna, infilare o pelle.','Cancella'),
+   'de':('Anleitungen und Schnitte suchen','Suchen','Nichts gefunden. Versuch ein anderes Wort, etwa Rock, Einfädeln oder Leder.','Löschen')}[LANG]
 K={'en':('Guide · {n} pages · reads aloud','Elna guide','Colette study','Resources','Jump straight in','Threading, leather, oiling, the pieces of the dress: open the page you need.'),
    'it':('Guida · {n} pagine · si legge ad alta voce','Guida Elna','Studio Colette','Risorse','Vai subito a','Infilatura, pelle, olio, i pezzi del vestito: apri la pagina che ti serve.'),
    'de':('Anleitung · {n} Seiten · liest sich vor','Anleitung Elna','Studie Colette','Inhalte','Direkt zu','Einfädeln, Leder, Ölen, die Teile des Kleids: Öffne die Seite, die du brauchst.')}[LANG]
-R=[f'<li class="card"><a class="pic elna" href="{up}elna/{P[LANG]}" tabindex="-1" aria-hidden="true">{mach}</a><div><p class="kind">{K[0].format(n=n)}</p><h3><a href="{up}elna/{P[LANG]}">{T["h"]}</a></h3><p>{T["p"]}</p><p class="go"><a class="btn" href="{up}elna/{P[LANG]}">{T["open"]}</a><a href="{up}elna/{PDF[LANG]}">{T["pdf"]}</a></p></div></li>']
+ET={s['id']:(s['title'] if LANG=='en' else m.M.X[s['id']][0]) for s in C.S}
+R=[f'<li class="card" data-k="{esc(" ".join(ET.values()))}"><a class="pic elna" href="{up}elna/{P[LANG]}" tabindex="-1" aria-hidden="true">{mach}</a><div><p class="kind">{K[0].format(n=n)}</p><h3><a href="{up}elna/{P[LANG]}">{T["h"]}</a></h3><p>{T["p"]}</p><p class="go"><a class="btn" href="{up}elna/{P[LANG]}">{T["open"]}</a><a href="{up}elna/{PDF[LANG]}">{T["pdf"]}</a></p></div></li>']
 SYM=pics.HID
 import threed; R.append(threed.card(LANG,up,P))
 import millepunti3d; R.append(millepunti3d.card(LANG,up,P))
-ET={s['id']:(s['title'] if LANG=='en' else m.M.X[s['id']][0]) for s in C.S}
 J=[('elna',K[1],i,ET[i]) for i in('thr0','set1','wrong','lneed','often')]
 if os.path.exists(f'{H}/dress_card.py'):
-    import dress_card; R.append(dress_card.card(LANG,up,P)); DT=dress_card.info(LANG)['t']
+    import dress_card; DT=dress_card.info(LANG)['t']
+    R.append(dress_card.card(LANG,up,P).replace('<li class="card"',f'<li class="card" data-k="{esc(" ".join(DT.values()))}"',1))
     J+=[('dress',K[2],i,DT[i]) for i in('pcup','trust','god1')]
 import cutting; R.append(cutting.card(LANG,up,P))
 import petal; R.append(petal.card(LANG,up,P))
@@ -58,7 +62,22 @@ page=f'''<!DOCTYPE html>
 <body>
 {SYM}
 <header><h1>{T["t"]}</h1><p>{T["lead"]}</p><nav aria-label="{T["lang"]}">{langs}</nav></header>
-<main><h2 class="sec">{K[3]}</h2><ul class="cards">{"".join(R)}</ul><h2 class="sec">{K[4]}</h2><p class="sub">{K[5]}</p><ul class="jump">{JUMP}</ul></main>
+<main><form class="find" role="search" onsubmit="return false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="search" id="q" placeholder="{F[0]}" aria-label="{F[1]}" autocomplete="off" spellcheck="false"><button type="button" id="qx" aria-label="{F[3]}" hidden>×</button></form>
+<h2 class="sec" id="res">{K[3]}</h2><p class="none" id="none" hidden>{F[2]}</p><ul class="cards">{"".join(R)}</ul><h2 class="sec" id="jmp">{K[4]}</h2><p class="sub">{K[5]}</p><ul class="jump">{JUMP}</ul></main>
+<script>/* search: keep the cards and shortcuts whose words contain every word typed, accents ignored */
+{{const q=document.getElementById('q'),x=document.getElementById('qx'),no=document.getElementById('none'),
+cards=[...document.querySelectorAll('.card')],jump=[...document.querySelectorAll('.jump li')],
+fold=t=>t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/’/g,"'"),
+words=e=>fold(e.textContent+' '+(e.dataset.k||'')),W=new Map([...cards,...jump].map(e=>[e,words(e)]));
+function run(){{const w=fold(q.value).split(/\\s+/).filter(Boolean);let nc=0,nj=0;
+ for(const e of cards){{const ok=w.every(t=>W.get(e).includes(t));e.hidden=!ok;nc+=ok}}
+ for(const e of jump){{const ok=w.every(t=>W.get(e).includes(t));e.hidden=!ok;nj+=ok}}
+ x.hidden=!q.value;no.hidden=nc+nj>0;document.getElementById('jmp').hidden=document.querySelector('.sub').hidden=!nj;
+ const u=new URL(location);w.length?u.searchParams.set('q',q.value):u.searchParams.delete('q');history.replaceState(null,'',u)}}
+q.addEventListener('input',run);x.addEventListener('click',()=>{{q.value='';run();q.focus()}});
+q.addEventListener('keydown',e=>{{if(e.key==='Escape'){{q.value='';run()}}}});
+addEventListener('keydown',e=>{{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){{e.preventDefault();q.focus()}}}});
+const s=new URLSearchParams(location.search).get('q');if(s){{q.value=s;run()}}}}</script>
 </body>
 </html>
 '''
