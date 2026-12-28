@@ -1,9 +1,9 @@
 """Drawings for the fitting presentation (body/fit/): where to measure, and each change on the paper piece.
 They show the method only, with no one's measurements. talks.py calls draw(name, lang).
-Paper is white with a dark outline; what changes is red; a dashed line is where to cut or fold; a number in a dark circle is the step with that number."""
+Light and flat: pale paper with a thin dark outline; what changes is dark red; a dashed line is where to cut or fold; a number in a thin circle is the step with that number."""
 import html
 
-INK, RED, SOFT, PAPER, ROSE = '#2a1518', '#b3202a', '#8a6b66', '#ffffff', '#f6d9d0'
+INK, RED, SOFT, PAPER, ROSE = '#3a3a42', '#9b2335', '#77777f', '#f7f3ec', '#f6dfe0'
 esc = lambda t: html.escape(t, quote=True)
 
 
@@ -17,19 +17,20 @@ def svg(w, h, body, title):
 
 def path(d, stroke=INK, width=2.6, fill='none', dash=None, extra=''):
     da = f' stroke-dasharray="{dash}"' if dash else ''
+    width = round(width * .7, 2)       # thin lines everywhere
     return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"{da}{extra}/>'
 
 
 def label(x, y, text, size=17, color=INK, anchor='start', weight=600):
     "a label with a white halo, so it reads over lines"
     return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}" '
-            f'stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">{esc(text)}</text>')
+            f'stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">{esc(text)}</text>')
 
 
 def badge(x, y, n):
     "the number of the step this part of the drawing belongs to"
-    return (f'<circle cx="{x}" cy="{y}" r="14" fill="#7c1220" stroke="#fff" stroke-width="3"/>'
-            f'<text x="{x}" y="{y + 6}" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">{n}</text>')
+    return (f'<circle cx="{x}" cy="{y}" r="12" fill="#fff" stroke="{RED}" stroke-width="1.5"/>'
+            f'<text x="{x}" y="{y + 5.5}" font-size="15" font-weight="700" fill="{RED}" text-anchor="middle">{n}</text>')
 
 
 def arrow(x1, y1, x2, y2, color=RED, width=3):
@@ -38,7 +39,7 @@ def arrow(x1, y1, x2, y2, color=RED, width=3):
     a = math.atan2(y2 - y1, x2 - x1); s = 11
     p1 = (x2 - s * math.cos(a - .45), y2 - s * math.sin(a - .45)); p2 = (x2 - s * math.cos(a + .45), y2 - s * math.sin(a + .45))
     return (path(f'M{x1:.1f},{y1:.1f} L{x2:.1f},{y2:.1f}', color, width) +
-            f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{x2:.1f},{y2:.1f} L{p2[0]:.1f},{p2[1]:.1f}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"/>')
+            f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{x2:.1f},{y2:.1f} L{p2[0]:.1f},{p2[1]:.1f}" fill="none" stroke="{color}" stroke-width="{round(width * .7, 2)}" stroke-linejoin="round" stroke-linecap="round"/>')
 
 
 def grain(x, y1, y2):
@@ -63,7 +64,7 @@ def form(dx=0):
     d = ('M150,34 C151,52 141,60 122,66 L96,77 C86,81 83,93 86,111 L91,140 C87,160 88,182 98,201 C105,216 112,234 112,250 '
          'C110,270 97,300 89,330 C85,350 87,370 93,388 L247,388 C253,370 255,350 251,330 C243,300 230,270 228,250 '
          'C228,234 235,216 242,201 C252,182 253,160 249,140 L254,111 C257,93 254,81 244,77 L218,66 C199,60 189,52 190,34 Z')
-    return f'<g transform="translate({dx},0)">' + path(d, INK, 2.4, '#fbf3ef') + '</g>'
+    return f'<g transform="translate({dx},0)">' + path(d, INK, 2.4, '#f2ece4') + '</g>'
 
 
 @drawing

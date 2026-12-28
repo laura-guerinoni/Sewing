@@ -68,8 +68,8 @@ def slide(s,img):
                 f'<dl class="facts">{facts}</dl><p class="go">{go}</p></div></div>{tip}{foot}</section>\n')
     if k=='fig':
         # a fitting change: my drawing of the paper piece beside the steps
-        import fitpics
-        svg=fitpics.draw(s['fig'],L)
+        import fitpics, bookpics
+        svg=(bookpics if s['fig'] in bookpics.DRAW else fitpics).draw(s['fig'],L)
         lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
         ol='<ol>'+''.join(f'<li{ds(x)}>{x}</li>' for x in t.get('steps',[]))+'</ol>' if t.get('steps') else ''
         return f'<section id="{sid}" class="figs">{h}<div class="step"><div class="fig">{svg}</div><div class="txt">{lead}{ul}{ol}</div></div>{tip}{foot}</section>\n'
@@ -117,6 +117,7 @@ section>.txt{margin-top:.7em}
 .go{display:flex;flex-wrap:wrap;gap:.5em}.btn{display:inline-block;background:var(--red);color:#fff4ea;border-radius:2em;padding:.35em .9em;font-weight:600;text-decoration:none;font-size:.9em}
 .fig svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 340px);background:#fffdfb;border-radius:14px}
 .figs .txt ol{padding-left:1.35em}
+#names th,#names td{padding:.3em .55em}
 @media(min-width:821px){section.cover{grid-template-columns:minmax(18em,42%) minmax(0,1fr)}.cover .side{padding:clamp(24px,5vh,64px) clamp(28px,4vw,64px);gap:1.2em}.cover h1{font-size:clamp(34px,min(2.9em,6.8vh),80px)}.cover .lead{font-size:min(1.4em,3.4vh)}.cover .how{font-size:min(.9em,2.5vh)}}
 @media(max-width:820px){.vid .step{grid-template-columns:minmax(0,1fr)}.real.short,.real.pin{max-height:none;width:100%}.facts div{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:820px){.covpics{padding:16px;gap:10px}.ph{gap:10px}.bars{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6.5em minmax(0,1fr)}}'''
