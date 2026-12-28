@@ -1,4 +1,4 @@
-:root{color-scheme:light;--red:#7c1220;--rose:#efdcd5;--ink:#2a1518;--page:#fffdfb;--tip:#f8e6e1;--soft:#6d4a47;--f:clamp(16px,min(1.72vw,2.85vh),27px)}
+:root{color-scheme:light;--pic:#fff;--red:#7c1220;--rose:#efdcd5;--ink:#2a1518;--page:#fffdfb;--tip:#f8e6e1;--soft:#6d4a47;--f:clamp(16px,min(1.72vw,2.85vh),27px)}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
 body{background:var(--page);color:var(--ink);font:400 16px/1.4 Figtree,Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -27,7 +27,7 @@ svg.pic{width:100%;height:auto;border-radius:12px}
 .txt{display:flex;flex-direction:column;gap:.55em}
 .txt ol,.txt ul{padding-left:1.35em}.txt li{margin-bottom:.5em}.txt li::marker{color:#b3202a;font-weight:600}
 .row{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:.55em;align-items:start}
-.row .k{height:1.6em;border-radius:.8em;background:var(--ink);color:var(--page);font-weight:700;text-align:center;line-height:1.6em}
+.row .k{height:1.6em;border-radius:.8em;border:1.5px solid var(--red);color:var(--red);font-weight:700;text-align:center;line-height:calc(1.6em - 3px)}
 .row .k>span{font-size:.88em}
 .row .t{padding-top:.13em}
 .names{display:flex;flex-direction:column;gap:.42em;font-size:.94em}.names i{color:var(--soft);display:block;line-height:1.15}
@@ -51,7 +51,7 @@ th,td{text-align:left;padding:.42em .6em;border-bottom:2px solid #0002;vertical-
 .steps{list-style:none;padding:0;margin-top:.7em;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap)}
 .steps svg{width:100%;max-width:var(--s);height:auto;border-radius:12px}
 .steps p{margin-top:.45em}
-.steps .say{background:none;box-shadow:none}.steps .say svg{outline:4px solid var(--red);outline-offset:2px}.steps .say p{background:#f6cfc3;box-shadow:0 0 0 .28em #f6cfc3;border-radius:.1em}
+.steps .say{background:none;box-shadow:none}.steps .say svg{outline:2px solid var(--red);outline-offset:2px}.steps .say p{background:#f6cfc3;box-shadow:0 0 0 .28em #f6cfc3;border-radius:.1em}
 /* cover */
 section.cover{max-width:none;margin:0;padding:0;flex:1 0 auto;display:grid;grid-template-columns:minmax(18em,38%) minmax(0,1fr);background:var(--rose)}
 .js section.cover:not(.on){display:none}
