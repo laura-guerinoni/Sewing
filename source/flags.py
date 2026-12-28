@@ -7,5 +7,11 @@ FLAG={
  'de':_svg('<path d="M0 0h60v13.4H0z"/><path fill="#dd0000" d="M0 13.3h60v13.4H0z"/><path fill="#ffce00" d="M0 26.6h60v13.4H0z"/>'),
 }
 
-# the tab icon: the dark red spool for now; the user is choosing a lighter colour (2026-12-28)
-FAV="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
+# the tab icon, in the light style: an ink needle with a rose thread on white (the user chose it on 2026-12-28)
+_fav=("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+      "<rect x='.75' y='.75' width='30.5' height='30.5' rx='8' fill='#fff' stroke='#e4dedc' stroke-width='1.5'/>"
+      "<path d='M8.5 23.5 22 10' stroke='#2a1518' stroke-width='2.6' stroke-linecap='round'/>"
+      "<path d='M7 25l2-2.2' stroke='#2a1518' stroke-width='1.6' stroke-linecap='round'/>"
+      "<ellipse cx='22.8' cy='9.2' rx='1.3' ry='2.4' transform='rotate(45 22.8 9.2)' fill='none' stroke='#2a1518' stroke-width='1.4'/>"
+      "<path d='M23.3 8.7c4 1.5 3 6-1 7.5s-7 3.8-4.5 7.3 6.5 1.5 6.5-1' fill='none' stroke='#d48a95' stroke-width='1.9' stroke-linecap='round'/></svg>")
+FAV='data:image/svg+xml,'+_fav.replace('<','%3C').replace('>','%3E').replace('#','%23')
