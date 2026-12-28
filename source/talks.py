@@ -13,11 +13,11 @@ rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
 esc=lambda t:html.escape(t,quote=True)
 P={'en':'','it':'it/','de':'de/'}; N={'en':'English','it':'Italiano','de':'Deutsch'}; up='' if L=='en' else '../'
 URL='https://laura-guerinoni.github.io/Sewing/body/'
-UI={'en':dict(lvl='Level',of='of',go_to='Pattern and size chart',vid='Video',back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',pin='Search Pinterest',
+UI={'en':dict(lvl='Level',of='of',go_to='Pattern and size chart',vid='Video',back='Back',next='Next',listen='Listen',pause='Pause',opt='Voice',voice='Voice',auto='Turn the page by itself',go='Go to page',std='Standard voice',lang='Language',home='My body in 3D',photo='Photo',pin='Search Pinterest',more='Also',
   none='This device has no English voice. You can add one in its settings, under text to speech.',fail='This browser can’t read the page aloud. Try Chrome, Safari or Edge.'),
- 'it':dict(lvl='Livello',of='su',go_to='Cartamodello e tabella taglie',vid='Video',back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',pin='Cerca su Pinterest',
+ 'it':dict(lvl='Livello',of='su',go_to='Cartamodello e tabella taglie',vid='Video',back='Indietro',next='Avanti',listen='Ascolta',pause='Pausa',opt='Voce',voice='Voce',auto='Cambia pagina da sola',go='Vai alla pagina',std='Voce standard',lang='Lingua',home='Il mio corpo in 3D',photo='Foto',pin='Cerca su Pinterest',more='Anche',
   none='Questo dispositivo non ha una voce italiana. Puoi aggiungerla nelle impostazioni, nella sezione sulla sintesi vocale.',fail='Questo browser non può leggere la pagina ad alta voce. Prova Chrome, Safari o Edge.'),
- 'de':dict(lvl='Stufe',of='von',go_to='Schnitt und Größentabelle',vid='Video',back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',pin='Auf Pinterest suchen',
+ 'de':dict(lvl='Stufe',of='von',go_to='Schnitt und Größentabelle',vid='Video',back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',pin='Auf Pinterest suchen',more='Auch',
   none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.',fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[L]
 HOME=('../' if L=='en' else f'../../{P[L]}',UI['home'])
 SAY={'en':[(r' cm\b',' centimetres'),(r'\bp\. (?=\d)','page ')],'it':[(r' cm\b',' centimetri'),(r'\bp\. (?=\d)','pagina ')],'de':[(r' cm\b',' Zentimeter'),(r'\bS\. (?=\d)','Seite ')]}[L]
@@ -28,17 +28,21 @@ def say(t):
 ds=lambda t:f' data-s="{esc(say(t))}"'
 def tr(x): return x[L] if isinstance(x,dict) else x
 DECK=''
+def key(sid):
+    "a slide's key in X.PIN: the books deck's slides go by their id, the others by deck:id"
+    return sid if DECK=='books' else f'{DECK}:{sid}'
 def pins(k,i=None,name=None):
-    "words to search on Pinterest for this garment or book, each opening the search in a new tab (books deck only)"
-    p=getattr(X,'PIN',{}).get(k) if DECK=='books' else None
+    "words to search on Pinterest for this garment, book or row, each opening the search in a new tab (books and look decks)"
+    p=getattr(X,'PIN',{}).get(k) if DECK in('books','look') else None
+    if isinstance(p,tuple): p=p[1]
     if p is not None and i is not None: p=p[i] if i<len(p) else None
     if not p: return ''
     a=''.join(f'<a href="https://www.pinterest.com/search/pins/?q={urllib.parse.quote_plus(w)}" rel="noopener noreferrer" target="_blank" title="{UI['pin']}: {esc(w)}">{esc(w)}</a>' for w in tr(p))
     lab='' if name=='' else f'<span>{name or UI["pin"]}</span>'
     return f'<p class="pin">{lab}{a}</p>'
-def pinlist(ks):
-    "the search words for every photo on a slide, in one block beside the photos"
-    rows=''.join(pins(k,name=tr(X.PH[k]['what'])) for k in ks)
+def pinlist(ks,more=None):
+    "the search words for every photo on a slide, in one block beside the photos, then the clothes the text names but no photo shows"
+    rows=''.join(pins(k,name=tr(X.PH[k]['what'])) for k in ks)+(pins(more,name=UI['more']) if more else '')
     return f'<div class="pins"><p>{UI["pin"]}</p>{rows}</div>' if rows else ''
 def fig(k,img):
     "one photo with what it shows and who took it"
@@ -60,10 +64,11 @@ def slide(s,img):
                 f'<p class="how"{ds(t["how"])}>{t["how"]}</p></div><div class="{"covpics" if s.get("pics") else "covnames"+many}">{pics}</div></section>\n')
     if k=='pics':
         pics=''.join(fig(p,img) for p in s['pics'])
-        return f'<section id="{sid}">{h}<div class="step"><div class="ph n{len(s["pics"])}">{pics}</div><div class="txt">{ul}{pinlist(s["pics"])}</div></div>{tip}{foot}</section>\n'
+        return f'<section id="{sid}">{h}<div class="step"><div class="ph n{len(s["pics"])}">{pics}</div><div class="txt">{ul}{pinlist(s["pics"],key(sid))}</div></div>{tip}{foot}</section>\n'
     if k=='table':
         cols,rows=t['cols'],t['rows']
-        tb='<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr'+ds(' '.join(f'{cols[i]}: {c}.' if i else f'{c}.' for i,c in enumerate(r)))+'>'+''.join(f'<td data-l="{esc(cols[i])}">{c}{"" if i else pins(sid,j,None if j==0 else "")}</td>' for i,c in enumerate(r))+'</tr>' for j,r in enumerate(rows))+'</tbody></table>'
+        pc=getattr(X,'PIN',{}).get(key(sid)); pc=pc[0] if isinstance(pc,tuple) else 0   # the column that takes the search words
+        tb='<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr'+ds(' '.join(f'{cols[i]}: {c}.' if i else f'{c}.' for i,c in enumerate(r)))+'>'+''.join(f'<td data-l="{esc(cols[i])}">{c}{pins(key(sid),j,None if j==0 else "") if i==pc else ""}</td>' for i,c in enumerate(r))+'</tr>' for j,r in enumerate(rows))+'</tbody></table>'
         lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
         return f'<section id="{sid}" class="wide">{h}{lead}<div class="tab">{tb}</div>{tip}{foot}</section>\n'
     if k=='bars':
@@ -85,11 +90,11 @@ def slide(s,img):
         svg=(bookpics if s['fig'] in bookpics.DRAW else fitpics).draw(s['fig'],L)
         lead=f'<p class="lead2"{ds(t["lead"])}>{t["lead"]}</p>' if t.get('lead') else ''
         ol='<ol>'+''.join(f'<li{ds(x)}>{x}</li>' for x in t.get('steps',[]))+'</ol>' if t.get('steps') else ''
-        return f'<section id="{sid}" class="figs">{h}<div class="step"><div class="fig">{svg}{pins(sid)}</div><div class="txt">{lead}{ul}{ol}</div></div>{tip}{foot}</section>\n'
+        return f'<section id="{sid}" class="figs">{h}<div class="step"><div class="fig">{svg}{pins(key(sid))}</div><div class="txt">{lead}{ul}{ol}</div></div>{tip}{foot}</section>\n'
     if k=='credits':
         rows=''.join(f'<li>{tr(X.PH[p]["what"])}: <a href="{X.PH[p]["src"]}">{esc(X.PH[p]["title"])}</a>, {esc(X.PH[p]["by"])}, <a href="{X.PH[p]["lic_url"]}">{X.PH[p]["lic"]}</a>{tr(X.CHANGED)}</li>' for p in s['pics'])
         return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}<ul class="cred">{rows}</ul></div>{tip}{foot}</section>\n'
-    return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}</div>{tip}{foot}</section>\n'
+    return f'<section id="{sid}" class="wide">{h}<div class="txt">{ul}{pins(key(sid))}</div>{tip}{foot}</section>\n'
 def embed(v,title):
     "the maker's own video, played by its own site: a YouTube video or Short, or a Pinterest pin"
     k,ref=v
