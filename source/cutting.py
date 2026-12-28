@@ -9,6 +9,7 @@ svg, txt, line, poly, arrow, fold_svg, ds, fmt, CSS, UI...): keep them as they a
 The layouts are in dress/cut_layouts.json: the cut pieces of my Colette pattern laid on fabric folded in two, the shortest
 layout a program found. It holds the shapes only. The pattern and my measurements stay private, next to that program.
 The Colette dress is a design by Dressmaking Amóre, sold only inside her course; my pattern is my own, in my size."""
+from flags import FLAG,ORDER,FAV
 import os, sys, re, html, json, math
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(sys.argv[1]); L = os.environ.get('GUIDE_LANG', 'en')
 rd = lambda f: open(os.path.join(H, f), encoding='utf-8').read()
@@ -740,7 +741,7 @@ CUT_CSS = '''
 .cover2 .real.short{width:min(100%,calc((100dvh - 300px)*9/16));margin-inline:auto}
 #lay140 .wtop,#lay150 .wtop,#skirt140 .wtop,#skirt150 .wtop{grid-template-columns:minmax(0,1fr)}'''   # this guide only: the others add CSS above
 FONT = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
-ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
+ICON = FAV
 arrow_btn = lambda d: f'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 def card(lang, up_, P_):
@@ -760,7 +761,7 @@ def build():
     assert [re.search(r'id="([^"]+)"', s_).group(1) for s_ in S] == IDS
     heads = [re.search(r'<h[12][^>]*>(.*?)</h[12]>', s_).group(1) for s_ in S]
     opts = ''.join(f'<option value="{i}">{n + 1}. {esc(html.unescape(h))}</option>' for n, (i, h) in enumerate(zip(IDS, heads)))
-    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l == L else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l == L else ""}>{FLAG[l]}</a>' for l in ORDER)
     TXT = json.dumps({k: UI[k] for k in ('listen', 'pause', 'none', 'fail', 'std')} | {'title': t['title']}, ensure_ascii=False)
     home = '../../' if L == 'en' else f'../../../{P[L]}'
     page = f'''<!DOCTYPE html>

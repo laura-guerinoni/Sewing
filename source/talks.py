@@ -3,6 +3,7 @@ how to fit patterns to my body, and garments to sew next.
 Builds body/look/, body/books/, body/fit/ and body/sew/ in one language: GUIDE_LANG=en|it|de python3 talks.py <site folder>
 The words are in talks_text.py, which is private: it is kept locked in private.lock and the pages are locked with a password (see private.py).
 The photos are in body/look/img/, each with its author and licence in talks_photos.json."""
+from flags import FLAG,ORDER,FAV
 import os,sys,re,html,json,urllib.parse
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import private
@@ -104,7 +105,7 @@ def embed(v,title):
     return f'<div class="real pin"><iframe src="https://assets.pinterest.com/ext/embed.html?id={ref}" title="{esc(title)}" loading="lazy" scrolling="no"></iframe></div>'
 fmt=lambda v:(f'{v:g}' if L=='en' else f'{v:g}'.replace('.',','))
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
-ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
+ICON = FAV
 arrow=lambda d:f'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 CSS='''.top .lang{margin-left:auto}
 .ph{display:grid;grid-template-columns:repeat(var(--k,3),minmax(0,1fr));gap:.7em;align-items:start}.ph.n2{--k:2}.ph.n1{--k:1}.ph.n4{--k:4}
@@ -153,7 +154,7 @@ def build(deck):
         return h
     title=tr(D['title']); desc=tr(D['desc']); here=f'{URL}{deck}/'
     opts=''.join(f'<option value="{s["id"]}">{i+1}. {re.sub("<[^>]+>"," ",tr(s["t"])["h"])}</option>' for i,s in enumerate(S))
-    langs=''.join(f'<a href="{(up+P[l]) or "./"}" data-h="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l==L else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+    langs=''.join(f'<a href="{(up+P[l]) or "./"}" data-h="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l==L else ""}>{FLAG[l]}</a>' for l in ORDER)
     TXT=json.dumps({k:UI[k] for k in('listen','pause','none','fail','std')}|{'title':title},ensure_ascii=False)
     first=X.PH[S[0]['pics'][0]]['file'] if S[0].get('pics') else None
     page=f'''<!DOCTYPE html>

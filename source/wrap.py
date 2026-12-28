@@ -12,6 +12,7 @@ the PDF in wrap-skirt/ and that file are copied in again.
 This skirt is a half circle in one piece, too wide for fabric folded lengthways: the fabric is folded ACROSS, cut end on cut
 end. So its two layouts have their own picture and table here (cm from the fold, and from the near selvedge); only the
 interfacing, folded lengthways, uses guidekit's."""
+from flags import FLAG,ORDER
 import os, sys, re, html, json, math
 import cutting as C
 import guidekit as G
@@ -887,7 +888,7 @@ def build():
     for s_ in S: assert '\u2013' not in s_ and '\u2014' not in s_, 'no en or em dashes'
     heads = [re.search(r'<h[12][^>]*>(.*?)</h[12]>', s_).group(1) for s_ in S]
     opts = ''.join(f'<option value="{i}">{n + 1}. {esc(html.unescape(h))}</option>' for n, (i, h) in enumerate(zip(IDS, heads)))
-    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l == L else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l == L else ""}>{FLAG[l]}</a>' for l in ORDER)
     TXT = json.dumps({k: UI[k] for k in ('listen', 'pause', 'none', 'fail', 'std')} | {'title': t['title']}, ensure_ascii=False)
     home = '../' if L == 'en' else f'../../{P[L]}'
     page = f'''<!DOCTYPE html>

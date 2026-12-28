@@ -1,4 +1,5 @@
 """Builds the online slides and the print pages for one language: GUIDE_LANG=en|it|de python3 site.py <output folder>"""
+from flags import FLAG,ORDER,FAV
 import os,re,json,sys,html
 import model as m, pics
 C=m.C
@@ -77,9 +78,9 @@ def options():
         o+=f'<option value="{s["id"]}">{s["n"]}. {re.sub("<[^>]+>"," ",s["title"])}</option>'
     return o+('</optgroup>' if p else '')
 P={'en':'','it':'it/','de':'de/'}; HOME={'en':('../','All sewing resources'),'it':('../../it/','Tutte le risorse di cucito'),'de':('../../de/','Alle Näh-Seiten')}[LANG]; N={'en':'English','it':'Italiano','de':'Deutsch'}
-langs=''.join(f'<a href="{(up+P[l]) or "./"}" data-h="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+langs=''.join(f'<a href="{(up+P[l]) or "./"}" data-h="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l==LANG else ""}>{FLAG[l]}</a>' for l in ORDER)
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Damion&display=swap">'
-ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
+ICON = FAV
 arrow=lambda d:f'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 TXT=json.dumps({k:UI[k] for k in('listen','pause','none','fail','std')}|{'title':TITLE[LANG]},ensure_ascii=False)
 page=f'''<!DOCTYPE html>

@@ -1,4 +1,5 @@
 """Builds the homepage in one language, and the page for old links: GUIDE_LANG=en|it|de python3 home.py <output folder>"""
+from flags import FLAG,ORDER,FAV
 import os,sys,html,json
 import content as C, model as m, pics
 from model import LANG
@@ -43,9 +44,9 @@ CAT={'en':(('','All'),('mac','Sewing machines'),('pat','Patterns'),('body','My b
      'de':(('','Alle'),('mac','Nähmaschinen'),('pat','Schnitte'),('body','Mein Körper'),'Kategorien')}[LANG]
 CHIPS=f'<div class="cats" role="group" aria-label="{CAT[4]}">'+''.join(f'<button type="button" data-c="{c}" aria-pressed="{"true" if not c else "false"}">{t}</button>' for c,t in CAT[:4])+'</div>'
 GRPS=''.join(f'<section class="grp" data-c="{c}" aria-labelledby="g-{c}"><h2 class="sec" id="g-{c}">{t}</h2><ul class="cards">{"".join(h for k,h in R if k==c)}</ul></section>' for c,t in CAT[1:4])
-langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l==LANG else ""}>{FLAG[l]}</a>' for l in ORDER)
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Damion&display=swap">'
-ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
+ICON = FAV
 CSS=open(f'{H}/home.css',encoding='utf-8').read()
 page=f'''<!DOCTYPE html>
 <html lang="{LANG}">

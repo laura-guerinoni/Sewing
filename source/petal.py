@@ -11,6 +11,7 @@ when the pattern changes, the two PDFs in petal/ and that file are copied in aga
 Unlike the other guides, these layouts are on fabric opened out in one layer (no 'folded' width): the two sides of the top
 are not the same, and the skirt's first way has no fold either. So the layout pictures and their tables are made here
 (open_svg, open_rows): they measure across from one selvedge, called A, and say which pieces lie printed side down."""
+from flags import FLAG,ORDER
 import os, sys, re, html, json, math
 import cutting as C
 import guidekit as G
@@ -999,7 +1000,7 @@ def build():
     assert [re.search(r'id="([^"]+)"', s_).group(1) for s_ in S] == IDS
     heads = [re.search(r'<h[12][^>]*>(.*?)</h[12]>', s_).group(1) for s_ in S]
     opts = ''.join(f'<option value="{i}">{n + 1}. {esc(html.unescape(h))}</option>' for n, (i, h) in enumerate(zip(IDS, heads)))
-    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l == L else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l == L else ""}>{FLAG[l]}</a>' for l in ORDER)
     TXT = json.dumps({k: UI[k] for k in ('listen', 'pause', 'none', 'fail', 'std')} | {'title': t['title']}, ensure_ascii=False)
     home = '../' if L == 'en' else f'../../{P[L]}'
     page = f'''<!DOCTYPE html>

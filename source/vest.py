@@ -8,6 +8,7 @@ size. Mine was drafted in my size from what the video shows, on my own bodice bl
 pictures need: the vest, the pieces of the PDF's sheets with their sewing lines, the fabric layouts a program found and the
 garment numbers the text quotes. It holds no measurements. The pattern scripts and my measurements stay private: when the
 pattern changes, the PDF in bow-vest/ and that file are copied in again."""
+from flags import FLAG,ORDER
 import os, sys, re, html, json, math
 import cutting as C
 import guidekit as G
@@ -693,7 +694,7 @@ def build():
     assert [re.search(r'id="([^"]+)"', s_).group(1) for s_ in S] == IDS
     heads = [re.search(r'<h[12][^>]*>(.*?)</h[12]>', s_).group(1) for s_ in S]
     opts = ''.join(f'<option value="{i}">{n + 1}. {esc(html.unescape(h))}</option>' for n, (i, h) in enumerate(zip(IDS, heads)))
-    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}"{" aria-current=true" if l == L else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
+    langs = ''.join(f'<a href="{(up + P[l]) or "./"}" data-h="{(up + P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l == L else ""}>{FLAG[l]}</a>' for l in ORDER)
     TXT = json.dumps({k: UI[k] for k in ('listen', 'pause', 'none', 'fail', 'std')} | {'title': t['title']}, ensure_ascii=False)
     home = '../' if L == 'en' else f'../../{P[L]}'
     page = f'''<!DOCTYPE html>
