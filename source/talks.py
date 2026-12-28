@@ -20,10 +20,10 @@ UI={'en':dict(lvl='Level',of='of',go_to='Pattern and size chart',vid='Video',bac
  'de':dict(lvl='Stufe',of='von',go_to='Schnitt und Größentabelle',vid='Video',back='Zurück',next='Weiter',listen='Anhören',pause='Pause',opt='Stimme',voice='Stimme',auto='Seiten von selbst umblättern',go='Zur Seite',std='Standardstimme',lang='Sprache',home='Mein Körper in 3D',photo='Foto',
   none='Dieses Gerät hat keine deutsche Stimme. Du kannst in den Einstellungen unter Sprachausgabe eine hinzufügen.',fail='Dieser Browser kann die Seite nicht vorlesen. Versuch es mit Chrome, Safari oder Edge.')}[L]
 HOME=('../' if L=='en' else f'../../{P[L]}',UI['home'])
-SAY={'en':[(' cm',' centimetres'),('p. ','page ')],'it':[(' cm',' centimetri'),('p. ','pagina ')],'de':[(' cm',' Zentimeter'),('S. ','Seite ')]}[L]
+SAY={'en':[(r' cm\b',' centimetres'),(r'\bp\. (?=\d)','page ')],'it':[(r' cm\b',' centimetri'),(r'\bp\. (?=\d)','pagina ')],'de':[(r' cm\b',' Zentimeter'),(r'\bS\. (?=\d)','Seite ')]}[L]
 def say(t):
     t=re.sub(r'<br>',' ',t); t=re.sub(r'<[^>]+>','',t); t=html.unescape(t)
-    for a,b in SAY: t=t.replace(a,b)
+    for a,b in SAY: t=re.sub(a,b,t)
     return re.sub(r'\s+',' ',t.replace('’',"'")).strip()
 ds=lambda t:f' data-s="{esc(say(t))}"'
 def tr(x): return x[L] if isinstance(x,dict) else x
