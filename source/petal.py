@@ -991,7 +991,7 @@ def card(lang, up_, P_):
          'it': ('Cartamodello e guida · livello 4 su 5, la gonna 2 · si legge ad alta voce', 'Top Petal e gonna Bloom', 'Il mio cartamodello nella mia taglia per un top senza spalline con l’orlo a petalo obliquo e una gonna lunga di otto teli, ricavato dal video di Dressmaking Amóre. Le stoffe, dove va ogni pezzo e ogni passo per chi comincia.', 'Apri la guida', ('Top (PDF)', 'Gonna (PDF)')),
          'de': ('Schnitt und Anleitung · Stufe 4 von 5, der Rock 2 · liest sich vor', 'Petal-Top und Bloom-Rock', 'Mein Schnitt in meiner Größe für ein trägerloses Top mit schrägem Blütenblatt-Saum und einen langen Rock aus acht Bahnen, nach dem Video von Dressmaking Amóre. Die Stoffe, wo jedes Teil liegt, und jeder Schritt für Anfänger.', 'Anleitung öffnen', ('Oberteil (PDF)', 'Rock (PDF)'))}[lang]
     u = f'{up_}petal/{P_[lang]}'
-    return (f'<li class="card"><a class="pic duo petal" href="{u}" tabindex="-1" aria-hidden="true">{G.photo("youtube", VIDEO_ID, "Dressmaking Amóre", lang, "50% 50%")}{outfit_svg(T[1], "cardpic")}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
+    return (f'<li class="card"><a class="pic duo petal" href="{u}" tabindex="-1" aria-hidden="true">{G.photo("youtube", VIDEO_ID, "Dressmaking Amóre", lang, "0% 50%")}{outfit_svg(T[1], "cardpic")}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
             f'<p>{T[2]}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a>' + ''.join(f'<a href="{up_}petal/{f}" download>{t}</a>' for f, t in zip(PDF, T[4])) + '</p></div></li>')
 
 def build():

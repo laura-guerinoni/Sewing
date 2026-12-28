@@ -750,7 +750,7 @@ def card(lang, up_, P_):
          'it': ('Guida al taglio · livello 4 su 5 · si legge ad alta voce', 'Colette: tagliare la stoffa', 'Quale stoffa e quanta, come piegarla e dove va esattamente ogni pezzo del mio cartamodello Colette: per il vestito intero, il top o la gonna. Il vestito intero vuole {a} di stoffa alta 140 cm.', 'Apri la guida', ('Vestito intero (PDF)', 'Top (PDF)', 'Gonna (PDF)')),
          'de': ('Zuschnitt-Anleitung · Stufe 4 von 5 · liest sich vor', 'Colette: den Stoff zuschneiden', 'Welcher Stoff und wie viel, wie du ihn faltest und wohin jedes Teil meines Colette-Schnitts genau kommt: für das ganze Kleid, das Oberteil oder den Rock. Das ganze Kleid braucht {a} von 140 cm breitem Stoff.', 'Anleitung öffnen', ('Ganzes Kleid (PDF)', 'Oberteil (PDF)', 'Rock (PDF)'))}[lang]
     u = f'{up_}dress/cut/{P_[lang]}'
-    return (f'<li class="card"><a class="pic duo dress" href="{u}" tabindex="-1" aria-hidden="true">{G_.photo("short", YT_ID, "Dressmaking Amóre", lang, "50% 60%")}{layout_svg("dress140", T[1], card=True)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
+    return (f'<li class="card"><a class="pic duo dress" href="{u}" tabindex="-1" aria-hidden="true">{G_.photo("short", YT_ID, "Dressmaking Amóre", lang, "50% 100%")}{layout_svg("dress140", T[1], card=True)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
             f'<p>{T[2].format(a=fmt(BUY[140]["dress"], 1, lang) + " m")}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a>' + ''.join(f'<a href="{up_}dress/cut/{f}" download>{t}</a>' for f, t in zip(PDF, T[4])) + '</p></div></li>')
 
 def build():

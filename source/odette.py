@@ -799,7 +799,7 @@ def card(lang, up_, P_):
          'it': ('Cartamodello e guida · livello 4 su 5 · si legge ad alta voce', 'Vestito Odette', 'Il mio cartamodello nella mia taglia per un vestito corto foderato con il bordo dritto, spalline sottili, cuciture princesse e pieghe morbide, ricavato dal video di Dressmaking Amóre. La stoffa, dove va ogni pezzo e ogni passo per chi comincia.', 'Apri la guida', 'Vestito (PDF)'),
          'de': ('Schnitt und Anleitung · Stufe 4 von 5 · liest sich vor', 'Odette-Kleid', 'Mein Schnitt in meiner Größe für ein kurzes gefüttertes Kleid mit gerader Oberkante, dünnen Trägern, Teilungsnähten und weichen Falten, nach dem Video von Dressmaking Amóre. Der Stoff, wo jedes Teil liegt, und jeder Schritt für Anfänger.', 'Anleitung öffnen', 'Kleid (PDF)')}[lang]
     u = f'{up_}odette/{P_[lang]}'
-    return (f'<li class="card"><a class="pic duo odette" href="{u}" tabindex="-1" aria-hidden="true">{G.photo("youtube", YT, "Dressmaking Amóre", lang, "50% 50%")}{dress_svg(T[1], "cardpic", False)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
+    return (f'<li class="card"><a class="pic duo odette" href="{u}" tabindex="-1" aria-hidden="true">{G.photo("youtube", YT, "Dressmaking Amóre", lang, "2% 50%")}{dress_svg(T[1], "cardpic", False)}</a><div><p class="kind">{T[0]}</p><h3><a href="{u}">{T[1]}</a></h3>'
             f'<p>{T[2]}</p><p class="go"><a class="btn" href="{u}">{T[3]}</a><a href="{up_}odette/{PDF}" download>{T[4]}</a></p></div></li>')
 
 def build():
