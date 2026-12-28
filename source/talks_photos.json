@@ -178,5 +178,125 @@
   "src": "https://commons.wikimedia.org/wiki/File:Two_Jean_Dess%C3%A8s_evening_gowns,_1951.jpg",
   "lic": "CC BY-SA 4.0",
   "lic_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "purple_cardigan": {
+  "file": "purple_cardigan.jpg",
+  "size": [
+   640,
+   953
+  ],
+  "title": "Purple Cardigan, Black Pencil Skirt, Checkered Top, and Silver Heels",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Purple_Cardigan,_Black_Pencil_Skirt,_Checkered_Top,_and_Silver_Heels_(17632734246).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "blue_coat": {
+  "file": "blue_coat.jpg",
+  "size": [
+   640,
+   960
+  ],
+  "title": "Blue Coat over a Buffalo Plaid Shirt and a Red Pixie Cut",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Blue_Coat_over_a_Buffalo_Plaid_Shirt_and_a_Red_Pixie_Cut.jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "ruffle_sleeve": {
+  "file": "ruffle_sleeve.jpg",
+  "size": [
+   640,
+   960
+  ],
+  "title": "Fox Print Ruffle Sleeve Top, High Waisted Skinny Jeans, and Brown Clogs",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Fox_Print_Ruffle_Sleeve_Top,_High_Waisted_Skinny_Jeans,_and_Brown_Clogs_(17880335784).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "pink_lace": {
+  "file": "pink_lace.jpg",
+  "size": [
+   640,
+   960
+  ],
+  "title": "Hot Pink Lace Dress, Floral Cardigan, and Red Hair",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Hot_Pink_Lace_Dress,_Floral_Cardigan,_and_Red_Hair_(16891073313).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "short_jacket": {
+  "file": "short_jacket.jpg",
+  "size": [
+   640,
+   960
+  ],
+  "title": "Brown Faux Leather Jacket, Blue Bow Blouse, Dark Green Skinny Trousers, and Rose Gold Pumps",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Brown_Faux_Leather_Jacket,_Blue_Bow_Blouse,_Dark_Green_Skinny_Trousers,_and_Rose_Gold_Pumps_(22732087695).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "lace_pleats": {
+  "file": "lace_pleats.jpg",
+  "size": [
+   500,
+   750
+  ],
+  "title": "Silver Triangle Necklace, Black Lace H&M Top and Floral Pleated Skirt",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Silver_Triangle_Necklace,_Black_Lace_H%26M_Top_and_Floral_Pleated_Skirt_(20936485249).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "black_pleats": {
+  "file": "black_pleats.jpg",
+  "size": [
+   640,
+   960
+  ],
+  "title": "Black Pleated Skirt and Long Sleeved Floral Print Blouse",
+  "by": "petitepanoply",
+  "src": "https://commons.wikimedia.org/wiki/File:Black_Pleated_Skirt_and_Long_Sleeved_Floral_Print_Blouse_(18325514342).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "toile_form": {
+  "file": "toile_form.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "title": "Fitting muslin dummy (cropped)",
+  "by": "maco *nix",
+  "src": "https://commons.wikimedia.org/wiki/File:Fitting_muslin_dummy_(cropped).jpg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "gres_drape": {
+  "file": "gres_drape.jpg",
+  "size": [
+   640,
+   960
+  ],
+  "title": "Evening gown by Madame Grès, c1981",
+  "by": "Laura Blanchard",
+  "src": "https://commons.wikimedia.org/wiki/File:Evening_gown_by_Madame_Gr%C3%A8s,_c1981.jpeg",
+  "lic": "CC BY-SA 2.0",
+  "lic_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+ },
+ "tweed_suit": {
+  "file": "tweed_suit.jpg",
+  "size": [
+   640,
+   999
+  ],
+  "title": "Suit by Coco Chanel, c. 1955, wool, silk - Musée de la mode - Montreal, Canada - DSC07028",
+  "by": "Daderot",
+  "src": "https://commons.wikimedia.org/wiki/File:Suit_by_Coco_Chanel,_c._1955,_wool,_silk_-_Mus%C3%A9e_de_la_mode_-_Montreal,_Canada_-_DSC07028.jpg",
+  "lic": "CC0",
+  "lic_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
  }
 }
