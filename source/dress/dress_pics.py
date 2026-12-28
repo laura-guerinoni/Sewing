@@ -249,7 +249,7 @@ def pn(p,x,y,g=None,gc=NI2,fs=6):
 p=pal('pgod',-4,42,90,67.5,'Piece 13, the godet, and where it goes in a skirt seam')
 piece(p,13,-2,-2,lab=False); mlab(p,13,-2,-2); grain(p,17,7,12); big(p,17,20,'13',7,'#fff')
 TG=lambda q:mv(sc_(q,.75),62,-20); closeup(p,TG,24,god=GOD)
-lb(p,62,32,'tip on the dot~punta sul punto~Spitze auf den Punkt',*TG([GTIP])[0]); big(p,*TG([(-12,22)])[0],'8',6,'#fff'); big(p,*TG([(12,22)])[0],'9',6,'#fff'); big(p,*TG([(0,8)])[0],'13',5,'#fff'); lb(p,17,-13,'10 ×')
+lb(p,62,32,'tip on the dot~punta sul pallino~Spitze auf den Punkt',*TG([GTIP])[0]); big(p,*TG([(-12,22)])[0],'8',6,'#fff'); big(p,*TG([(12,22)])[0],'9',6,'#fff'); big(p,*TG([(0,8)])[0],'13',5,'#fff'); lb(p,17,-13,'10 ×')
 # ======== the steps: one square picture for each line
 B={}
 def cotton(p,x0,y0,x1,y1,c=COT): return shp(p,[(x0,y0),(x1,y0),(x1,y1),(x0,y1)],c,.3,'#b9ae97')
@@ -280,7 +280,7 @@ r=V(0,0,64); sheet(r,WR); ln(r,[(-32,-32),(-32,32)],EDGE,1.6)
 piece(r,8,-9.5,-24,PAP,lab=False); big(r,-3.6,-14,'8',7,'#7c1220'); grain(r,1,6,22); [pin(r,x,y,a) for x,y,a in((-5,20,10),(6,-13,-10),(-6,-15,20),(5,19,-20))]
 ar(r,(-27,-10),(-27,10)); foot(r,'arrow parallel to the fold~freccia parallela|alla piega~Pfeil parallel zum Bruch',-.6,12)
 t=V(9,12,32); sheet(t,WR); piece(t,4,0,0,PAP)
-sc(t,17.4,11.4,-34,1.05); dot(t,9.6,20,k=1); lb(t,2,24,'dot~punto~Punkt',9.2,20.4); foot(t,'cut on the paper edge~taglia sul bordo|della carta~an der Papierkante|schneiden')
+sc(t,17.4,11.4,-34,1.05); dot(t,9.6,20,k=1); lb(t,2,24,'dot~pallino~Punkt',9.2,20.4); foot(t,'cut on the paper edge~taglia sul bordo|della carta~an der Papierkante|schneiden')
 B['cut']=[p,q,r,t]
 # ---- foam
 p=V(10,0,50)(FO); sheet(p,FOAM,FOAME); p(re(p.x,p.y,p.w,p.w,'url(#fo)')); piece(p,'a',0,4,PAP,lab=False); piece(p,'b',0,-16,PAP,lab=False)
@@ -399,19 +399,28 @@ B['skedge']=[dial2(2,3,False),q,r]
 # ---- skirt panels
 p=V(53,22,110); x1=order(p,0,0,.55,4.2); foot(p,'12 = back, 7 = front~12 = dietro, 7 = davanti~12 = hinten, 7 = vorn')
 q=V(-6,32,36); closeup(q,seam=False,right=False); L=LP(); shp(q,mv(L,.5,-.5),WR,.45); sew(q,[(-1.2,50),(-1.2,36.5)],w=.8); dot(q,-1.2,36.5,RED); big(q,-12,40,'8 + 9',5.6,'#7c1220')
-foot(q,'stop at the dot, sew back~fermati al punto,|punti indietro~am Punkt stoppen,|zurücknähen',-1.2,36.5)
-r=V(0,28,40); closeup(r); pn(r,-9,40); foot(r,'open below the dot~aperto sotto il punto~unter dem Punkt offen',0,30)
-B['skjoin']=[p,q,r]
+foot(q,'stop with the needle|in the dot~fermati con l’ago|nel pallino~mit der Nadel|im Punkt stoppen',-1.2,36.5)
+k=V(-1.2,37.8,15); closeup(k,seam=False,right=False); shp(k,mv(LP(),.5,-.5),WR,.45); sew(k,[(-1.2,50),(-1.2,36.5)],w=.8)
+ln(k,[(-.55,36.5),(-.55,39.4)],RED,.55); [ln(k,[(-.85,y),(-.25,y)],RED,.35) for y in(37.45,38.4,39.35)]; dot(k,-1.2,36.5,RED)
+ar(k,(1.1,36.6),(1.1,40)); lb(k,4.2,42.6,'3 stitches back~3 punti indietro~3 Stiche zurück',-.5,39)
+ln(k,[(-2,33.4),(-.4,35)],RED,.6); ln(k,[(-2,35),(-.4,33.4)],RED,.6); lb(k,-6,33.6,'never below~mai sotto~nie darunter',-1.6,34.2)
+big(k,-5.6,41.2,'8 + 9',5,'#7c1220'); foot(k,'lock the seam~ferma la cucitura~Naht sichern')
+r=V(0,28,40); closeup(r); pn(r,-9,40); foot(r,'open below the dot~aperto sotto il pallino~unter dem Punkt offen',0,30)
+B['skjoin']=[p,q,k,r]
 # ---- godets
 GV=lambda:V(0,25,54)
 p=GV(); closeup(p,god=GOD,gc='none'); shp(p,GOD,'none',.4,EDGE,'stroke-dasharray="8 6"'); G2=mv(sc_(GOD,.55,GTIP),17,-2); shp(p,G2,NI2,.4); ar(p,(17,10),(6,14)); pn(p,-12,42,(17,19.4),fs=5.6)
 foot(p,'a godet goes in each gap~in ogni apertura|va un gherone~in jede Lücke|kommt ein Keil')
 q=GV(); closeup(q,god=GF,gc=WR2); pn(q,-9,40.5,(-16,24),WR2,5.6); [pin(q,GL[0]*t+1.4,GTIP[1]+(GL[1]-GTIP[1])*t,60,.8) for t in(.3,.6,.9)]
-foot(q,'tip on the dot, face down~punta sul punto,|a faccia in giù~Spitze auf den Punkt,|Vorderseite unten',*GTIP)
+foot(q,'tip on the dot, face down~punta sul pallino,|a faccia in giù~Spitze auf den Punkt,|Vorderseite unten',*GTIP)
 r=GV(); closeup(r,god=GF,gc=WR2); sew(r,along(GTIP,GL,-.8),w=.8); dot(r,*GTIP,RED); pn(r,-9,40.5,(-16,24),WR2,5.6)
-foot(r,'needle in the dot,|sew down~ago nel punto, cuci giù~Nadel in den Punkt,|nach unten',*GTIP)
-B['god1']=[p,q,r]
-p=GV(); closeup(p,god=GOD); sew(p,along(GTIP,GR,.8),w=.8); pn(p,-12,42,(0,18),fs=5.6); foot(p,'other side, dot to hem~altro lato,|dal punto all’orlo~andere Seite,|Punkt bis Saum')
+foot(r,'needle in the dot~ago nel pallino~Nadel in den Punkt',*GTIP)
+GS=along(GTIP,GL,-.8); u=((GS[1][0]-GS[0][0])/37,(GS[1][1]-GS[0][1])/37); at=lambda d,o=0:(GS[0][0]+u[0]*d-u[1]*o,GS[0][1]+u[1]*d+u[0]*o)
+t=V(-2.6,30,20); closeup(t,god=GF,gc=WR2); sew(t,[at(4.2),at(30)],w=.7); ln(t,[at(.2),at(3.4)],RED,.6); dot(t,*GTIP,RED)
+ar(t,at(.6,1.3),at(3.6,1.3)); ar(t,at(3.6,-1.3),at(.6,-1.3)); lb(t,-6,31.4,'3 forwards, 3 back~3 avanti, 3 indietro~3 vor, 3 zurück',*at(2,-1.6))
+lb(t,3.4,38.8,'never above~mai sopra~nie darüber',.2,37.6); big(t,-4.2,38.4,'8',5,'#fff'); big(t,4.6,32.6,'9',5,'#fff'); big(t,-9,26.6,'13',4.6,'#7c1220'); foot(t,'then down to the hem~poi giù fino all’orlo~dann bis zum Saum')
+B['god1']=[p,q,r,t]
+p=GV(); closeup(p,god=GOD); sew(p,along(GTIP,GR,.8),w=.8); pn(p,-12,42,(0,18),fs=5.6); foot(p,'other side, dot to hem~altro lato,|dal pallino all’orlo~andere Seite,|Punkt bis Saum')
 q=V(0,32,24); closeup(q,god=GOD); ok(q,7,41); pn(q,-7.4,27.6,fs=5.6); big(q,2.8,26.6,'13',4,'#fff'); foot(q,'tip lies flat~punta piatta~Spitze liegt flach',0,35.7)
 r=MV(52,21,-24); dmap(r,'f',hl={'13'},cold='#ece3f1',strap=False); foot(r,'10 godets in all~10 gheroni in tutto~10 Keile insgesamt')
 B['god2']=[p,q,r]
@@ -430,9 +439,8 @@ p=MV(54,21,-21); hanger(p,6); dmap(p,'f'); clock(p,36,-12,2.6); lb(p,36,-17.6,'1
 q=MV(52,21,-24); dmap(q,'f'); ln(q,[(-4,-49.4),(46,-49.4)],INK,.8); ruler(q,41.5,-38.6,10.8)
 for x,y in((178,452),(214,452),(250,452),(300,444),(340,432),(120,444),(80,432)): pin(q,*mp(x,y),0,.8)
 lb(q,21,-30,'same height all round~stessa altezza intorno~rundherum gleich hoch')
-r=V(0,0,30); sheet(r,WR); shp(r,[(-15,-15),(15,-15),(15,-3),(-15,-3)],WR2,.4); zigz(r,[(-15,-3.7),(15,-3.7)],.4,.8,w=.55); lb(r,-8,-7,'4 cm',-8,-3.4); iron(r,9,-4.6,0,.6); foot(r,'zigzag, fold up, press~zigzag, piega in su, stira~Zickzack,|hochfalten, bügeln')
-t=V(0,0,30); sheet(t,WR); shp(t,[(-15,-15),(15,-15),(15,-3),(-15,-3)],WR2,.4); zigz(t,[(-15,-3.7),(15,-3.7)],.4,.8,w=.55); sew(t,[(-15,-5.4),(15,-5.4)],w=.7); foot(t,'sew from the inside~cuci dal rovescio~von innen nähen')
-B['hem']=[p,q,r,t]
+HEMPQ=[p,q]
+
 # ---- zip
 def zipper(p,x,y0,y1,k=1):
     for s_ in(-1,1):
@@ -516,6 +524,29 @@ band(r,6.2,8,NI,-15,-1.2); ln(r,[(-1.2,6.2),(-1.2,8)],EDGE,.8)
 for y in(6.5,7.1,7.7): ln(r,[(-1.7,y),(-.5,y+.35)],RED,.55)
 lb(r,-5.4,3.2,'inside~dentro~innen'); lb(r,1.2,9.5,'zip tape~nastro cerniera~Reißverschlussband',.5,4.6); foot(r,'by hand, small stitches~a mano, punti piccoli~von Hand, kleine Stiche',-1.1,7.1)
 B['edge3']=[p,q,r]
+# ---- the hem, step by step
+r=V(0,0,30); sheet(r,WR); [pin(r,x,7,90,.8) for x in(-11,-3,5,13)]; lb(r,-4,12,'pins~spilli~Nadeln',-3,7.6)
+shp(r,[(-15,-5),(15,-5),(15,-15),(-15,-15)],'#fff',0,'none','fill-opacity=".45"'); ln(r,[(-15,-5),(15,-5)],'#fff',.9,'stroke-dasharray="4 2"')
+ar(r,(-11,1),(-11,6.4)); ar(r,(-11,1),(-11,-4.4)); lb(r,-5.6,1,'4 cm',-11,1); sc(r,10,-5,-90,.85); lb(r,4,-1.4,'chalk line~linea di gesso~Kreidelinie',4,-5)
+foot(r,'cut on the line~taglia sulla linea~auf der Linie schneiden')
+B['hem']=HEMPQ+[r]
+a=V(0,0,30); shp(a,[(-15,15),(15,15),(15,-3),(-15,-3)],WR,.4); zigz(a,[(-15,-2.4),(15,-2.4)],.4,.8,w=.55); lb(a,-5,6,'inside of the dress~rovescio del vestito~Innenseite des Kleids'); lb(a,5,-6.4,'cut edge~bordo tagliato~Schnittkante',5,-3)
+foot(a,'zigzag, one layer~zigzag, uno strato~Zickzack, eine Lage')
+b=V(1.6,1,22); lay(b,[(-2,14),(-2,-3.6),(-1.6,-4.6),(-.6,-5),(.4,-4.6),(.8,-3.6),(.8,4)],WR,1.05); zigz(b,[(.8,4.6),(.8,3.4)],.25,.4,w=.4)
+ar(b,(3.6,-.5),(3.6,3.9)); ar(b,(3.6,-.5),(3.6,-4.7)); lb(b,7,-.5,'4 cm',3.8,-.5)
+lb(b,-6.4,10.4,'outside~fuori~außen'); lb(b,8,10.4,'inside~dentro~innen'); lb(b,8,6.4,'zigzag',.9,4.2)
+lb(b,-5.8,2.2,'fold = bottom|of the dress~piega = fondo|del vestito~Bruch = unterer|Rand des Kleids',-.6,-5)
+foot(b,'seen from the side, cut~visto di lato, in sezione~von der Seite, im Schnitt')
+def hemband(p):
+    shp(p,[(-15,15),(15,15),(15,-7.5),(-15,-7.5)],WR,.4); shp(p,[(-15,4.5),(15,4.5),(15,-7.5),(-15,-7.5)],WR2,.4); ln(p,[(-15,-7.5),(15,-7.5)],EDGE,.9)
+    zigz(p,[(-15,3.9),(15,3.9)],.4,.8,w=.55); return p
+c=V(0,0,30); hemband(c); ruler(c,-12,4.5,12,1.2,5); lb(c,-5.6,9.6,'4 cm',-10.6,4.2); [pin(c,x,-1.6,90,.9) for x in(-1,7)]; iron(c,11.6,8.6,0,.42)
+lb(c,1.6,-4.6,'fold~piega~Bruch',3.4,-7.5); lb(c,3,11.6,'pins across~spilli di traverso~Nadeln quer',7,1.2)
+foot(c,'check, pin, press~controlla, appunta, stira~prüfen, stecken, bügeln')
+d=V(0,0,30); hemband(d); sew(d,[(-15,2.6),(15,2.6)],w=.6); lb(d,4,9.6,'5 mm below the zigzag~5 mm sotto lo zigzag~5 mm unter dem Zickzack',6,2.6)
+ar(d,(-11,-2.4),(-11,2.1)); ar(d,(-11,-2.4),(-11,-7.1)); lb(d,-5,-2.4,'3.5 cm~3,5 cm~3,5 cm',-10.8,-2.4)
+foot(d,'from the inside, all round~dal rovescio, tutto intorno~von innen, rundherum')
+B['hem2']=[a,b,c,d]
 def card_svg():
     "the small picture on the homepage card"
     p=Pic(0,-40,840,'',520); pretty(p); pretty(p,lambda q:mv(q,42,0),'b'); return p.out().replace('var(--pic)','none',1)
