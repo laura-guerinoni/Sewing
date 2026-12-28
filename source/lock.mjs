@@ -84,11 +84,13 @@ const UI = {
 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // runs in the browser: try the key this device kept, else ask for the password
+// the swap waits for the load event: written during DOMContentLoaded, the page's module scripts never start
+// (the 3D body stayed on 'Building the body…' whenever the remembered key opened it at once)
 const OPENER = `(()=>{const K='sewing-lock-key',$=i=>document.getElementById(i),M=JSON.parse($('lock-meta').textContent),D=$('lock-data').textContent,
 u=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)),e=a=>btoa(String.fromCharCode(...a)),C=self.crypto&&crypto.subtle;
 const get=()=>{try{return localStorage.getItem(K)||sessionStorage.getItem(K)}catch{return null}},drop=()=>{try{localStorage.removeItem(K);sessionStorage.removeItem(K)}catch{}};
 async function dec(raw){const b=u(D),k=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))}
-const show=h=>{const w=()=>{document.open();document.write(h);document.close()};document.readyState==='loading'?addEventListener('DOMContentLoaded',w,{once:true}):w()},ask=()=>{$('wait').hidden=true;$('f').hidden=false;$('pw').focus()};
+const show=h=>{const w=()=>{document.open();document.write(h);document.close()};document.readyState==='complete'?setTimeout(w):addEventListener('load',()=>setTimeout(w),{once:true})},ask=()=>{$('wait').hidden=true;$('f').hidden=false;$('pw').focus()};
 if(!C){$('wait').textContent=M.old;return}
 const k=get();if(k)dec(u(k)).then(show,()=>{drop();ask()});else ask();
 $('f').onsubmit=async ev=>{ev.preventDefault();const pw=$('pw').value;if(!pw)return;$('go').disabled=true;$('bad').hidden=true;
