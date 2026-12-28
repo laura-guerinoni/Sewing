@@ -21,25 +21,28 @@ K={'en':('Guide · {n} pages · reads aloud','Elna guide','Colette study','Resou
    'it':('Guida · {n} pagine · si legge ad alta voce','Guida Elna','Studio Colette','Risorse','Vai subito a','Infilatura, pelle, olio, i pezzi del vestito: apri la pagina che ti serve.'),
    'de':('Anleitung · {n} Seiten · liest sich vor','Anleitung Elna','Studie Colette','Inhalte','Direkt zu','Einfädeln, Leder, Ölen, die Teile des Kleids: Öffne die Seite, die du brauchst.')}[LANG]
 ET={s['id']:(s['title'] if LANG=='en' else m.M.X[s['id']][0]) for s in C.S}
-R=[f'<li class="card" data-k="{esc(" ".join(ET.values()))}"><a class="pic elna" href="{up}elna/{P[LANG]}" tabindex="-1" aria-hidden="true">{mach}</a><div><p class="kind">{K[0].format(n=n)}</p><h3><a href="{up}elna/{P[LANG]}">{T["h"]}</a></h3><p>{T["p"]}</p><p class="go"><a class="btn" href="{up}elna/{P[LANG]}">{T["open"]}</a><a href="{up}elna/{PDF[LANG]}">{T["pdf"]}</a></p></div></li>']
+R=[('mac',f'<li class="card" data-k="{esc(" ".join(ET.values()))}"><a class="pic elna" href="{up}elna/{P[LANG]}" tabindex="-1" aria-hidden="true">{mach}</a><div><p class="kind">{K[0].format(n=n)}</p><h3><a href="{up}elna/{P[LANG]}">{T["h"]}</a></h3><p>{T["p"]}</p><p class="go"><a class="btn" href="{up}elna/{P[LANG]}">{T["open"]}</a><a href="{up}elna/{PDF[LANG]}">{T["pdf"]}</a></p></div></li>')]
 SYM=pics.HID
-import threed; R.append(threed.card(LANG,up,P))
-import millepunti3d; R.append(millepunti3d.card(LANG,up,P))
-J=[('elna',K[1],i,ET[i]) for i in('thr0','set1','wrong','lneed','often')]
+import threed; R.append(('mac',threed.card(LANG,up,P)))
+import millepunti3d; R.append(('mac',millepunti3d.card(LANG,up,P)))
 if os.path.exists(f'{H}/dress_card.py'):
     import dress_card; DT=dress_card.info(LANG)['t']
-    R.append(dress_card.card(LANG,up,P).replace('<li class="card"',f'<li class="card" data-k="{esc(" ".join(DT.values()))}"',1))
-    J+=[('dress',K[2],i,DT[i]) for i in('pcup','trust','god1')]
-import cutting; R.append(cutting.card(LANG,up,P))
-import petal; R.append(petal.card(LANG,up,P))
-import chantelle; R.append(chantelle.card(LANG,up,P))
-import gabbie; R.append(gabbie.card(LANG,up,P))
-import yoke; R.append(yoke.card(LANG,up,P))
-import wrap; R.append(wrap.card(LANG,up,P))
-import odette; R.append(odette.card(LANG,up,P))
-import vest; R.append(vest.card(LANG,up,P))
-import measured; R+=measured.cards(LANG,up,P)
-JUMP=''.join(f'<li class="{g}"><a href="{up}{g}/{P[LANG]}#{i}"><span>{k}</span>{esc(h)}</a></li>' for g,k,i,h in J)
+    R.append(('pat',dress_card.card(LANG,up,P).replace('<li class="card"',f'<li class="card" data-k="{esc(" ".join(DT.values()))}"',1)))
+import cutting; R.append(('pat',cutting.card(LANG,up,P)))
+import petal; R.append(('pat',petal.card(LANG,up,P)))
+import chantelle; R.append(('pat',chantelle.card(LANG,up,P)))
+import gabbie; R.append(('pat',gabbie.card(LANG,up,P)))
+import yoke; R.append(('pat',yoke.card(LANG,up,P)))
+import wrap; R.append(('pat',wrap.card(LANG,up,P)))
+import odette; R.append(('pat',odette.card(LANG,up,P)))
+import vest; R.append(('pat',vest.card(LANG,up,P)))
+import measured; _b,_d=measured.cards(LANG,up,P); R+=[('pat',_d),('body',_b)]
+# the categories: chips under the search, and one group of cards for each
+CAT={'en':(('','All'),('mac','Sewing machines'),('pat','Patterns'),('body','My body'),'Categories'),
+     'it':(('','Tutto'),('mac','Macchine da cucire'),('pat','Cartamodelli'),('body','Il mio corpo'),'Categorie'),
+     'de':(('','Alle'),('mac','Nähmaschinen'),('pat','Schnitte'),('body','Mein Körper'),'Kategorien')}[LANG]
+CHIPS=f'<div class="cats" role="group" aria-label="{CAT[4]}">'+''.join(f'<button type="button" data-c="{c}" aria-pressed="{"true" if not c else "false"}">{t}</button>' for c,t in CAT[:4])+'</div>'
+GRPS=''.join(f'<section class="grp" data-c="{c}" aria-labelledby="g-{c}"><h2 class="sec" id="g-{c}">{t}</h2><ul class="cards">{"".join(h for k,h in R if k==c)}</ul></section>' for c,t in CAT[1:4])
 langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}"{" aria-current=true" if l==LANG else ""}><span class="l">{N[l]}</span><span class="s">{l.upper()}</span></a>' for l in P)
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Damion&display=swap">'
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c1220'/%3E%3Cpath d='M11 6h10v3h-2v14h2v3H11v-3h2V9h-2z' fill='%23fff4ea'/%3E%3Cpath d='M13 12h6M13 16h6M13 20h6' stroke='%237c1220' stroke-width='1.4'/%3E%3C/svg%3E"
@@ -61,23 +64,26 @@ page=f'''<!DOCTYPE html>
 </head>
 <body>
 {SYM}
-<header><h1>{T["t"]}</h1><p>{T["lead"]}</p><nav aria-label="{T["lang"]}">{langs}</nav></header>
+<header><h1>{T["t"]}</h1><nav aria-label="{T["lang"]}">{langs}</nav></header>
 <main><form class="find" role="search" onsubmit="return false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="search" id="q" placeholder="{F[0]}" aria-label="{F[1]}" autocomplete="off" spellcheck="false"><button type="button" id="qx" aria-label="{F[3]}" hidden>×</button></form>
-<h2 class="sec" id="res">{K[3]}</h2><p class="none" id="none" hidden>{F[2]}</p><ul class="cards">{"".join(R)}</ul><h2 class="sec" id="jmp">{K[4]}</h2><p class="sub">{K[5]}</p><ul class="jump">{JUMP}</ul></main>
-<script>/* search: keep the cards and shortcuts whose words contain every word typed, accents ignored */
+{CHIPS}<p class="none" id="none" hidden>{F[2]}</p>{GRPS}</main>
+<script>/* search and categories: keep the cards in the chosen category whose words contain every word typed, accents ignored */
 {{const q=document.getElementById('q'),x=document.getElementById('qx'),no=document.getElementById('none'),
-cards=[...document.querySelectorAll('.card')],jump=[...document.querySelectorAll('.jump li')],
+cards=[...document.querySelectorAll('.card')],cats=[...document.querySelectorAll('.cats button')],grps=[...document.querySelectorAll('.grp')],
 fold=t=>t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/’/g,"'"),
-words=e=>fold(e.textContent+' '+(e.dataset.k||'')),W=new Map([...cards,...jump].map(e=>[e,words(e)]));
-function run(){{const w=fold(q.value).split(/\\s+/).filter(Boolean);let nc=0,nj=0;
- for(const e of cards){{const ok=w.every(t=>W.get(e).includes(t));e.hidden=!ok;nc+=ok}}
- for(const e of jump){{const ok=w.every(t=>W.get(e).includes(t));e.hidden=!ok;nj+=ok}}
- x.hidden=!q.value;no.hidden=nc+nj>0;document.getElementById('jmp').hidden=document.querySelector('.sub').hidden=!nj;
- const u=new URL(location);w.length?u.searchParams.set('q',q.value):u.searchParams.delete('q');history.replaceState(null,'',u)}}
+words=e=>fold(e.textContent+' '+(e.dataset.k||'')),W=new Map(cards.map(e=>[e,words(e)]));
+let c='';
+function run(){{const w=fold(q.value).split(/\\s+/).filter(Boolean);let nc=0;
+ for(const e of cards){{const ok=(!c||e.closest('.grp').dataset.c===c)&&w.every(t=>W.get(e).includes(t));e.hidden=!ok;nc+=ok}}
+ for(const g of grps)g.hidden=!g.querySelector('.card:not([hidden])');
+ for(const b of cats)b.setAttribute('aria-pressed',b.dataset.c===c);
+ x.hidden=!q.value;no.hidden=nc>0;
+ const u=new URL(location);w.length?u.searchParams.set('q',q.value):u.searchParams.delete('q');c?u.searchParams.set('c',c):u.searchParams.delete('c');history.replaceState(null,'',u)}}
+for(const b of cats)b.addEventListener('click',()=>{{c=b.dataset.c;run()}});
 q.addEventListener('input',run);x.addEventListener('click',()=>{{q.value='';run();q.focus()}});
 q.addEventListener('keydown',e=>{{if(e.key==='Escape'){{q.value='';run()}}}});
 addEventListener('keydown',e=>{{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){{e.preventDefault();q.focus()}}}});
-const s=new URLSearchParams(location.search).get('q');if(s){{q.value=s;run()}}}}</script>
+const s=new URLSearchParams(location.search),sc=s.get('c')||'';if(cats.some(b=>b.dataset.c===sc))c=sc;q.value=s.get('q')||'';if(q.value||c)run()}}</script>
 </body>
 </html>
 '''
