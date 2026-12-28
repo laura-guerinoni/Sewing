@@ -85,6 +85,35 @@ My own pattern in my size for a long A-line skirt: a curved yoke at the top, two
 
 `source/yoke-skirt/yoke_site.json` holds the shapes the pages draw, without measurements. The scripts that draft the pattern and find the layouts are not in this repository: when the pattern changes, the PDF and that file are copied in again. Nobody has sewn it yet, so sew the test yoke first.
 
+## Adjustable wrap skirt
+
+My own pattern in my size for a midi half-circle wrap skirt: one piece cut on the fold, four pleats, a folded waistband and two long ties that wrap round and close it, with no zip. It comes from the video by [Dressmaking Amóre](https://www.youtube.com/watch?v=52fHCJp-WOQ), who sells her own pattern in every size. Mine was drafted from what the video shows; the drawings and words are our own.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/wrap-skirt/) · [Italiano](https://laura-guerinoni.github.io/Sewing/wrap-skirt/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/wrap-skirt/de/). There are 31 pages, written for a first skirt: the cover with the level (2 of 5) and her video beside my drawing, the fabric, the pieces and how big each one is, the words a beginner meets, the tools, printing, the length, how to fold the fabric across, where each piece goes, the sewing steps and how to wear it. The Listen button reads each page aloud.
+- **My pattern, A4 PDF to print:** [Wrap skirt](wrap-skirt/wrap-skirt-my-size.pdf). Full size, black only, 1.5 cm seam allowance, 2 cm on the front edges and a 1.5 cm narrow hem. Pages 1 to 6 are the instructions: the level, the fabric, the size of each piece, how to fold the fabric and which edges go on the fold, and where each piece goes.
+
+`source/wrap-skirt/wrap_site.json` holds the shapes the pages draw, without measurements.
+
+## Odette dress
+
+My own pattern in my size for a short lined dress: a fitted bodice with a straight top edge, princess seams and a small bust piece, two thin straps on each shoulder, a seam below the waist and a skirt with twelve soft pleats, closed by an invisible zip at the centre back. It comes from the video by [Dressmaking Amóre](https://www.youtube.com/watch?v=NmyzhMTc-9w), who sells her own pattern in every size. Mine was drafted from what the video shows; the drawings and words are our own.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/odette/) · [Italiano](https://laura-guerinoni.github.io/Sewing/odette/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/odette/de/). There are 43 pages: the cover with the level (4 of 5) and her video beside my drawing, the fabric and lining, the pieces and how big each one is, the words, the tools, printing, the fit, how to fold the fabric, where each piece goes on 140 and 150 cm fabric and lining, the interfacing and the sewing steps. The Listen button reads each page aloud.
+- **My pattern, A4 PDF to print:** [Odette dress](odette/odette-dress-my-size.pdf). Full size, black only, 1.5 cm seam allowance, 2 cm at the zip and a 2.5 cm hem. Pages 1 to 6 are the instructions: the level, the fabric, the size of each piece, how to fold the fabric and which edges go on the fold, and where each piece goes.
+
+`source/odette/odette_site.json` holds the shapes the pages draw, without measurements.
+
+## Bow vest
+
+My own pattern in my size for a fitted vest without lining: princess seams at the front, darts at the back, a square neckline that drops to a V, facings, bias strips in the armholes and three bows that close it. It comes from the video by [Dressmaking Amóre](https://www.youtube.com/watch?v=Q69-tv0U59M), who sells her own pattern in every size. Mine was drafted from what the video shows; the drawings and words are our own.
+
+- **Slides:** [English](https://laura-guerinoni.github.io/Sewing/bow-vest/) · [Italiano](https://laura-guerinoni.github.io/Sewing/bow-vest/it/) · [Deutsch](https://laura-guerinoni.github.io/Sewing/bow-vest/de/). There are 41 pages: the cover with the level (3 of 5) and her video beside my drawing, the fabric, the pieces and how big each one is, the words, the tools, printing, the fit, how to fold the fabric, where each piece goes on 140 and 150 cm fabric, the interfacing and the sewing steps. The Listen button reads each page aloud.
+- **My pattern, A4 PDF to print:** [Bow vest](bow-vest/bow-vest-my-size.pdf). Full size, black only, 1.5 cm seam allowance, 1 cm at the armholes and a 2.5 cm hem. Pages 1 to 6 are the instructions: the level, the fabric, the size of each piece, how to fold the fabric and which edges go on the fold, and where each piece goes.
+
+`source/bow-vest/vest_site.json` holds the shapes the pages draw, without measurements.
+
+The scripts that draft these patterns and find the layouts are not in this repository: when a pattern changes, its PDF and its JSON are copied in again. Nobody has sewn them yet, so sew a test first.
+
 ## My body in 3D
 
 A dressmaker's form that takes your shape. Each number stays fixed until you press Change and Save. Tap a tape line to see how to take that measurement. Numbers you haven't typed yet are estimated and marked as such.
@@ -123,6 +152,9 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Chantelle:** `source/chantelle.py` has the text in all three languages, the pictures and the homepage card. `source/chantelle/chantelle_site.json` has the shapes.
 - **Gabbie and Jennie:** `source/gabbie.py` has the text in all three languages, the pictures and the homepage card. `source/gabbie/gabbie_site.json` has the shapes.
 - **Pleated yoke skirt:** `source/yoke.py` has the text in all three languages, the pictures and the homepage card. `source/yoke-skirt/yoke_site.json` has the shapes.
+- **Wrap skirt:** `source/wrap.py` has the text in all three languages, the pictures and the homepage card. `source/wrap-skirt/wrap_site.json` has the shapes.
+- **Odette dress:** `source/odette.py` has the text in all three languages, the pictures and the homepage card. `source/odette/odette_site.json` has the shapes.
+- **Bow vest:** `source/vest.py` has the text in all three languages, the pictures and the homepage card. `source/bow-vest/vest_site.json` has the shapes.
 - **The guide pages:** `source/guidekit.py` makes what every pattern guide has: the cover with the level and the real garment (the maker's own video, played by YouTube or Pinterest), the fabric page, the size of each piece, the layouts with a ruler and a table of where each piece goes, and the words a beginner meets.
 
 - **Private files:** my measurements (`mine.js`) and the text of the four presentations (`talks_text.py`) are locked in `source/private.lock`, and the pages built from them are locked with the same password. `source/lock.mjs` does the locking; it needs Node. Run it from the `source` folder:
@@ -136,7 +168,7 @@ The builders lock the private pages themselves. Without the key on this computer
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 yoke.py .. && GUIDE_LANG=en python3 talks.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 yoke.py .. && GUIDE_LANG=en python3 wrap.py .. && GUIDE_LANG=en python3 odette.py .. && GUIDE_LANG=en python3 vest.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.
