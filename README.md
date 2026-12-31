@@ -143,6 +143,7 @@ The drafting method comes from [How to draft a bodice block](https://inthefolds.
 - **Drawings:** `source/boards.py` has the numbered pictures, one for each step. `source/pics.py` has the others, with their labels in `source/labels.py`.
 - **3D machine:** `3d/app/shape.js` has the shape, `machine.js` the moving parts, `main.js` what they do and `text.js` the words in all three languages. The browser runs these files as they are. `source/threed.py` writes the page around them and the homepage card.
 - **Millepunti in 3D:** `millepunti/app` has the same four files as the Elna. `source/millepunti3d.py` writes the page around them and the homepage card.
+- **Technique guides:** `source/grain.py` (finding the grain, `grain/`) and `source/zipguide.py` (a centred zip the easy way, `zip/`, from Fiona Kristin's YouTube Short). Each writes its pages and its homepage card; the zip guide's photos are the frames YouTube publishes for the video, loaded from YouTube.
 - **3D body:** in `body/app`, `measure.js` has the measurements and their estimates, `shape.js` turns them into a body, `limbs.js` adds the legs and arms, `view.js` draws it and `words.js` has the text in all three languages.
 - **Bodice pattern:** in `bodice/app`, `draft.js` calculates the points, `steps.js` draws the pictures, `pdf.js` writes the A4 pages and `text.js` has the text. `source/measured.py` writes the pages around both programs and their homepage cards.
 - **Presentations from the 3D body:** `talks_text.py` has the text in all three languages (it is private, see below), `source/talks_photos.json` says who took each photo in `body/look/img/` and under which licence, `source/fitpics.py` draws the fitting changes, and `source/talks.py` builds all four with the slide controls of the guides.
@@ -168,7 +169,7 @@ The builders lock the private pages themselves. Without the key on this computer
 To build the pages again, run this for `en`, `it` and `de` from the `source` folder:
 
 ```bash
-GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 yoke.py .. && GUIDE_LANG=en python3 wrap.py .. && GUIDE_LANG=en python3 odette.py .. && GUIDE_LANG=en python3 vest.py .. && GUIDE_LANG=en python3 talks.py ..
+GUIDE_LANG=en python3 site.py ../elna && GUIDE=dress GUIDE_LANG=en python3 site.py ../dress && GUIDE_LANG=en python3 home.py .. && GUIDE_LANG=en python3 cutting.py .. && GUIDE_LANG=en python3 petal.py .. && GUIDE_LANG=en python3 chantelle.py .. && GUIDE_LANG=en python3 gabbie.py .. && GUIDE_LANG=en python3 yoke.py .. && GUIDE_LANG=en python3 wrap.py .. && GUIDE_LANG=en python3 odette.py .. && GUIDE_LANG=en python3 vest.py .. && GUIDE_LANG=en python3 grain.py .. && GUIDE_LANG=en python3 zipguide.py .. && GUIDE_LANG=en python3 talks.py ..
 ```
 
 To make a PDF, run `GUIDE_LANG=en python3 printed.py print.html` (add `GUIDE=dress` for the dress study), open `print.html` in Chrome and save it as a PDF, A4 lying sideways, with background graphics on.

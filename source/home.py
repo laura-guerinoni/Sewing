@@ -39,6 +39,7 @@ import odette; R.append(('pat',odette.card(LANG,up,P)))
 import vest; R.append(('pat',vest.card(LANG,up,P)))
 import measured; _b,_d=measured.cards(LANG,up,P); R+=[('pat',_d),('body',_b)]
 import grain; R.append(('tec',grain.card(LANG,up,P)))
+import zipguide; R.append(('tec',zipguide.card(LANG,up,P)))
 # the categories: chips under the search, and one group of cards for each
 CAT={'en':(('','All'),('mac','Sewing machines'),('pat','Patterns'),('tec','Techniques'),('body','My body'),'Categories'),
      'it':(('','Tutto'),('mac','Macchine da cucire'),('pat','Cartamodelli'),('tec','Tecniche'),('body','Il mio corpo'),'Categorie'),
