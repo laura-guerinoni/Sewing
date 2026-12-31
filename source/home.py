@@ -38,12 +38,13 @@ import wrap; R.append(('pat',wrap.card(LANG,up,P)))
 import odette; R.append(('pat',odette.card(LANG,up,P)))
 import vest; R.append(('pat',vest.card(LANG,up,P)))
 import measured; _b,_d=measured.cards(LANG,up,P); R+=[('pat',_d),('body',_b)]
+import grain; R.append(('tec',grain.card(LANG,up,P)))
 # the categories: chips under the search, and one group of cards for each
-CAT={'en':(('','All'),('mac','Sewing machines'),('pat','Patterns'),('body','My body'),'Categories'),
-     'it':(('','Tutto'),('mac','Macchine da cucire'),('pat','Cartamodelli'),('body','Il mio corpo'),'Categorie'),
-     'de':(('','Alle'),('mac','Nähmaschinen'),('pat','Schnitte'),('body','Mein Körper'),'Kategorien')}[LANG]
-CHIPS=f'<div class="cats" role="group" aria-label="{CAT[4]}">'+''.join(f'<button type="button" data-c="{c}" aria-pressed="{"true" if not c else "false"}">{t}</button>' for c,t in CAT[:4])+'</div>'
-GRPS=''.join(f'<section class="grp" data-c="{c}" aria-labelledby="g-{c}"><h2 class="sec" id="g-{c}">{t}</h2><ul class="cards">{"".join(h for k,h in R if k==c)}</ul></section>' for c,t in CAT[1:4])
+CAT={'en':(('','All'),('mac','Sewing machines'),('pat','Patterns'),('tec','Techniques'),('body','My body'),'Categories'),
+     'it':(('','Tutto'),('mac','Macchine da cucire'),('pat','Cartamodelli'),('tec','Tecniche'),('body','Il mio corpo'),'Categorie'),
+     'de':(('','Alle'),('mac','Nähmaschinen'),('pat','Schnitte'),('tec','Techniken'),('body','Mein Körper'),'Kategorien')}[LANG]
+CHIPS=f'<div class="cats" role="group" aria-label="{CAT[-1]}">'+''.join(f'<button type="button" data-c="{c}" aria-pressed="{"true" if not c else "false"}">{t}</button>' for c,t in CAT[:-1])+'</div>'
+GRPS=''.join(f'<section class="grp" data-c="{c}" aria-labelledby="g-{c}"><h2 class="sec" id="g-{c}">{t}</h2><ul class="cards">{"".join(h for k,h in R if k==c)}</ul></section>' for c,t in CAT[1:-1])
 langs=''.join(f'<a href="{(up+P[l]) or "./"}" hreflang="{l}" lang="{l}" aria-label="{N[l]}" title="{N[l]}"{" aria-current=true" if l==LANG else ""}>{FLAG[l]}</a>' for l in ORDER)
 FONT='<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Damion&display=swap">'
 ICON = FAV
